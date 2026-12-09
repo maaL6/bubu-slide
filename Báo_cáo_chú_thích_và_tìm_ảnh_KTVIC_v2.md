@@ -37,7 +37,7 @@ Các thí nghiệm cải thiện giải mã và tìm ảnh trực tiếp đượ
 
 Hệ thống gồm ba luồng (Hình 1): sinh chú thích cho ảnh, tìm ảnh qua chú thích TF-IDF và tìm ảnh trực tiếp bằng đặc trưng ảnh.
 
-![Hình 1](ktvic_acl_v2_assets/hinh1.png)
+![Hình 1](assets/hinh1_he_thong.jpg)
 
 *Hình 1: Ba luồng của hệ thống. (1) Sinh chú thích: A, A0, B dùng ResNet-50, C dùng CLIP; mỗi mô hình sinh một câu cho mỗi ảnh. (2) Tìm qua chú thích: lập chỉ mục TF-IDF riêng từ câu sinh của từng mô hình. (3) Tìm trực tiếp (Mục 3.7): chiếu đặc trưng ảnh vào không gian câu MiniLM.*
 
@@ -113,7 +113,7 @@ $$
 
 Đối chứng **A0** cố định $\alpha_{t,i}=1/49$ nên $z_t=\bar v$ ở mọi bước, giữ nguyên mọi cấu hình khác và huấn luyện riêng.
 
-![Hình 2](ktvic_acl_v2_assets/hinh2_decoders.png)
+![Hình 2](assets/hinh2_decoders.jpg)
 
 *Hình 2: Hai bộ giải mã. (a) A: LSTM ghép nối từ vừa sinh với ngữ cảnh $z_t$ (dấu `+` biểu thị phép nối vector $[E(y_{t-1}); z_t]$); A0 cố định trọng số 49 vùng bằng $1/49$. (b) B và C: Transformer ba lớp (chuẩn hóa trước và kết nối tắt lược vẽ).*
 
@@ -268,7 +268,7 @@ Sau khi chốt Bảng 2, chúng tôi thử nâng cấp mô hình A (beam search 
 
 Kết quả của một lần chạy đơn lẻ có thể chịu nhiễu khởi tạo và thứ tự batch. Khi huấn luyện lặp B và C qua năm seed (1, 2, 3, 4, 42) trên Kaggle T4 và chấm trên 375 ảnh kiểm định, C vượt B ở cả năm cặp seed với mức tăng từ 4,48 đến 9,45 điểm (Hình 3): trung bình C đạt $79{,}50\pm2{,}19$ so với $72{,}22\pm2{,}36$ của B. Chạy đối chứng trên RTX 2050 cho xu hướng tương tự (C hơn B trung bình 9,38 điểm).
 
-![Hình 3](ktvic_acl_v2_assets/seed_comparison.png)
+![Hình 3](assets/hinh3_seed_comparison.jpg)
 
 *Hình 3: Điểm CIDEr-D kiểm định của B và C qua năm seed trên Kaggle T4.*
 
@@ -292,7 +292,7 @@ Trong mẫu khảo sát này, B mắc lỗi **sai quan hệ** nhiều nhất (7/
 
 ### 5.3 Ba ví dụ cụ thể
 
-![Hình 4a](ktvic_acl_v2_assets/scene_3091.jpg) ![Hình 4b](ktvic_acl_v2_assets/attention_3091.jpg) ![Hình 4c](ktvic_acl_v2_assets/scene_297.jpg) ![Hình 4d](ktvic_acl_v2_assets/scene_4568.jpg)
+![Hình 4a](assets/scene_3091.jpg) ![Hình 4b](assets/attention_3091.jpg) ![Hình 4c](assets/scene_297.jpg) ![Hình 4d](assets/scene_4568.jpg)
 
 *Hình 4: Hai ca lỗi trên tập kiểm thử. (a–b) Ảnh 3091 và bản đồ attention của A khi sinh từ “chụp” (ô viền trắng có trọng số cao nhất). (c–d) Truy vấn về kệ hàng: ảnh đúng 297 rơi xuống hạng 392 trên chỉ mục B, còn ảnh 4568 đứng đầu.*
 
