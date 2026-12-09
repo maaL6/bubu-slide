@@ -2,7 +2,7 @@
 \input{common}
 \begin{document}
 \begin{tikzpicture}[
-  box/.style={minimum width=27mm,minimum height=13mm},
+  box/.style={minimum width=27mm,minimum height=11.5mm},
   mt/.style={circle,draw=ink,fill=white,line width=0.8pt,minimum size=12mm,align=center,font=\small},
   ttl/.style={anchor=west,font=\bfseries\small}]
 \def\xa{0}\def\xb{3.6}\def\xc{7.0}\def\xd{10.2}\def\xe{13.2}
@@ -14,7 +14,7 @@
 \node[card,box] (c1) at (\xe,\ya) {\icl{\faIcon{comment-dots}}{Chú thích}};
 \draw[arr] (i1)--(e1); \draw[arr] (e1)--(d1); \draw[arr] (d1)--(c1);
 % ---------- lane 2 ----------
-\def\yb{-3.5}\def\yc{-5.1}
+\def\yb{-3.1}\def\yc{-4.5}
 \node[card,box] (c2) at (\xa,\yb) {\icl{\faIcon{file-alt}}{Chú thích\\[-1pt]của kho ảnh}};
 \node[card,box] (q2) at (\xa,\yc) {\icl{\faKeyboard}{Câu truy vấn}};
 \node[role compute,box] (t2a) at (\xb,\yb) {\icl{\color{compute}\faCalculator}{TF-IDF}};
@@ -27,7 +27,7 @@
 \draw[arr] (m2)--(o2);
 \draw[arr,dashed] (c1.south) -- ++(0,-7mm) -| ($(c2.west)+(-6mm,0)$) -- (c2.west);
 % ---------- lane 3 ----------
-\def\yd{-8.1}\def\ye{-9.7}
+\def\yd{-7.1}\def\ye{-8.5}
 \node[card,box] (i3) at (\xa,\yd) {\icl{\faImage}{Ảnh}};
 \node[card,box] (q3) at (\xa,\ye) {\icl{\faKeyboard}{Câu truy vấn}};
 \node[role frozen,box] (e3) at (\xb,\yd) {\icl{\color{frozen}\faEye}{ResNet-50 + CLIP}};

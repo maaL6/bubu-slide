@@ -1,0 +1,407 @@
+% Compile: xelatex main.tex (twice)
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setbeamertemplate{itemize items}[circle]
+\setbeamerfont{caption}{size=\scriptsize}
+\setbeamerfont{block title}{size=\small}
+
+\usepackage{fontspec}
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{graphicx,booktabs,multirow,colortbl,xcolor,amsmath}
+\graphicspath{{figures/}}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+\definecolor{cA}{RGB}{15,118,110}
+\definecolor{cB}{RGB}{224,138,30}
+\definecolor{cC}{RGB}{184,51,106}
+\definecolor{bad}{RGB}{200,50,50}
+\definecolor{good}{RGB}{22,140,80}
+\definecolor{hl}{RGB}{232,232,250}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\muted}[1]{{\color{black!55}#1}}
+
+\title[Chú thích \& tìm ảnh tiếng Việt trên KTVIC]{Sinh chú thích và tìm kiếm ảnh tiếng Việt trên KTVIC}
+\subtitle{So sánh LSTM có attention với Transformer\\ và mở rộng tìm ảnh đa phương thức}
+\author[Vân Anh \& Khánh Linh]{Lê Vân Anh (24022253) \and Phạm Thị Khánh Linh (24022385)}
+\institute[Học sâu -- Đề tài 05]{Môn Học sâu -- Đề tài 05}
+\date{Tháng 12/2026}
+
+\begin{document}
+
+% ============================================================ 1
+\begin{frame}
+  \titlepage
+  \vspace{-4mm}
+  \begin{center}
+  \begin{minipage}{0.6\textwidth}
+    \begin{block}{}
+      \centering\small\textit{Câu hỏi dẫn dắt: chú thích hay hơn có chắc giúp tìm ảnh tốt hơn?}
+    \end{block}
+  \end{minipage}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Nội dung}
+  \tableofcontents
+\end{frame}
+
+% ============================================================ 2
+\section{Bài toán và dữ liệu}
+\begin{frame}{Bài toán và dữ liệu KTVIC}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{fig_tasks}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{table}
+        \centering\small
+        \begin{tabular}{lrr}
+          \toprule
+          Tập & Số ảnh & Số câu \\
+          \midrule
+          Huấn luyện & 3.379 & 16.895 \\
+          Kiểm định  & 375   & 1.875 \\
+          Kiểm thử   & 558   & 2.790 \\
+          \bottomrule
+        \end{tabular}
+        \caption{KTVIC sau khi lọc (5 câu tham chiếu/ảnh).}
+      \end{table}
+      \vspace{-2mm}
+      \begin{itemize}\small
+        \item Loại \textbf{15 ảnh} trùng/gần trùng giữa train và test
+        \item Chuẩn hóa NFC, chữ thường, giữ dấu thanh
+        \item Tách âm tiết: \textbf{1.712} token + 4 ký hiệu đặc biệt
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 3
+\section{Phương pháp}
+\begin{frame}{Tổng quan hệ thống và thiết kế đối chứng}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \begin{figure}
+        \includegraphics[width=\linewidth]{fig_pipeline}
+        \caption{Ba luồng của hệ thống.}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{table}
+        \centering\footnotesize
+        \begin{tabular}{@{}llr@{}}
+          \toprule
+          & Bộ mã hóa + Bộ giải mã & Tham số \\
+          \midrule
+          \textcolor{cA}{\textbf{A}}  & ResNet-50 + LSTM có att. & 15,48M \\
+          \textcolor{cA!60}{\textbf{A0}} & ResNet-50 + LSTM, $\alpha{=}1/49$ & 15,48M \\
+          \textcolor{cB}{\textbf{B}}  & ResNet-50 + Transformer & 15,45M \\
+          \textcolor{cC}{\textbf{C}}  & CLIP ViT-B/32 + Transformer & 14,79M \\
+          \bottomrule
+        \end{tabular}
+        \caption{Bốn cấu hình được so sánh.}
+      \end{table}
+      \begin{block}{Đối chứng có kiểm soát}
+        \footnotesize
+        Cùng split, từ vựng, AdamW (lr $3\!\times\!10^{-4}$, batch 32), cache 49 vùng; chọn epoch theo CIDEr-D kiểm định.\\
+        Lệch tham số A–B chỉ \textbf{0,2\%}.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 4
+\begin{frame}{Hai họ bộ giải mã: LSTM và Transformer}
+  \begin{figure}
+    \includegraphics[width=0.74\textwidth]{fig_decoders}
+    \caption{(a) LSTM nối embedding với ngữ cảnh $z_t$ từ attention cộng tính; (b) Transformer 3 lớp, 8 đầu, $d{=}512$.}
+  \end{figure}
+  \vspace{-2mm}
+  \centering\footnotesize
+  \textbf{A:} $z_t=\sum_i \alpha_{t,i} v_i$, \ $\alpha_t=\operatorname{softmax}\big(w^\top\tanh(W_v v_i+W_h h_{t-1})\big)$
+  \qquad\quad
+  \textbf{B, C:} $\operatorname{softmax}\!\big(QK^\top/\sqrt{d_h}+M\big)V$
+\end{frame}
+
+% ============================================================ 5
+\section{Kết quả sinh chú thích}
+\begin{frame}{Kết quả chính trên tập kiểm thử}
+  \begin{table}
+    \centering\small
+    \begin{tabular}{lrrrrr}
+      \toprule
+      Mô hình & BLEU-1 & BLEU-4 & CIDEr-D & R@5 (\%) & Sinh 558 ảnh \\
+      \midrule
+      \textcolor{cA}{\textbf{A}} \ LSTM + Att        & 64,52 & 29,08 & \cellcolor{hl}\best{78,67} & 12,90 & 0,99 s \\
+      \textcolor{cA!60}{\textbf{A0}} LSTM đều        & 64,00 & 29,13 & 78,48 & \cellcolor{hl}\best{13,23} & \best{0,82 s} \\
+      \textcolor{cB}{\textbf{B}} \ Transformer + ResNet & 63,64 & 26,84 & 68,66 & 10,25 & 4,27 s \\
+      \textcolor{cC}{\textbf{C}} \ Transformer + CLIP   & \best{66,55} & \cellcolor{hl}\best{30,51} & 75,98 & 11,04 & 3,92 s \\
+      \bottomrule
+    \end{tabular}
+    \caption{558 ảnh, 2.790 truy vấn; giải mã tham lam, seed 42. R@5: tìm ảnh qua chú thích (TF-IDF).}
+  \end{table}
+  \vspace{-2mm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Q1. LSTM hay Transformer?}
+        \footnotesize A vượt B \textbf{+10,01 CIDEr-D} với cùng đặc trưng và số tham số. Dữ liệu nhỏ, câu ngắn: thiên kiến quy nạp tuần tự giúp LSTM ít quá khớp hơn.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Q2. Attention có giúp ích?}
+        \footnotesize Chưa rõ trên 1 seed: A0 78,48 $\approx$ A 78,67. Vùng tiếp nhận rộng của \texttt{layer4} đã chứa ngữ cảnh chung.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 6
+\begin{frame}{Q3. Đổi bộ mã hóa sang CLIP (B $\rightarrow$ C)}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \begin{figure}
+        \includegraphics[width=\linewidth]{fig_seeds}
+        \caption{CIDEr-D kiểm định của B và C qua 5 seed (Kaggle T4).}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}\small
+        \item Test: CIDEr-D \textbf{68,66 $\rightarrow$ 75,98} (+7,32); dẫn đầu cả 4 bậc BLEU
+        \item C vượt B ở \textbf{5/5 seed}: $79{,}50\pm2{,}19$ so với $72{,}22\pm2{,}36$
+        \item Lặp lại trên RTX 2050: +9,38 điểm
+      \end{itemize}
+      \begin{alertblock}{Lưu ý}
+        \footnotesize Đổi đồng thời kiến trúc, dữ liệu tiền huấn luyện và tiền xử lý.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 7
+\section{Cải thiện giải mã}
+\begin{frame}{Nâng chất lượng câu của A: Beam search và SCST}
+  \begin{figure}
+    \includegraphics[width=0.92\textwidth]{fig_beam_scst}
+  \end{figure}
+  \vspace{-3mm}
+  \begin{table}
+    \centering\small
+    \begin{tabular}{lrrl}
+      \toprule
+      Cách giải mã của A & CIDEr-D test & BLEU-4 & CI 95\% mức tăng \\
+      \midrule
+      Tham lam & 78,67 & 29,08 & -- \\
+      Beam search ($K{=}3,\gamma{=}0{,}7$) & 86,12 & 30,66 & $[1{,}97;\,13{,}27]$ so với tham lam \\
+      SCST + beam (TB 3 seed) & \best{89,70 $\pm$ 2,70} & 30,63 & 1/3 seed vượt beam có ý nghĩa \\
+      \bottomrule
+    \end{tabular}
+    \caption{Siêu tham số chọn trên tập kiểm định.}
+  \end{table}
+\end{frame}
+
+% ============================================================ 8
+\begin{frame}{Nghịch lý: điểm câu tăng, tìm ảnh đứng yên}
+  \begin{figure}
+    \includegraphics[width=0.74\textwidth]{fig_decoding}
+    \caption{Ba chiến lược giải mã trên mô hình A (558 ảnh kiểm thử).}
+  \end{figure}
+  \vspace{-2mm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Sụt đa dạng}
+        \footnotesize Tối ưu CIDEr-D đẩy mô hình về khung câu an toàn: số câu khác nhau \textbf{402 $\rightarrow$ 248}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Lệch mục tiêu}
+        \footnotesize Chấm câu thưởng diễn đạt phổ biến; tìm ảnh cần chi tiết \textbf{phân biệt riêng} từng ảnh.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 9
+\section{Phân tích lỗi}
+\begin{frame}{Chẩn đoán lỗi: chấm mù 40 ảnh kiểm thử}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{table}
+        \centering\small
+        \begin{tabular}{lrrr}
+          \toprule
+          Loại lỗi & A & A0 & B \\
+          \midrule
+          Sai vật thể    & 7/37 & 9/36 & 10/38 \\
+          Sai hành động  & 5/36 & 3/34 & 6/38 \\
+          Sai quan hệ    & 2/38 & 2/39 & \cellcolor{hl}\best{7/38} \\
+          Bịa chi tiết   & \cellcolor{hl}\best{11/40} & 8/40 & 6/39 \\
+          \midrule
+          Có $\ge 1$ lỗi & 20/34 & 23/33 & 24/34 \\
+          \bottomrule
+        \end{tabular}
+        \caption{Số câu lỗi / số câu chấm được chắc chắn.}
+      \end{table}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}\small
+        \item 120 câu của A, A0, B; hai người chấm độc lập
+        \item Đồng thuận: \textbf{168/172 ô (97,67\%)}
+        \item B hay \textbf{sai quan hệ}, A hay \textbf{bịa chi tiết}
+        \item Từ hiếm: \emph{người} 7.050 lần, \emph{bánh} 125 lần $\Rightarrow$ A không sinh được “bánh” ở \textbf{0/11} ảnh
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ca điển hình}
+  \begin{figure}
+    \includegraphics[width=0.72\textwidth]{fig_case_action}
+    \caption{Ảnh 3091: đúng người, sai hành động. A0 cũng sinh “chụp ảnh” $\Rightarrow$ thiên kiến ngôn ngữ.}
+  \end{figure}
+  \vspace{-3mm}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{Ảnh 297:} B viết “người đứng trong siêu thị”, thiếu “kệ hàng” $\Rightarrow$ cosine 0,0134, rơi xuống \textbf{hạng 392}.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \textbf{Ảnh 8678:} A sinh cùng một câu cho 7 ảnh; hòa điểm xếp theo ID $\Rightarrow$ ảnh đúng ở hạng 7.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 10
+\section{Tìm ảnh trực tiếp}
+\begin{frame}{Tìm ảnh trực tiếp bằng phép chiếu đa phương thức}
+  \begin{figure}
+    \includegraphics[width=0.78\textwidth]{fig_ridge}
+    \caption{Chiếu đặc trưng ảnh vào không gian câu MiniLM 384 chiều.}
+  \end{figure}
+  \vspace{-3mm}
+  \begin{itemize}\small
+    \item Ảnh: \texttt{mean+max} 49 vùng của ResNet-50 (4.096) và CLIP (1.536) $\Rightarrow$ 5.632 chiều
+    \item Đích: trung bình MiniLM của 5 câu tham chiếu, trừ $\mu_{\text{train}}$, chuẩn hóa L2
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Kết quả tìm ảnh}
+  \begin{figure}
+    \includegraphics[width=0.7\textwidth]{fig_retrieval}
+    \caption{2.790 truy vấn kiểm thử trên kho 558 ảnh.}
+  \end{figure}
+  \vspace{-2mm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Gấp 3 lần Recall@5}
+        \footnotesize 12,90\% $\rightarrow$ 30,22\% $\rightarrow$ \textbf{39,43\%}; hạng trung vị \textbf{71 $\rightarrow$ 9}. CI 95\% của cả hai bước tăng không chứa 0.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Kiểm soát rò rỉ}
+        \footnotesize Phép chiếu học thuộc ảnh train (R@5 80,1\% so với 44,4\% val) $\Rightarrow$ chỉ đánh giá trên ảnh chưa học.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 11
+\section{Demo}
+\begin{frame}{Demo: ViCaption (chạy offline)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Sinh chú thích}
+        \footnotesize Tải ảnh (JPG/PNG/WEBP) $\rightarrow$ mô hình A + beam search sinh câu tiếng Việt.
+      \end{block}
+      \begin{block}{2. Tìm ảnh trên 375 ảnh kiểm định}
+        \footnotesize
+        \textbf{TF-IDF}: so truy vấn với chú thích A tự sinh, hiển thị từ khớp.\\
+        \textbf{Đặc trưng ảnh}: MiniLM + phép chiếu ridge, so trực tiếp với ảnh.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \fbox{\parbox[c][0.5\textheight][c]{0.92\linewidth}{\centering\muted{\small Ảnh chụp màn hình demo\\(TF-IDF vs đặc trưng ảnh,\\cùng một truy vấn)}}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 12
+\section{Kết luận}
+\begin{frame}{Kết luận}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \begin{block}{Ba kết quả chính}
+        \small
+        \begin{enumerate}
+          \item Dữ liệu vừa và nhỏ: \textbf{LSTM + attention vượt Transformer} (+10,01 CIDEr-D); CLIP nâng Transformer ở 5/5 seed.
+          \item Beam search / SCST nâng CIDEr-D lên 86--90 nhưng \textbf{giảm đa dạng} và \textbf{không tăng} Recall@5.
+          \item So khớp trực tiếp ResNet-50 + CLIP $\rightarrow$ MiniLM: Recall@5 \textbf{12,90\% $\rightarrow$ 39,43\%}, hạng trung vị \textbf{71 $\rightarrow$ 9}.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{alertblock}{Hạn chế}
+        \footnotesize
+        \begin{itemize}
+          \item Bảng chính 1 seed; SCST mới thử trên A
+          \item Tách âm tiết chia đôi từ ghép
+          \item Mỗi truy vấn chỉ một ảnh đúng
+        \end{itemize}
+      \end{alertblock}
+      \begin{exampleblock}{Hướng phát triển}
+        \footnotesize
+        Tách từ mức từ; nhiều seed và SCST cho B/C; đánh giá tìm ảnh đa đáp án.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering\vfill
+  {\usebeamercolor[fg]{structure}\LARGE\bfseries Cảm ơn thầy/cô đã lắng nghe}\\[6mm]
+  {\large Nhóm sẵn sàng nhận câu hỏi}
+  \vfill
+\end{frame}
+
+% ============================================================ backup
+\appendix
+\begin{frame}{Phụ lục: Chi phí huấn luyện và suy luận}
+  \begin{figure}
+    \includegraphics[width=0.85\textwidth]{fig_cost}
+    \caption{Huấn luyện trên Kaggle T4; sinh câu đo trên RTX 2050 từ đặc trưng đã cache. Transformer chưa dùng KV-cache.}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Phụ lục: Chất lượng câu và khả năng tìm ảnh}
+  \begin{figure}
+    \includegraphics[height=0.72\textheight]{fig_paradox}
+    \caption{CIDEr-D cao hơn không kéo theo Recall@5 cao hơn.}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Tài liệu tham khảo}
+  \scriptsize
+  \begin{thebibliography}{99}
+    \bibitem{pham2024} A.-C. Pham et al. KTVIC: A Vietnamese Image Captioning Dataset on the Life Domain. arXiv:2401.08100, 2024.
+    \bibitem{vinyals} O. Vinyals et al. Show and Tell: A Neural Image Caption Generator. CVPR, 2015.
+    \bibitem{xu} K. Xu et al. Show, Attend and Tell. ICML, 2015.
+    \bibitem{vaswani} A. Vaswani et al. Attention Is All You Need. NeurIPS, 2017.
+    \bibitem{he} K. He et al. Deep Residual Learning for Image Recognition. CVPR, 2016.
+    \bibitem{radford} A. Radford et al. Learning Transferable Visual Models from Natural Language Supervision. ICML, 2021.
+    \bibitem{vedantam} R. Vedantam et al. CIDEr: Consensus-Based Image Description Evaluation. CVPR, 2015.
+    \bibitem{papineni} K. Papineni et al. BLEU: a Method for Automatic Evaluation of Machine Translation. ACL, 2002.
+    \bibitem{rennie} S. J. Rennie et al. Self-Critical Sequence Training for Image Captioning. CVPR, 2017.
+    \bibitem{luo} R. Luo. A Better Variant of Self-Critical Sequence Training. arXiv:2003.09971, 2020.
+    \bibitem{reimers} N. Reimers, I. Gurevych. Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation. EMNLP, 2020.
+    \bibitem{wang} W. Wang et al. MiniLM: Deep Self-Attention Distillation. arXiv:2002.10957, 2020.
+  \end{thebibliography}
+\end{frame}
+
+\end{document}

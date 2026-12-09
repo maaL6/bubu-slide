@@ -8,7 +8,7 @@
   title={Recall@k (\%) $\uparrow$ — 2.790 truy vấn kiểm thử},
   nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}},
   every node near coord/.append style={font=\scriptsize\bfseries},
-  legend style={at={(0.5,-0.14)},anchor=north,draw=none,fill=none,font=\small,legend columns=-1,/tikz/every even column/.append style={column sep=4mm}}]
+  legend image code/.code={\fill[#1] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);}, legend style={at={(0.5,-0.14)},anchor=north,draw=none,fill=none,font=\small,legend columns=-1,/tikz/every even column/.append style={column sep=4mm}}]
 \addplot[draw=none,fill=compute] coordinates {(R@1,3.84) (R@5,12.90) (R@10,19.39)};
 \addplot[draw=none,fill=theme!55] coordinates {(R@1,10.61) (R@5,30.22) (R@10,41.36)};
 \addplot[draw=none,fill=trained] coordinates {(R@1,16.42) (R@5,39.43) (R@10,52.29)};
