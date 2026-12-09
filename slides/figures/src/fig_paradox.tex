@@ -1,0 +1,25 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[clean, width=11cm, height=7cm, xmin=64, xmax=94, ymin=0, ymax=45,
+  xlabel={CIDEr-D (chất lượng câu) $\rightarrow$}, ylabel={Recall@5 tìm ảnh (\%)},
+  xmajorgrids, enlarge x limits=0, nodes near coords=]
+\fill[trained!10] (axis cs:64,36) rectangle (axis cs:94,43);
+\draw[densely dashed,draw=trained,line width=1.2pt] (axis cs:64,39.43) -- (axis cs:94,39.43);
+\node[anchor=west,font=\small\bfseries,text=trained] at (axis cs:64.5,41.3) {\faBolt\ Tìm trực tiếp ResNet-50 + CLIP: 39,4\%};
+\fill[compute!12] (axis cs:64,8) rectangle (axis cs:94,16);
+\node[anchor=east,font=\small\bfseries,text=compute!85!black] at (axis cs:93.5,5.5) {\faSearch\ Tìm qua chú thích: kẹt quanh 10–13\%};
+\fill[cA] (axis cs:78.67,12.90) circle (4pt);
+\fill[cAz] (axis cs:78.48,13.23) circle (4pt);
+\node[font=\small\bfseries,text=cA] at (axis cs:78.0,20.5) {A, A0};
+\draw[draw=cA] (axis cs:78.2,19.2) -- (axis cs:78.55,14.2);
+\fill[cB] (axis cs:68.66,10.25) circle (4pt) node[below,font=\small\bfseries,text=cB] {B};
+\fill[cC] (axis cs:75.98,11.04) circle (4pt) node[below,font=\small\bfseries,text=cC] {C};
+\fill[theme] (axis cs:86.12,13.08) circle (4pt) node[below,font=\small\bfseries,text=theme] {A + beam};
+\fill[themedark] (axis cs:89.70,13.05) circle (4pt) node[above=2pt,font=\small\bfseries,text=themedark] {A + SCST};
+\draw[->,line width=1pt,draw=theme] (axis cs:79.6,12.95) -- (axis cs:85.2,13.05);
+\draw[->,line width=1pt,draw=theme] (axis cs:87.0,13.07) -- (axis cs:88.8,13.05);
+\end{axis}
+\end{tikzpicture}
+\end{document}

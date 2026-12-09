@@ -1,0 +1,22 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=18mm},
+  clean, width=8cm, height=5.6cm, symbolic x coords={A,A0,B,C}, xtick={A,A0,B,C}, ymin=0]
+\nextgroupplot[title={\faClock\ Huấn luyện tới epoch tốt nhất (giây)}, ymax=225,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}]
+\addplot[barmodel=cA] coordinates {(A,184.3)};
+\addplot[barmodel=cAz] coordinates {(A0,174.8)};
+\addplot[barmodel=cB] coordinates {(B,127.9)};
+\addplot[barmodel=cC] coordinates {(C,77.0)};
+\nextgroupplot[title={\faIcon{stopwatch}\ Sinh câu cho 558 ảnh (giây)}, ymax=5.2,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=2,fixed zerofill]{\pgfplotspointmeta}}]
+\addplot[barmodel=cA] coordinates {(A,0.99)};
+\addplot[barmodel=cAz] coordinates {(A0,0.82)};
+\addplot[barmodel=cB] coordinates {(B,4.27)};
+\addplot[barmodel=cC] coordinates {(C,3.92)};
+\node[font=\small\bfseries,text=bad,align=center] at (axis cs:A0,3.6) {chậm hơn\\4–5 lần};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,20 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+% NOTE: per-seed values read off the original figure (means match report: B 72,22 / C 79,50)
+\begin{tikzpicture}
+\begin{axis}[clean, width=11cm, height=6.6cm, xmin=66, xmax=86, ymin=0.4, ymax=5.6,
+  ytick={1,2,3,4,5}, yticklabels={seed 42,seed 4,seed 3,seed 2,seed 1},
+  xlabel={CIDEr-D trên tập kiểm định}, ymajorgrids=false, xmajorgrids, enlarge x limits=0,
+  axis lines*=left, nodes near coords=, clip=false]
+\foreach \y/\b/\c in {5/76.00/82.75, 4/72.20/76.68, 3/70.00/79.45, 2/70.45/79.90, 1/72.42/78.73}{
+  \edef\tmp{\noexpand\draw[line width=3pt,draw=line] (axis cs:\b,\y) -- (axis cs:\c,\y);}\tmp
+  \edef\tmp{\noexpand\fill[cB] (axis cs:\b,\y) circle (4.2pt);}\tmp
+  \edef\tmp{\noexpand\fill[cC] (axis cs:\c,\y) circle (4.2pt);}\tmp
+}
+\draw[densely dashed,draw=cB,line width=1pt] (axis cs:72.22,0.4) -- (axis cs:72.22,5.6) node[above,font=\small\bfseries,text=cB!85!black]{B: 72,2};
+\draw[densely dashed,draw=cC,line width=1pt] (axis cs:79.50,0.4) -- (axis cs:79.50,5.6) node[above,font=\small\bfseries,text=cC]{C: 79,5};
+\end{axis}
+\node[anchor=north,font=\small] at (4.6,-1.2) {\textcolor{cB}{\faCircle}~B · ResNet-50\qquad\textcolor{cC}{\faCircle}~C · CLIP\qquad đường đứt: trung bình 5 seed};
+\end{tikzpicture}
+\end{document}

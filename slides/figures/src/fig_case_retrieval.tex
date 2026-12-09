@@ -1,0 +1,19 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\usepackage{graphicx}
+\begin{document}
+\begin{tikzpicture}[
+  cap/.style={rounded corners=3pt,font=\small,align=left,text width=62mm,inner sep=5pt,draw=#1,fill=#1!7},
+  rank/.style={circle,font=\bfseries\small,text=white,fill=#1,minimum size=12mm,inner sep=0,draw=white,line width=1.5pt}]
+\node[rounded corners=4pt,fill=ink,text=white,font=\small,inner sep=6pt,anchor=north west,text width=140mm,align=center] (q) at (0,0)
+ {\faSearch\ \ Truy vấn: “có nhiều loại \textbf{hàng} hoá được bày ra trên các \textbf{kệ hàng}”};
+% left: correct image, bad rank
+\node[inner sep=0,anchor=north west] (p1) at (0,-13mm) {\includegraphics[width=72mm,height=38mm]{../img/scene_297_crop.jpg}};
+\node[rank=bad] at ([xshift=-3mm,yshift=-3mm]p1.north east) {\#392};
+\node[cap=bad,anchor=north west] at ([yshift=-2mm]p1.south west) {\textbf{Ảnh đúng (297)} — B mô tả:\\“có một vài người đang đứng ở bên trong siêu thị”\\[2pt]\textcolor{bad}{\faTimesCircle}~thiếu “kệ”, “hàng” $\Rightarrow$ cosine chỉ 0,01};
+% right: wrong image ranked 1
+\node[inner sep=0,anchor=north west] (p2) at (78mm,-13mm) {\includegraphics[width=72mm,height=38mm]{../img/scene_4568_crop.jpg}};
+\node[rank=compute] at ([xshift=-3mm,yshift=-3mm]p2.north east) {\#1};
+\node[cap=compute,anchor=north west] at ([yshift=-2mm]p2.south west) {\textbf{Ảnh khác (4568)}\\chú thích sinh khớp nhiều từ với truy vấn\\[2pt]\textcolor{compute!85!black}{\faExclamationTriangle}~cosine 0,69 $\Rightarrow$ vượt lên hạng 1};
+\end{tikzpicture}
+\end{document}

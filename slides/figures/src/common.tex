@@ -1,0 +1,64 @@
+% Shared style for all figures (compiled with XeLaTeX)
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric,decorations.pathreplacing,shadows}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+
+% ---- palette (theme blue = Madrid default) ----
+\definecolor{theme}{RGB}{51,51,179}
+\definecolor{themedark}{RGB}{26,26,102}
+\definecolor{themelight}{RGB}{232,232,250}
+\definecolor{ink}{RGB}{38,42,56}
+\definecolor{muted}{RGB}{110,116,134}
+\definecolor{line}{RGB}{200,204,214}
+\definecolor{paper}{RGB}{248,249,252}
+% models
+\definecolor{cA}{RGB}{15,118,110}    % teal
+\definecolor{cAz}{RGB}{110,180,172}  % light teal
+\definecolor{cB}{RGB}{224,138,30}    % amber
+\definecolor{cC}{RGB}{184,51,106}    % raspberry
+% roles
+\definecolor{trained}{RGB}{15,118,110}
+\definecolor{frozen}{RGB}{51,51,179}
+\definecolor{compute}{RGB}{224,138,30}
+\definecolor{good}{RGB}{22,140,80}
+\definecolor{bad}{RGB}{200,50,50}
+
+\color{ink}
+
+\tikzset{
+  >={Stealth[length=2.6mm,width=2mm]},
+  arr/.style={->,line width=0.9pt,draw=muted},
+  card/.style={draw=line,fill=white,rounded corners=3pt,line width=0.7pt,
+               align=center,inner sep=4pt,minimum height=11mm},
+  role trained/.style={card,draw=trained,fill=trained!12},
+  role frozen/.style={card,draw=frozen,fill=frozen!8},
+  role compute/.style={card,draw=compute,fill=compute!12},
+  role out/.style={card,draw=ink,fill=ink,text=white},
+  lane/.style={rounded corners=6pt,fill=#1,draw=none},
+}
+% icon + label in a node
+\newcommand{\icl}[2]{{\large #1}\\[1pt]\small #2}
+
+% ---- pgfplots look ----
+\pgfplotsset{
+  clean/.style={
+    axis lines*=left, axis line style={draw=line,line width=0.7pt},
+    tick style={draw=none}, ymajorgrids, grid style={draw=line!60,line width=0.4pt},
+    tick label style={font=\small,text=ink}, label style={font=\small,text=muted},
+    title style={font=\bfseries\small,text=ink},
+    every node near coord/.append style={font=\small\bfseries,text=ink},
+    enlarge x limits=0.18, bar width=13mm, area legend,
+    /pgf/number format/.cd, use comma, 1000 sep={.}, assume math mode=true,
+    /pgfplots/.cd,
+    nodes near coords={\pgfmathprintnumber[fixed,precision=2,fixed zerofill]{\pgfplotspointmeta}},
+  },
+  barmodel/.style={ybar,bar shift=0pt,draw=none,fill=#1},,
+}

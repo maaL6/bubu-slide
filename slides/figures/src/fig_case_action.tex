@@ -1,0 +1,17 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\usepackage{graphicx}
+\begin{document}
+\begin{tikzpicture}[
+  bub/.style={rounded corners=4pt,draw=#1,fill=#1!7,line width=0.9pt,font=\small,align=left,text width=56mm,inner sep=5pt}]
+\node[inner sep=0,anchor=north west] (p1) at (0,0) {\includegraphics[width=42mm]{../../../assets/scene_3091.jpg}};
+\node[inner sep=0,anchor=north west] (p2) at (45mm,0) {\includegraphics[width=42mm]{../../../assets/attention_3091.jpg}};
+\node[anchor=south,font=\bfseries\small] at (p1.north) {Ảnh 3091};
+\node[anchor=south,font=\bfseries\small] at (p2.north) {Attention khi sinh “chụp”};
+\node[font=\scriptsize,text=muted,anchor=north,align=center] at (p2.south) {ô viền trắng: trọng số cao nhất (11\%)};
+% bubbles
+\node[bub=bad,anchor=north west] (b1) at (92mm,0) {\textbf{\textcolor{bad}{\faTimesCircle}~A sinh:}\\ “có một nhóm người đang \textbf{\textcolor{bad}{chụp ảnh}} tập thể dục ở trên đường”};
+\node[bub=good,anchor=north west] (b2) at ([yshift=-3mm]b1.south west) {\textbf{\textcolor{good}{\faCheckCircle}~Thực tế:} mọi người đang \textbf{tập thể dục}, không ai chụp ảnh};
+\node[bub=theme,anchor=north west] (b3) at ([yshift=-3mm]b2.south west) {\textbf{\textcolor{theme}{\faLightbulb}~Vì sao?} A0 (không attention) cũng sinh “chụp ảnh” $\Rightarrow$ lỗi do \textbf{thói quen ngôn ngữ}, không phải do nhìn nhầm vùng};
+\end{tikzpicture}
+\end{document}

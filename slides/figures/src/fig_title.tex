@@ -1,0 +1,16 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\usepackage{graphicx}
+\begin{document}
+\begin{tikzpicture}
+\node[inner sep=0,draw=white,line width=2pt] (p) at (0,0) {\includegraphics[width=52mm]{../../../assets/scene_3091.jpg}};
+% caption bubble
+\node[rounded corners=4pt,fill=white,draw=trained,line width=1pt,font=\small,text width=50mm,inner sep=5pt,anchor=north,align=left]
+  (cap) at ([yshift=-3mm]p.south) {\textcolor{trained}{\faPenNib}~\textit{“mọi người đang tập thể dục ở công viên”}};
+% search box
+\node[rounded corners=10pt,fill=white,draw=theme,line width=1pt,font=\small,text width=50mm,inner sep=5pt,anchor=north,align=left]
+  (q) at ([yshift=-3mm]cap.south) {\textcolor{theme}{\faSearch}~\textcolor{muted}{người tập thể dục ngoài trời…}};
+\node[circle,fill=trained,text=white,font=\small\bfseries,minimum size=7mm,inner sep=0] at (p.north east) {1};
+\node[circle,fill=theme,text=white,font=\small\bfseries,minimum size=7mm,inner sep=0] at (q.east) {2};
+\end{tikzpicture}
+\end{document}

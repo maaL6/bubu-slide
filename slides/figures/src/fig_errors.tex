@@ -1,0 +1,19 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[clean, xbar, width=12cm, height=8.2cm, bar width=2.8mm, xmin=0, xmax=80,
+  ytick={1,2,3,4,5.4}, yticklabels={Bịa chi tiết,Sai quan hệ,Sai hành động,Sai vật thể,\textbf{Có ≥ 1 lỗi}},
+  ymin=0.4, ymax=6.0, axis lines*=left, xmajorgrids, ymajorgrids=false, enlarge x limits=false,
+  xlabel={\% số câu mắc lỗi (40 ảnh kiểm thử, chấm mù bởi 2 người)},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\scriptsize},
+  point meta=x, reverse legend, legend image code/.code={\fill[#1] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);}, legend style={at={(0.98,0.03)},anchor=south east,draw=line,fill=white,font=\small,legend cell align=left}]
+\addplot[draw=none,fill=cB]  coordinates {(15.4,1) (18.4,2) (15.8,3) (26.3,4) (70.6,5.4)};
+\addplot[draw=none,fill=cAz] coordinates {(20.0,1) (5.1,2) (8.8,3) (25.0,4) (69.7,5.4)};
+\addplot[draw=none,fill=cA]  coordinates {(27.5,1) (5.3,2) (13.9,3) (18.9,4) (58.8,5.4)};
+\legend{B,A0,A}
+\draw[draw=line] (axis cs:0,4.7) -- (axis cs:80,4.7);
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,38 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[
+  w/.style={rounded corners=2pt,draw=line,fill=white,font=\small,inner sep=3pt,minimum height=6mm},
+  kept/.style={w,draw=theme,fill=theme!10,line width=0.9pt},
+  drop/.style={w,text=muted!70,draw=line!70}]
+% ---------------- Beam search ----------------
+\node[font=\bfseries,text=theme,anchor=west] at (-0.3,3.1) {\faIcon{stream}\ \ Beam search ($K=3$)};
+\node[font=\small,text=muted,anchor=west] at (-0.3,2.55) {giữ 3 câu ứng viên tốt nhất thay vì chốt ngay 1 từ};
+\node[kept] (r) at (0,0.6) {có};
+\node[kept] (a1) at (2.0,1.6) {một};
+\node[kept] (a2) at (2.0,0.6) {nhiều};
+\node[drop] (a3) at (2.0,-0.4) {hai};
+\node[kept] (b1) at (4.2,1.9) {người};
+\node[drop] (b2) at (4.2,1.2) {nhóm};
+\node[kept] (b3) at (4.2,0.5) {người};
+\node[kept] (b4) at (4.2,-0.2) {loại};
+\foreach \s/\t in {r/a1,r/a2,a1/b1,a1/b2,a2/b3,a2/b4}{\draw[->,draw=theme!60,line width=0.8pt] (\s.east)--(\t.west);}
+\draw[->,draw=line] (r.east)--(a3.west);
+\node[font=\small\bfseries,text=good,anchor=west] at (5.0,0.6) {$\Rightarrow$ CIDEr-D 78,7 → 86,1};
+\node[font=\scriptsize,text=muted,anchor=west] at (5.0,0.05) {không cần huấn luyện lại};
+% ---------------- SCST ----------------
+\begin{scope}[xshift=9.6cm]
+\node[font=\bfseries,text=trained,anchor=west] at (-0.3,3.1) {\faIcon{sync}\ \ Tinh chỉnh SCST};
+\node[font=\small,text=muted,anchor=west] at (-0.3,2.55) {lấy mẫu 5 câu, thưởng câu có CIDEr-D cao hơn mức chuẩn};
+\node[card,draw=trained,fill=trained!12,minimum height=10mm] (m) at (0.4,0.6) {\icl{\color{trained}\faPenNib}{Mô hình A}};
+\foreach \i/\c/\ic in {1/good/\faArrowUp,2/bad/\faArrowDown,3/good/\faArrowUp,4/bad/\faArrowDown,5/good/\faArrowUp}{
+  \node[w,minimum width=24mm,anchor=west,text width=20mm,align=left] (s\i) at (2.2,2.0-\i*0.55) {câu mẫu \i\ \ \textcolor{\c}{\ic}};
+  \draw[->,draw=muted] (m.east) -- (s\i.west);}
+\node[draw=compute,fill=compute!10,rounded corners=3pt,font=\small,align=center,anchor=west] (bl) at (5.4,0.35) {mức chuẩn\\= TB 4 câu còn lại};
+\draw[->,draw=compute,line width=0.9pt] (s3.east)--(bl.west);
+\node[font=\small,align=left,anchor=west] at (5.4,1.55) {\textcolor{good}{\faArrowUp}~cao hơn: tăng xác suất\\\textcolor{bad}{\faArrowDown}~thấp hơn: giảm xác suất};
+\draw[->,draw=trained,line width=1pt,rounded corners=6pt] (bl.south) |- ($(m.south)+(0,-1.15)$) -- (m.south);
+\node[font=\small\bfseries,text=good,anchor=west] at (0.9,-1.7) {$\Rightarrow$ CIDEr-D 89,7 (TB 3 seed)};
+\end{scope}
+\end{tikzpicture}
+\end{document}

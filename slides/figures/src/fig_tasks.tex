@@ -1,0 +1,29 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\usepackage{graphicx}
+\begin{document}
+\begin{tikzpicture}[
+  io/.style={card,minimum width=34mm,minimum height=20mm},
+  sys/.style={card,minimum width=30mm,minimum height=20mm,draw=#1,fill=#1!10,line width=1pt},
+  lbl/.style={font=\scriptsize\bfseries,text=muted,anchor=south}]
+% task 1
+\node[font=\bfseries,text=trained,anchor=west] at (-1.7,1.75) {\faPenNib\ \ 1. Sinh chú thích};
+\node[io,inner sep=2pt] (i1) at (0,0) {\includegraphics[width=30mm,height=17mm]{../../../assets/scene_3091.jpg}};
+\node[lbl] at (i1.north) {ĐẦU VÀO: ảnh RGB};
+\node[sys=trained] (s1) at (4.4,0) {\icl{\color{trained}\faEye\,\faPenNib}{Bộ mã hóa ảnh\\[-1pt]+ Bộ giải mã}};
+\node[io,text width=36mm,font=\small,align=left] (o1) at (9.0,0) {“mọi người đang\\ tập thể dục ở\\ công viên”};
+\node[lbl] at (o1.north) {ĐẦU RA: 1 câu tiếng Việt};
+\draw[arr] (i1)--(s1); \draw[arr] (s1)--(o1);
+% task 2
+\begin{scope}[yshift=-3.9cm]
+\node[font=\bfseries,text=theme,anchor=west] at (-1.7,1.75) {\faSearch\ \ 2. Tìm kiếm ảnh};
+\node[io,text width=30mm,font=\small,align=left] (i2) at (0,0) {\textcolor{theme}{\faKeyboard}~“các kệ hàng\\ trong siêu thị”};
+\node[lbl] at (i2.north) {ĐẦU VÀO: câu truy vấn};
+\node[sys=theme] (s2) at (4.4,0) {\icl{\color{theme}\faSearch}{So khớp với\\[-1pt]kho ảnh}};
+\node[io,inner sep=3pt] (o2) at (9.0,0) {%
+  \foreach \k in {1,...,5}{\tikz\fill[theme!\the\numexpr 70-\k*10\relax,rounded corners=1pt] (0,0) rectangle (5mm,9mm);\,}\\[2pt]\scriptsize\#1 \;\#2 \;\#3 \;\#4 \;\#5};
+\node[lbl] at (o2.north) {ĐẦU RA: top 5 ảnh};
+\draw[arr] (i2)--(s2); \draw[arr] (s2)--(o2);
+\end{scope}
+\end{tikzpicture}
+\end{document}

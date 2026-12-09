@@ -1,0 +1,59 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[
+  box/.style={minimum width=27mm,minimum height=13mm},
+  mt/.style={circle,draw=ink,fill=white,line width=0.8pt,minimum size=12mm,align=center,font=\small},
+  ttl/.style={anchor=west,font=\bfseries\small}]
+\def\xa{0}\def\xb{3.6}\def\xc{7.0}\def\xd{10.2}\def\xe{13.2}
+% ---------- lane 1 ----------
+\def\ya{0}
+\node[card,box] (i1) at (\xa,\ya) {\icl{\faImage}{Ảnh}};
+\node[role frozen,box] (e1) at (\xb,\ya) {\icl{\color{frozen}\faEye}{Mã hóa ảnh}};
+\node[role trained,box] (d1) at (\xc,\ya) {\icl{\color{trained}\faPenNib}{Viết câu\\[-1pt]\scriptsize A · A0 · B · C}};
+\node[card,box] (c1) at (\xe,\ya) {\icl{\faIcon{comment-dots}}{Chú thích}};
+\draw[arr] (i1)--(e1); \draw[arr] (e1)--(d1); \draw[arr] (d1)--(c1);
+% ---------- lane 2 ----------
+\def\yb{-3.5}\def\yc{-5.1}
+\node[card,box] (c2) at (\xa,\yb) {\icl{\faIcon{file-alt}}{Chú thích\\[-1pt]của kho ảnh}};
+\node[card,box] (q2) at (\xa,\yc) {\icl{\faKeyboard}{Câu truy vấn}};
+\node[role compute,box] (t2a) at (\xb,\yb) {\icl{\color{compute}\faCalculator}{TF-IDF}};
+\node[role compute,box] (t2b) at (\xb,\yc) {\icl{\color{compute}\faCalculator}{TF-IDF}};
+\node[mt] (m2) at (\xd,{(\yb+\yc)/2}) {\faSearch\\[-1pt]\scriptsize cosine};
+\node[role out,box] (o2) at (\xe,{(\yb+\yc)/2}) {\icl{\faImages}{Top 5 ảnh}};
+\draw[arr] (c2)--(t2a); \draw[arr] (q2)--(t2b);
+\draw[arr] (t2a.east) -| ($(m2.west)+(-8mm,0)$) -- (m2.west);
+\draw[arr] (t2b.east) -| ($(m2.west)+(-8mm,0)$);
+\draw[arr] (m2)--(o2);
+\draw[arr,dashed] (c1.south) -- ++(0,-7mm) -| ($(c2.west)+(-6mm,0)$) -- (c2.west);
+% ---------- lane 3 ----------
+\def\yd{-8.1}\def\ye{-9.7}
+\node[card,box] (i3) at (\xa,\yd) {\icl{\faImage}{Ảnh}};
+\node[card,box] (q3) at (\xa,\ye) {\icl{\faKeyboard}{Câu truy vấn}};
+\node[role frozen,box] (e3) at (\xb,\yd) {\icl{\color{frozen}\faEye}{ResNet-50 + CLIP}};
+\node[role frozen,box] (s3) at (\xb,\ye) {\icl{\color{frozen}\faLanguage}{MiniLM}};
+\node[role trained,box] (w3) at (\xc,\yd) {\icl{\color{trained}\faIcon{project-diagram}}{Phép chiếu $W$}};
+\node[mt] (m3) at (\xd,{(\yd+\ye)/2}) {\faSearch\\[-1pt]\scriptsize cosine};
+\node[role out,box] (o3) at (\xe,{(\yd+\ye)/2}) {\icl{\faImages}{Top 5 ảnh}};
+\draw[arr] (i3)--(e3); \draw[arr] (e3)--(w3); \draw[arr] (q3)--(s3);
+\draw[arr] (w3.east) -| ($(m3.west)+(-8mm,0)$) -- (m3.west);
+\draw[arr] (s3.east) -| ($(m3.west)+(-8mm,0)$);
+\draw[arr] (m3)--(o3);
+\node[font=\scriptsize,text=muted,above=0pt] at ($(s3.east)!0.45!(s3.east-|m3.west)$) {vector 384 chiều};
+% ---------- lanes background + titles ----------
+\begin{scope}[on background layer]
+ \node[lane=theme!6,fit=(i1)(c1),inner xsep=5mm,inner ysep=4mm,yshift=4mm,minimum height=24mm] (L1) {};
+ \node[lane=compute!8,fit=(c2)(q2)(o2),inner xsep=5mm,inner ysep=4mm,yshift=4mm] (L2) {};
+ \node[lane=trained!8,fit=(i3)(q3)(o3),inner xsep=5mm,inner ysep=4mm,yshift=4mm] (L3) {};
+\end{scope}
+\node[ttl,text=theme]  at ($(L1.north west)+(3mm,-3.5mm)$) {\faPenNib\ \ 1. Sinh chú thích};
+\node[ttl,text=compute!85!black] at ($(L2.north west)+(3mm,-3.5mm)$) {\faSearch\ \ 2. Tìm ảnh qua chú thích};
+\node[ttl,text=trained] at ($(L3.north west)+(3mm,-3.5mm)$) {\faBolt\ \ 3. Tìm ảnh trực tiếp bằng đặc trưng};
+% ---------- legend ----------
+\node[anchor=north,font=\small] at ($(L3.south)+(0,-3mm)$) {%
+ \tikz\node[role trained,minimum height=3mm,minimum width=6mm]{};~Nhóm tự huấn luyện\qquad
+ \tikz\node[role frozen,minimum height=3mm,minimum width=6mm]{};~Có sẵn, đóng băng\qquad
+ \tikz\node[role compute,minimum height=3mm,minimum width=6mm]{};~Chỉ tính toán\qquad
+ \tikz\node[role out,minimum height=3mm,minimum width=6mm]{};~Kết quả};
+\end{tikzpicture}
+\end{document}

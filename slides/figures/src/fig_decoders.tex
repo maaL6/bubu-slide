@@ -1,0 +1,53 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[
+  b/.style={card,minimum width=30mm,minimum height=9mm,font=\small},
+  io/.style={font=\small,text=muted,align=center}]
+% ================= (a) LSTM =================
+\node[io] (out) at (0,5.6) {Từ tiếp theo};
+\node[b,draw=good,fill=good!10] (lin) at (0,4.4) {Linear + Softmax};
+\node[b,draw=trained,fill=trained,text=white,font=\small\bfseries] (lstm) at (0,3.0) {LSTM};
+\node[circle,draw=ink,fill=white,inner sep=1pt,minimum size=8mm,font=\scriptsize\bfseries] (cat) at (0,1.7) {nối};
+\node[b,draw=cC,fill=cC!8] (emb) at (0,0.2) {Embedding};
+\node[io] (in) at (0,-0.9) {Từ vừa sinh};
+\draw[arr] (in)--(emb); \draw[arr] (emb)--(cat); \draw[arr] (cat)--(lstm);
+\draw[arr] (lstm)--(lin); \draw[arr] (lin)--(out);
+\draw[arr] ($(lstm.west)+(0,0.18)$) to[out=180,in=180,looseness=7] node[left,font=\small,text=ink]{$h,c$} ($(lstm.west)+(0,-0.18)$);
+% attention
+\node[b,draw=compute,fill=compute!12,minimum width=26mm] (att) at (3.6,1.7) {\faBullseye\ Attention};
+\draw[arr] (lstm.east) -| node[pos=0.25,above,font=\small,text=ink]{$h_{t-1}$} (att.north);
+\draw[arr] (att) -- node[above,font=\small,text=ink]{$z_t$} (cat);
+% shared regions
+\node[card,draw=frozen,fill=frozen!8,minimum width=24mm,minimum height=16mm] (reg) at (7.3,1.7) {};
+\foreach \i in {0,...,6}{\foreach \j in {0,...,6}{
+  \fill[frozen!35] ($(reg.center)+(-0.52+\i*0.15,-0.62+\j*0.15)$) rectangle ++(0.12,0.12);}}
+\node[font=\small,anchor=north,align=center] at (reg.south) {49 vùng ảnh\\[-2pt]\footnotesize lưới $7\times7$};
+\draw[arr] (reg)--(att);
+% caption for A0
+\node[draw=muted,dashed,rounded corners=3pt,font=\footnotesize,align=left,text=muted,anchor=north] at (3.6,0.95) {A0: thay attention\\bằng trung bình đều\\($\alpha=1/49$)};
+% ================= (b) Transformer =================
+\begin{scope}[xshift=11.2cm]
+\node[io] (out2) at (0,5.6) {Từ tiếp theo};
+\node[b,draw=good,fill=good!10] (lin2) at (0,4.4) {Linear + Softmax};
+\node[b,draw=frozen,fill=frozen!8] (ffn) at (0,3.25) {FFN};
+\node[b,draw=compute,fill=compute!12] (ca) at (0,2.25) {Cross-attention};
+\node[b,draw=compute,fill=compute!12] (sa) at (0,1.25) {Self-attention};
+\node[b,draw=cC,fill=cC!8] (emb2) at (0,0.2) {Embedding + vị trí};
+\node[io] (in2) at (0,-0.9) {Các từ đã sinh};
+\begin{scope}[on background layer]
+ \node[fit=(ffn)(sa),rounded corners=5pt,fill=paper,draw=line,inner sep=2.5mm] (stack) {};
+\end{scope}
+\node[anchor=west,font=\bfseries,text=muted] at (stack.east) {$\times3$};
+\draw[arr] (in2)--(emb2); \draw[arr] (emb2)--(sa); \draw[arr] (sa)--(ca); \draw[arr] (ca)--(ffn);
+\draw[arr] (ffn)--(lin2); \draw[arr] (lin2)--(out2);
+\end{scope}
+\draw[arr] (reg.east) -- (ca.west);
+% titles
+\node[font=\bfseries,text=cA] at (1.6,6.4) {(a) A / A0: LSTM + attention};
+\node[font=\bfseries,text=cB!85!black] at (11.2,6.4) {(b) B / C: Transformer 3 lớp};
+% notes
+\node[font=\small,text=muted,align=center] at (1.6,-1.6) {đọc từng từ, giữ bộ nhớ ẩn $h,c$};
+\node[font=\small,text=muted,align=center] at (11.2,-1.6) {đọc lại cả tiền tố câu ở mỗi bước};
+\end{tikzpicture}
+\end{document}

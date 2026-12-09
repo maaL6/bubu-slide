@@ -1,0 +1,24 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{dec/.style={clean, width=5.8cm, height=5.6cm, symbolic x coords={G,Bm,S}, xtick={G,Bm,S},
+  xticklabels={Tham lam,Beam,SCST}, ymin=0, enlarge x limits=0.3, bar width=8mm}}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=14mm}, dec]
+\nextgroupplot[title={\color{good}\faArrowUp}\ CIDEr-D, ymax=110, ytick={0,25,50,75,100}]
+\addplot[barmodel=muted!50] coordinates {(G,78.67)};
+\addplot[barmodel=theme!75] coordinates {(Bm,86.12)};
+\addplot[barmodel=theme, error bars/.cd, y dir=both, y explicit, error bar style={line width=1pt,draw=ink}] coordinates {(S,89.70) +- (0,2.70)};
+\nextgroupplot[title={\color{bad}\faArrowDown}\ Số câu khác nhau, ymax=480,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}]
+\addplot[barmodel=muted!50] coordinates {(G,402)};
+\addplot[barmodel=bad!55] coordinates {(Bm,335)};
+\addplot[barmodel=bad!80, error bars/.cd, y dir=both, y explicit, error bar style={line width=1pt,draw=ink}] coordinates {(S,248) +- (0,10)};
+\nextgroupplot[title={\color{muted}\faArrowRight}\ Recall@5 tìm ảnh (\%), ymax=20]
+\addplot[barmodel=muted!50] coordinates {(G,12.90)};
+\addplot[barmodel=muted!50] coordinates {(Bm,13.08)};
+\addplot[barmodel=muted!50, error bars/.cd, y dir=both, y explicit, error bar style={line width=1pt,draw=ink}] coordinates {(S,13.05) +- (0,1.06)};
+\end{groupplot}
+\node[font=\small,text=muted,anchor=north] at ($(group c2r1.south)+(0,-9mm)$) {Mô hình A · 558 ảnh kiểm thử · SCST: cột = trung bình 3 seed ± độ lệch chuẩn; riêng seed 42: 89,48 · 255 câu · 13,62\%};
+\end{tikzpicture}
+\end{document}

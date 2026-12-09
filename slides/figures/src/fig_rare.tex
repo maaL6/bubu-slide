@@ -1,0 +1,17 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[anchor=west,font=\bfseries\small] at (0,24) {Số lần xuất hiện trong tập huấn luyện};
+% bar for "người" 7050 -> 110mm ; "bánh" 125 -> ~2mm
+\node[anchor=east,font=\bfseries] at (-2,14) {người};
+\fill[theme,rounded corners=2pt] (0,10) rectangle (110,18);
+\node[anchor=east,font=\bfseries\small,text=white] at (108,14) {7.050};
+\node[anchor=east,font=\bfseries] at (-2,2) {bánh};
+\fill[bad,rounded corners=1pt] (0,-2) rectangle (2.2,6);
+\node[anchor=west,font=\bfseries\small,text=bad] at (3.5,2) {125 \ (ít hơn 56 lần)};
+% consequence
+\node[anchor=west,draw=bad,fill=bad!6,rounded corners=4pt,inner sep=5pt,font=\small,align=left] at (0,-16)
+ {\textcolor{bad}{\faTimesCircle}~\textbf{0 / 11} ảnh có “bánh” trong câu tham chiếu được A nhắc tới từ này};
+\end{tikzpicture}
+\end{document}

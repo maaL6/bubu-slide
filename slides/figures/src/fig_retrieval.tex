@@ -1,0 +1,27 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=16mm},clean]
+\nextgroupplot[ybar, width=10cm, height=6.2cm, bar width=7.5mm, ymin=0, ymax=60,
+  symbolic x coords={R@1,R@5,R@10}, xtick=data, enlarge x limits=0.22,
+  title={Recall@k (\%) $\uparrow$ — 2.790 truy vấn kiểm thử},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\scriptsize\bfseries},
+  legend style={at={(0.5,-0.14)},anchor=north,draw=none,fill=none,font=\small,legend columns=-1,/tikz/every even column/.append style={column sep=4mm}}]
+\addplot[draw=none,fill=compute] coordinates {(R@1,3.84) (R@5,12.90) (R@10,19.39)};
+\addplot[draw=none,fill=theme!55] coordinates {(R@1,10.61) (R@5,30.22) (R@10,41.36)};
+\addplot[draw=none,fill=trained] coordinates {(R@1,16.42) (R@5,39.43) (R@10,52.29)};
+\legend{Qua chú thích (TF-IDF),Trực tiếp: ResNet-50,Trực tiếp: ResNet-50 + CLIP}
+\nextgroupplot[xbar, width=6.2cm, height=6.2cm, bar width=9mm, xmin=0, xmax=88,
+  ytick={1,2,3}, yticklabels={TF-IDF,ResNet,+ CLIP}, ymin=0.4, ymax=3.6, enlarge x limits=false,
+  axis lines*=left, xmajorgrids, ymajorgrids=false,
+  title={Hạng trung vị $\downarrow$}, height=5.4cm,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\small\bfseries}, point meta=x]
+\addplot[draw=none,fill=compute,bar shift=0pt] coordinates {(71,1)};
+\addplot[draw=none,fill=theme!55,bar shift=0pt] coordinates {(17,2)};
+\addplot[draw=none,fill=trained,bar shift=0pt] coordinates {(9,3)};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

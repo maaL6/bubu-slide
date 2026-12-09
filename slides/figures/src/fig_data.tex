@@ -1,0 +1,29 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+% proportional bar: 3379 / 375 / 558  (total 4312) -> 150mm
+\def\W{150}
+\pgfmathsetmacro{\a}{\W/4312*3379}\pgfmathsetmacro{\b}{\W/4312*375}\pgfmathsetmacro{\c}{\W/4312*558}
+\fill[theme,rounded corners=3pt] (0,0) rectangle (\a,12);
+\fill[cB] (\a,0) rectangle ({\a+\b},12);
+\fill[cA,rounded corners=3pt] ({\a+\b},0) rectangle ({\a+\b+\c},12);
+\fill[cB] (\a,0) rectangle ({\a+\b},12);
+\node[text=white,font=\bfseries] at ({\a/2},6) {\faImages\ \ Huấn luyện · 3.379 ảnh};
+\node[anchor=north,font=\bfseries\small,text=cB!85!black,align=center] at ({\a+\b/2},-1.5) {Kiểm định\\375};
+\node[anchor=north,font=\bfseries\small,text=cA,align=center] at ({\a+\b+\c/2},-1.5) {Kiểm thử\\558};
+\node[anchor=north,font=\small,text=muted] at ({\a/2},-1.5) {16.895 câu tham chiếu};
+% facts row
+\begin{scope}[yshift=-26mm]
+\foreach \x/\ic/\big/\small in {
+  0/\faCamera/{4.327 ảnh}/{đời sống Việt Nam},
+  38/\faIcon{comment-dots}/{5 câu / ảnh}/{viết bởi người},
+  76/\faIcon{clone}/{Loại 15 ảnh}/{trùng train–test},
+  114/\faFont/{1.712 âm tiết}/{từ vựng (tách theo dấu cách)}}{
+  \node[circle,fill=themelight,minimum size=11mm,text=theme,font=\Large] (ic) at (\x+6,0) {\ic};
+  \node[anchor=west,font=\bfseries] at (\x+13,2.2) {\big};
+  \node[anchor=west,font=\footnotesize,text=muted] at (\x+13,-2.6) {\small};
+}
+\end{scope}
+\end{tikzpicture}
+\end{document}

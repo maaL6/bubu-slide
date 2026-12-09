@@ -1,0 +1,37 @@
+\documentclass[border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[
+  hdr/.style={font=\bfseries\small,align=center,text=ink},
+  cell/.style={rounded corners=5pt,minimum width=40mm,minimum height=17mm,align=center,line width=1pt},
+  tag/.style={circle,font=\bfseries\large,text=white,minimum size=10mm,inner sep=0pt},
+  q/.style={circle,fill=bad!80,text=white,font=\scriptsize\bfseries,inner sep=1.2pt}]
+\def\cx{4.5}\def\cy{10.5}
+% column headers (encoders)
+\node[hdr] at (\cx,1.7) {{\Large\color{frozen}\faEye}\\[2pt]ResNet-50\\[-1pt]\footnotesize\mdseries\color{muted}49 vùng × 2.048 chiều};
+\node[hdr] at (\cy,1.7) {{\Large\color{frozen}\faEye}\\[2pt]CLIP ViT-B/32\\[-1pt]\footnotesize\mdseries\color{muted}49 vùng × 768 chiều};
+% row headers (decoders)
+\node[hdr,anchor=east] at (2.2,0)    {LSTM + attention\\[-1pt]\footnotesize\mdseries\color{muted}chọn vùng theo từng bước};
+\node[hdr,anchor=east] at (2.2,-2.1) {LSTM, trọng số đều\\[-1pt]\footnotesize\mdseries\color{muted}trung bình 49 vùng};
+\node[hdr,anchor=east] at (2.2,-4.2) {Transformer 3 lớp\\[-1pt]\footnotesize\mdseries\color{muted}self + cross-attention};
+% cells
+\newcommand{\mcell}[6]{%
+  \node[cell,draw=#3,fill=#3!10] (#6) at (#1,#2) {};
+  \node[tag,fill=#3] at ($(#6.west)+(7mm,0)$) {#4};
+  \node[anchor=west,font=\small,align=left] at ($(#6.west)+(13.5mm,0)$) {#5};}
+\mcell{\cx}{0}{cA}{A}{\textbf{Mô hình chính}\\[-1pt]\footnotesize \textasciitilde15,5 triệu tham số}{A}
+\mcell{\cx}{-2.1}{cAz}{A0}{\textbf{Đối chứng}\\[-1pt]\footnotesize cho attention}{Az}
+\mcell{\cx}{-4.2}{cB}{B}{\textbf{Cùng đặc trưng}\\[-1pt]\footnotesize cùng cỡ với A}{B}
+\mcell{\cy}{-4.2}{cC}{C}{\textbf{Đổi bộ mã hóa}\\[-1pt]\footnotesize sang CLIP}{C}
+\foreach \y in {0,-2.1}{\node[cell,draw=line,dashed,text=line,font=\small] at (\cy,\y) {(không thử)};}
+% questions
+\draw[<->,line width=1.1pt,draw=bad!70] (A.east) to[out=-20,in=20,looseness=1.15] node[q,pos=0.5]{Q1} (B.east);
+\draw[<->,line width=1.1pt,draw=bad!70] (A.south) -- node[q]{Q2} (Az.north);
+\draw[<->,line width=1.1pt,draw=bad!70,shorten >=1pt] ($(B.east)+(0,-0.45)$) -- node[q]{Q3} ($(C.west)+(0,-0.45)$);
+% legend
+\node[anchor=north,font=\small,align=center] at ({(\cx+\cy)/2-1.6},-5.6) {%
+ \tikz\node[q]{Q1};~LSTM hay Transformer?\quad
+ \tikz\node[q]{Q2};~Attention có giúp?\quad
+ \tikz\node[q]{Q3};~CLIP hay ResNet-50?};
+\end{tikzpicture}
+\end{document}

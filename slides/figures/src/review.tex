@@ -1,0 +1,26 @@
+\documentclass[a4paper,landscape]{article}
+\usepackage[margin=12mm]{geometry}
+\input{common}
+\usepackage{graphicx}
+\pagestyle{empty}
+\newcommand{\fig}[3]{\section*{\color{theme}#1}{\small\color{muted}#3}\par\medskip\begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{../#2.pdf}\end{center}\newpage}
+\begin{document}
+\fig{Slide 1 · Bìa (mới)}{fig_title}{Ảnh KTVIC + câu ví dụ + ô tìm kiếm. Câu chú thích là ví dụ minh họa.}
+\fig{Slide 2 · Hai tác vụ (mới)}{fig_tasks}{Đầu vào → Đầu ra cho sinh chú thích và tìm ảnh.}
+\fig{Slide 2 · Dữ liệu KTVIC}{fig_data}{Train/val/test + loại 15 ảnh trùng, 1.712 âm tiết.}
+\fig{Slide 3 · Tổng quan hệ thống (thay assets/hinh1\_he\_thong.jpg)}{fig_pipeline}{Ba luồng hệ thống.}
+\fig{Slide 3 · Bốn cấu hình A/A0/B/C}{fig_models}{Đối chứng công bằng, Q1–Q3.}
+\fig{Slide 4 · Hai bộ giải mã (thay assets/hinh2\_decoders.jpg)}{fig_decoders}{Đã đổi dấu “+” thành “nối” như kịch bản đề nghị.}
+\fig{Slide 5 · Kết quả chính}{fig_main}{CIDEr-D và BLEU-4 trên 558 ảnh test.}
+\fig{Slide 6 · B vs C qua 5 seed (thay assets/hinh3\_seed\_comparison.jpg)}{fig_seeds}{\textbf{Seed 1–4 đang là giá trị ước lượng từ hình gốc.}}
+\fig{Slide 7 · Beam search và SCST}{fig_beam_scst}{Minh họa cơ chế.}
+\fig{Slide 8 · Nghịch lý đánh đổi}{fig_decoding}{Cột SCST = trung bình 3 seed; chú thích ghi số seed 42 của kịch bản.}
+\fig{Slide 8 (hoặc 12) · Câu hay hơn ≠ tìm tốt hơn}{fig_paradox}{CIDEr-D vs Recall@5.}
+\fig{Slide 9 · Chấm lỗi 40 ảnh}{fig_errors}{\% câu mắc lỗi theo loại.}
+\fig{Slide 9 · Ca 3091}{fig_case_action}{assets/scene\_3091.jpg + attention\_3091.jpg.}
+\fig{Slide 9 · Ca 297 vs 4568}{fig_case_retrieval}{assets/scene\_297.jpg + scene\_4568.jpg (đã cắt viền xám).}
+\fig{Slide 9 · Từ hiếm}{fig_rare}{“người” 7.050 vs “bánh” 125.}
+\fig{Slide 10 · Phép chiếu ridge (mới)}{fig_ridge}{Sơ đồ 3 bước + công thức W.}
+\fig{Slide 10 · Kết quả tìm ảnh}{fig_retrieval}{Recall@1/5/10 + hạng trung vị.}
+\fig{Dự phòng · Chi phí}{fig_cost}{Thời gian huấn luyện và sinh câu.}
+\end{document}
