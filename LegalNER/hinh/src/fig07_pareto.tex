@@ -1,0 +1,22 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\newcommand{\pt}[6]{% x y vram color label anchor
+  \pgfmathsetmacro{\r}{1.5*sqrt(#3)}
+  \fill[#4, fill opacity=0.85, draw=white] (axis cs:#1,#2) circle (\r pt);
+  \node[font=\scriptsize, align=left, inner sep=1pt, #6] at (axis cs:#1,#2) {#5};}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=7.2cm, height=6cm, xmode=log, xmin=15, xmax=20000, ymin=0.3, ymax=0.9,
+    xmajorgrids, log basis x=10,
+    yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
+    xlabel={Độ trễ mỗi đoạn trên 1 GPU T4 (ms, thang log)}, ylabel={Exact F1 trên 120 đoạn}, clip=false]
+  \pt{24.94}{0.364}{1.73}{cGray}{v1 Otter, 1,73 GB}{anchor=west, xshift=6pt}
+  \pt{28.73}{0.533}{1.20}{cB}{B1 GLiNER, 1,20 GB}{anchor=west, xshift=6pt}
+  \pt{28.76}{0.773}{1.20}{cA}{\textbf{M1-full}, 1,20 GB}{anchor=west, xshift=6pt}
+  \pt{28.78}{0.831}{1.20}{cOk}{M1-case-aug (sau khóa)}{anchor=west, xshift=6pt}
+  \pt{744.25}{0.773}{5.40}{cP}{M3-surgical\\5,40 GB}{anchor=north east, xshift=-2pt, yshift=-3pt}
+  \pt{1628.18}{0.726}{5.03}{cP}{M2 Qwen-3B\\5,03 GB}{anchor=west, xshift=5pt}
+  \pt{7308.61}{0.508}{13.06}{cB}{B2 Qwen-14B\\13,06 GB}{anchor=south, yshift=7pt}
+\end{axis}
+\end{tikzpicture}
+\end{document}

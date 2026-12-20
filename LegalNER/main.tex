@@ -1,0 +1,497 @@
+\documentclass[11pt]{article}
+
+% Official ACL style (preprint = final camera-ready layout with page numbers)
+\usepackage[preprint]{acl}
+
+% Native Unicode Vietnamese typography (compile with XeLaTeX on Overleaf)
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{
+  \setmainfont{Times New Roman}
+}{
+  \setmainfont{TeX Gyre Termes}
+}
+\IfFontExistsTF{Segoe UI}{
+  \setsansfont{Segoe UI}
+}{
+  \setsansfont{TeX Gyre Heros}
+}
+\IfFontExistsTF{Consolas}{
+  \setmonofont[Scale=0.82]{Consolas}
+}{
+  \setmonofont[Scale=0.82]{DejaVu Sans Mono}
+}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+% Vietnamese section labels
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
+\makeatletter
+\patchcmd{\thebibliography}{References}{\refname}{}{}
+\patchcmd{\thebibliography}{References}{\refname}{}{}
+\patchcmd{\thebibliography}{References}{\refname}{}{}
+\patchcmd{\thebibliography}{\setlength{\itemindent}{-\parindent}}{\setlength{\itemindent}{-\parindent}\setlength{\itemsep}{0.5pt}\setlength{\parsep}{0pt}}{}{}
+\patchcmd{\thebibliography}{\sloppy}{\fontsize{8.5pt}{9.6pt}\selectfont\sloppy}{}{}
+\makeatother
+
+% Tight clean list and float spacing to keep 10-page ACL budget balanced
+\setlist[itemize]{leftmargin=1.1em, itemsep=1pt, topsep=1.5pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.3em, itemsep=1pt, topsep=1.5pt, parsep=0pt}
+\setlength{\textfloatsep}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\setlength{\bibsep}{1.5pt plus 0.5pt}
+\setlength{\titlebox}{9.5\baselineskip}
+\raggedbottom
+
+\title{LegalNER-Zero v2: Chưng cất song ngữ thuần zero-shot cho nhận diện\\
+thực thể pháp lý tiếng Việt trong dịch máy bảo toàn thực thể}
+
+\author{
+  Lê Vân Anh \quad Phạm Thị Khánh Linh \quad Nguyễn Thị Hiền Trang \\
+  Nhóm 7, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội \\
+  \texttt{\{24022253, 24022385, 24022470\}@vnu.edu.vn}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Văn bản pháp luật Việt Nam có rất nhiều tên cơ quan nhà nước và dẫn chiếu văn bản quy phạm; hai loại thực thể này xác định ai có thẩm quyền và căn cứ áp dụng là gì. Nhóm xây dựng bộ nhận diện cho hai nhãn này theo kỷ luật zero-shot 0-0-0: không câu nhãn tay nào được dùng trong huấn luyện, trong prompt hay khi chọn mô hình. Dữ liệu bạc được chưng cất từ Qwen2.5-14B qua ba góc nhìn (bỏ phiếu ba lượt, chuẩn hóa biên kèm 669 mẫu âm cứng, đối chiếu bản dịch tiếng Anh để gán trọng số) và đạt 87,2\% độ chính xác khi kiểm tay. Từ nguồn này nhóm huấn luyện hai mô hình: M1 (LegalGLiNER-Zero), bộ mã hóa chấm điểm span khoảng 0,29 tỉ tham số, và M2 (LegalGoLLIE-Zero), mô hình sinh Qwen2.5-3B tinh chỉnh QLoRA. Theo giao thức khóa trước khi chấm, M1-full đạt Exact F1 0,773 trên 120 đoạn pháp lý, cao hơn v1 (0,364) 0,409 điểm, vượt M2 trên 160 đoạn với $p = 0{,}021$ và chạy nhanh hơn M2 56,6 lần trên một GPU T4. Ngoài miền, Exact F1 còn 0,349 trên PAP\_NER và 0,310 trên IntLawNER. Phân tích sau khóa cho thấy nguyên nhân chính là chữ viết thường và khác quy ước biên: bổ sung dữ liệu viết thường nâng PAP\_NER lên 0,544, và M1 đúng chuẩn ở 17/20 ca lệch biên. Khi nối M1 vào pipeline dịch lại Việt-Anh trên HY-MT2-1.8B đóng băng, 100\% số hiệu văn bản được giữ nguyên và tỉ lệ giữ tên trên PAP\_NER tăng từ 0,408 lên 0,446 ($p < 0{,}001$), COMET trong miền không giảm. Đọc tay cho thấy giải mã MBR chỉ hơn giải mã tham lam 1/267 thực thể nhưng gây 2 đến 3 lỗi nặng đổi nghĩa pháp lý, trong khi cấu hình tham lam MT-2 không có lỗi nặng nào, nên nhóm chọn MT-2.
+\end{abstract}
+
+\section{Bài toán và mục tiêu}
+
+\subsection{Bối cảnh}
+Tên cơ quan như ``Bộ Tài nguyên và Môi trường'' hay ``Ủy ban nhân dân cấp tỉnh'' xác định chủ thể có thẩm quyền; tên văn bản như ``Nghị định số 100/2015/NĐ-CP'' xác định căn cứ pháp lý. Khi dịch máy Việt-Anh, dịch sai cấp hành chính hoặc hỏng một ký tự trong số hiệu đã đủ thành lỗi pháp lý, dù phần còn lại của câu vẫn trôi chảy. Hiện chưa có tập huấn luyện gán nhãn sẵn cho hai nhãn này trong tiếng Việt pháp lý, và hệ thống phải chạy được trên văn bản mới mà không cần gán nhãn lại.
+
+Đầu vào là đoạn văn tiếng Việt $x = (x_1, \dots, x_n)$, có thể kèm tiêu đề Điều hoặc Mục; M1-full chỉ đọc đoạn đích, M2 đọc thêm tiêu đề. Đầu ra là tập thực thể $\hat{E}(x)$ gồm các bộ ba $(i, j, c)$ với $i \le j$ và $c \in \{\text{CO\_QUAN}, \text{VAN\_BAN}\}$, chấm bằng Exact F1 ở mức ký tự. Mô hình chỉ học từ tập nhãn bạc $\tilde{E}(x)$ tự chưng cất; các tập có nhãn tay chỉ dùng một lần để chấm. Ở chặng dịch máy, từ câu nguồn $x$ và bản dịch gốc $y_0$ của HY-MT2-1.8B, hệ thống tạo bản dịch $y$ giữ đúng mọi số hiệu và chuẩn hóa tên cơ quan, không đổi trọng số mô hình dịch và không làm giảm chất lượng dịch chung.
+
+\subsection{Từ v1 sang v2}
+Phiên bản v1 dùng trực tiếp mô hình đa ngôn ngữ Otter \citep{golde2026otter} và thử thêm ngữ cảnh tiêu đề: Exact F1 trên 120 đoạn kiểm thử là 0,341 khi không có ngữ cảnh và 0,364 khi có. Phần dịch của v1 mới chạy trên 20 đoạn với 24 cặp thuật ngữ lấy từ chính lỗi trên tập kiểm thử. Phiên bản v2 huấn luyện mô hình riêng trên dữ liệu bạc theo kỷ luật 0-0-0: số câu nhãn tay để huấn luyện, số ví dụ nhãn tay trong prompt và số câu nhãn tay để chọn checkpoint hay ngưỡng đều bằng 0. Bảng~\ref{tab:v1v2} so sánh hai phiên bản.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\columnwidth}{lXX}
+\toprule
+\textbf{Hạng mục} & \textbf{Phiên bản 1} & \textbf{Phiên bản 2} \\
+\midrule
+Mô hình NER & Otter có sẵn & M1, M2 học từ bạc \\
+Nhãn tay khi chọn & 40 đoạn phát triển & 0 đoạn (0-0-0) \\
+Tầng benchmark & 1 tầng VLSP & 3 tầng: Việt, hành chính, Anh \\
+Dịch máy & Demo 20 đoạn, 24 cặp & 5 mốc MT-0..4, 365 cặp sạch \\
+F1 trên 120 đoạn & 0,341 / 0,364 & 0,773 (M1-full) \\
+\bottomrule
+\end{tabularx}
+\caption{Phạm vi và kết quả chính của v1 và v2.}
+\label{tab:v1v2}
+\end{table}
+
+Báo cáo tách hai loại số liệu. Kết quả khóa ở Mục~\ref{sec:ner_locked} và~\ref{sec:mt_locked} lấy từ cấu hình và tệp dự đoán đã đóng băng trước khi xem điểm trên tập đánh giá. Phân tích sau khóa ở Mục~\ref{sec:diag} (M1-case-aug, M3-surgical, phép thử 2$\times$2) được làm sau khi quan sát lỗi; chúng chỉ dùng để giải thích cơ chế, không dùng để chọn mô hình hay thay số trong bảng khóa.
+
+\subsection{Câu hỏi nghiên cứu và giả thuyết}
+\begin{itemize}
+  \item RQ1: Chỉ từ dữ liệu bạc 0-0-0, có huấn luyện được bộ NER pháp lý tiếng Việt vượt v1 và các baseline zero-shot lớn hơn không? Đối chiếu song ngữ đóng góp gì?
+  \item RQ2: Bộ mã hóa chấm span (M1) hay LLM sinh chuỗi (M2) phù hợp hơn về độ chính xác, thực thể dài trên 12 token và độ trễ? Ghép hai nhánh có đáng không?
+  \item RQ3: Mô hình chuyển sang hồ sơ hành chính PAP\_NER và luật tiếng Anh IntLawNER được tới đâu, và mức giảm do mô hình hay do bề mặt dữ liệu?
+  \item RQ4: Dùng NER v2 để dịch lại trên HY-MT2 đóng băng có giữ thực thể tốt hơn mà không giảm chất lượng dịch không? MBR có hơn giải mã tham lam không?
+\end{itemize}
+
+Từ bốn câu hỏi, nhóm đặt sáu giả thuyết. H1: M1-full vượt v1 và B1 với KTC 95\% của hiệu số nằm trên 0. H2: đối chiếu song ngữ và mẫu âm cứng giúp M1-full vượt M1-mono. H3: M1 nhanh hơn và chính xác không kém M2, còn M2 bắt thực thể dài trên 12 token tốt hơn. H4: điểm ngoài miền giảm chủ yếu do chữ viết thường và khác quy ước biên. H5: MT-2 nâng tỉ lệ giữ tên trên PAP\_NER mà không giảm COMET trên VLSP. H6: MBR ở MT-3 và MT-4 vượt giải mã tham lam MT-2. Kết quả kiểm chứng nằm ở Bảng~\ref{tab:hypotheses}.
+
+\section{Công trình liên quan}
+
+GLiNER \citep{zaratiana2024gliner} biến NER thành bài toán so khớp span với tên nhãn trong cùng một bộ mã hóa hai chiều, nhờ đó gọn và nhanh; GLiNER2 \citep{zaratiana2025gliner2} mở rộng sang trích xuất đa tác vụ. Về phía LLM, GoLLIE \citep{sainz2024gollie} viết hướng dẫn gán nhãn dưới dạng lớp Python trong prompt, còn UniversalNER \citep{zhou2024universalner} chưng cất năng lực NER từ LLM lớn sang mô hình nhỏ. SAM-NER \citep{cai2026samner} dùng nguyên mẫu ngữ nghĩa làm cầu nối nhãn, Otter \citep{golde2026otter} xử lý đa ngôn ngữ với mô tả nhãn tự do. Đồ án này không dùng nhãn tay nào ở miền pháp lý đích mà chưng cất hoàn toàn từ nguồn song ngữ.
+
+PAP\_NER \citep{la2026papner} là tập dữ liệu hành chính công tiếng Việt cỡ lớn, có nhiều văn bản viết thường; IntLawNER \citep{skura2026intlawner} là tập trích xuất văn bản luật quốc tế tiếng Anh. Về dịch máy, SemEval-2025 Task 2 \citep{conia2025semeval} đo dịch thực thể bằng M-ETA và COMET; Extract and Attend \citep{zeng2023extractattend} đưa thực thể nguồn vào bộ giải mã; STRA-MT \citep{velda2026stramt} kiểm soát nhất quán thuật ngữ ở cấp tài liệu. Hy-MT2 \citep{zheng2026hymt2} là mô hình dịch nhỏ được cuộc thi VLSP 2026 \citep{vlsp2026} sử dụng. Bảng~\ref{tab:crossdomain} liệt kê bốn ý tưởng nhóm mượn từ các lĩnh vực khác.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{lXX}
+\toprule
+\textbf{Ý tưởng} & \textbf{Nguồn gốc} & \textbf{Cách dùng trong v2} \\
+\midrule
+Tự nhất quán & Suy luận LLM \citep{wang2023selfconsistency} & Teacher Qwen-14B chạy 3 lượt, giữ span đạt $\ge 2$ phiếu \\
+Chiếu song ngữ & NLP xuyên ngôn ngữ \citep{chen2023projection} & Dùng câu dịch người tiếng Anh gán trọng số nhãn Việt \\
+Mẫu âm cứng & Học tương phản span \citep{liu2024flatspan} & 669 cụm sai biên hoặc cụm chung, phạt nặng khi học M1 \\
+MBR có ràng buộc & Dịch máy \citep{freitag2022mbr,velda2026stramt} & MT-3 và MT-4 chọn trong 9 ứng viên theo chrF cộng thưởng \\
+\bottomrule
+\end{tabularx}
+\caption{Bốn ý tưởng mượn từ lĩnh vực khác.}
+\label{tab:crossdomain}
+\end{table}
+
+\section{Phương pháp}
+
+Hệ thống có ba giai đoạn: chưng cất dữ liệu bạc (Mục~\ref{sec:triview}), huấn luyện và so sánh hai kiến trúc nhận diện (Mục~\ref{sec:m1m2}), rồi dịch lại có cổng hậu kiểm (Mục~\ref{sec:eamt}).
+
+\subsection{Chưng cất dữ liệu bạc ba góc nhìn}\label{sec:triview}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{hinh/fig01_chung_cat.pdf}
+\caption{Chưng cất dữ liệu bạc từ kho song ngữ chưa có nhãn tay. Góc nhìn 2 cũng sinh ra từ điển thuật ngữ cho chặng dịch máy.}
+\label{fig:triview}
+\end{figure*}
+
+Từ kho song ngữ pháp lý VLSP 2026 gồm 52.853 cặp câu (8.416 cặp duy nhất), nhóm loại toàn bộ văn bản thuộc hai miền kiểm thử là Bất động sản và Thủ tục tố tụng, lọc gần trùng rồi rút 2.200 đoạn có đủ cặp Việt-Anh. Hình~\ref{fig:triview} tóm tắt ba góc nhìn.
+
+Ở góc nhìn 1, teacher Qwen2.5-14B-Instruct \citep{qwen2024qwen25} lượng tử 4-bit đọc đoạn văn cùng hướng dẫn không kèm ví dụ và sinh $K = 3$ lượt ở nhiệt độ 0,4, $\text{top\_p} = 0{,}9$. Mỗi ứng viên được chuẩn hóa biên trước khi cộng phiếu, để hai lượt chỉ lệch nhau ở chức danh vẫn gộp về cùng một span:
+\begin{equation}
+v(s) = \sum_{k=1}^{K} \mathbf{1}[s \in S_k], \qquad \text{giữ } s \text{ khi } v(s) \ge 2.
+\end{equation}
+
+Ở góc nhìn 2, mỗi span qua vòng bỏ phiếu được đối chiếu với câu tiếng Anh $e$ do người dịch. Nếu span chứa số hiệu văn bản, span khớp khi số hiệu xuất hiện trong $e$ (bỏ qua hoa thường và Đ/D). Với tên thuần, gọi $g$ là tên tiếng Anh teacher đề xuất và $T(\cdot)$ là tập từ nội dung sau khi bỏ từ dừng; tỉ lệ trùng là $r(s) = |T(g) \cap T(e)| / |T(g)|$. Span có độ tin cậy cao khi số hiệu khớp, khi $g$ xuất hiện nguyên vẹn trong $e$, hoặc khi $r(s) \ge 0{,}75$; các span còn lại có độ tin cậy trung bình và được giữ với trọng số nhỏ hơn:
+\begin{equation}
+w(s) = \begin{cases} 1{,}0 & \text{độ tin cậy cao,} \\ 0{,}5 & \text{độ tin cậy trung bình.} \end{cases}
+\end{equation}
+Các cặp Việt-Anh khớp song ngữ gom được 650 cặp, rút gọn biến thể còn 557 và lọc lại còn 365 cặp thuật ngữ cho nhánh dịch máy.
+
+Ở góc nhìn 3, 13 luật tất định cắt chức danh đứng trước tên cơ quan, cắt chỉ mục Điều/Khoản đứng trước tên văn bản, loại cụm chung như ``cơ quan có thẩm quyền'' hay ``Luật này'', và lưu các cụm bị loại hoặc phần biên thừa làm mẫu âm cứng. Tập bạc gồm 2.000 đoạn huấn luyện với 1.339 thực thể (975 cơ quan, 364 văn bản; 1.139 mức cao, 200 mức trung bình), 200 đoạn phát triển bạc với 162 thực thể, và 669 mẫu âm cứng trên 395 đoạn. Kiểm tay 30 đoạn có thực thể cho độ chính xác 41/47, tức 87,2\%, trên ngưỡng chốt 85\%.
+
+\subsection{Hai kiến trúc M1, M2 và cách ghép M3}\label{sec:m1m2}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{hinh/fig02a_m1.pdf}\\[4pt]
+\includegraphics[width=\textwidth]{hinh/fig02b_m2.pdf}
+\caption{Hai kiến trúc nhận diện. M1 (trên) chấm điểm mọi span dài tối đa 12 token trong một lượt; M2 (dưới) sinh danh sách thực thể từng token rồi tìm lại vị trí trong đoạn.}
+\label{fig:m1m2}
+\end{figure*}
+
+Hình~\ref{fig:m1m2} so sánh hai kiến trúc được huấn luyện trên cùng tập bạc. M1 theo kiến trúc GLiNER trên nền mDeBERTa-v3-base, khoảng 0,29 tỉ tham số; nhóm chọn điểm khởi đầu này vì trên tập phát triển bạc nó đạt F1 zero-shot 0,535, so với 0,068 của GLiNER2-base. M1 mã hóa hai mô tả nhãn tiếng Anh cùng đoạn đích, chấm xác suất mọi span không quá 12 token theo $p(i,j,c) = \sigma(\mathbf{h}_{ij}^{\top}\mathbf{q}_c)$ và tối ưu cross-entropy nhị phân có trọng số:
+\begin{equation}
+\mathcal{L}_{\text{M1}} = \sum_{(i,j,c)} \omega_{ijc}\,\text{BCE}(p(i,j,c), y_{ijc}),
+\end{equation}
+trong đó $\omega_{ijc} = w(s)\beta_c$ với nhãn dương ($\beta_{\text{VAN\_BAN}}=2$, kèm lặp đôi các đoạn chứa văn bản), $\omega_{ijc} = 1 + \lambda_{\text{neg}} = 2{,}5$ với mẫu âm cứng và bằng 1 với span âm thường. Ba biến thể tách đóng góp của từng góc nhìn: M1-mono bỏ trọng số song ngữ và mẫu âm, M1-biling bật trọng số song ngữ, M1-full bật thêm cân bằng văn bản và phạt mẫu âm. Trên tập phát triển bạc, M1-full đạt F1 0,815 ở epoch 6, với ngưỡng 0,60 cho cơ quan và 0,45 cho văn bản, không dùng ngữ cảnh.
+
+M2 dùng Qwen2.5-3B-Instruct 4-bit đóng băng cùng bộ chuyển LoRA hạng $r=16$, $\alpha=32$ trên bảy ma trận chiếu mỗi tầng \citep{dettmers2023qlora}, tổng 29,93 triệu tham số học (0,96\%). Prompt định nghĩa lớp Python kiểu GoLLIE và kèm tiêu đề Điều/Mục; M2 tối ưu cross-entropy có trọng số trung bình $\omega_n$ trên chuỗi đầu ra, không bị giới hạn 12 token, và đạt F1 0,713 trên tập phát triển bạc ở epoch 3. Nhóm đánh giá thêm hai mốc không huấn luyện, B1 (GLiNER gốc) và B2 (chính teacher Qwen2.5-14B), cùng hai cách ghép: M3-cascade trong bảng khóa và M3-surgical (chỉ bổ sung span trên 12 token của M2) ở phần sau khóa.
+
+\subsection{Dịch lại trên HY-MT2 đóng băng}\label{sec:eamt}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{hinh/fig03_dich_lai.pdf}
+\caption{Pipeline dịch lại. Câu chỉ được dịch lại khi còn gợi ý thuật ngữ chưa xuất hiện trong MT-0; bản mới chỉ thay MT-0 khi qua đủ 11 điều kiện của cổng kiểm.}
+\label{fig:eamt}
+\end{figure*}
+
+Trọng số HY-MT2-1.8B giữ cố định để so sánh năm cấu hình (Hình~\ref{fig:eamt}). MT-0 là bản dịch gốc. MT-1 là quy trình v1 với Otter và 24 cặp thuật ngữ lấy từ lỗi trên tập kiểm thử. MT-2 dùng M1-full, 365 cặp thuật ngữ sạch, giải mã tham lam và cổng kiểm v2. MT-3 sinh 9 ứng viên (1 bản tham lam, 8 bản lấy mẫu ở nhiệt độ 0,7) rồi chọn theo MBR. MT-4 thêm bảng khóa thuật ngữ cấp tài liệu, khóa được 44,62\% trên 9 tài liệu VLSP và 40,27\% trên PAP\_NER.
+
+Hệ thống chỉ dịch lại khi tập gợi ý chưa có trong bản dịch gốc, $U(x) = \{h \in H(x) : G(u) \not\subset y_0\}$, khác rỗng, và chặn gợi ý ``Chính phủ'' nằm trong ``Thủ tướng Chính phủ''. Bản mới chỉ thay $y_0$ khi qua đủ 11 điều kiện của cổng v2, gồm toàn vẹn chuỗi, sửa ít nhất một gợi ý thiếu, không làm hỏng gợi ý đã đúng, giữ số hiệu, con số thường và ký hiệu đầu khoản, độ dài hợp lý và không tăng số từ tiếng Việt có dấu. Với MT-3 và MT-4, độ đồng thuận $\text{MBR}(y_i) = \frac{1}{8}\sum_{j \ne i}\text{chrF}(y_i, y_j)$ \citep{popovic2015chrf} được cộng thưởng thực thể:
+\begin{align}
+\mathcal{U}(y_i) &= \text{MBR}(y_i) + \lambda_{\text{fix}}\text{fix}(y_i) \nonumber\\
+&\quad + \lambda_{\text{doc}}\text{doc}(y_i) + \lambda_{\text{base}}\text{chrF}(y_i, y_0),
+\end{align}
+với $\lambda_{\text{fix}} = 15$, $\lambda_{\text{base}} = 0{,}15$; $\lambda_{\text{doc}} = 0$ ở MT-3 và bằng 10 ở MT-4. Cổng kiểm không xét nghĩa của phần câu ngoài thực thể, nên nhóm phải đọc tay kết quả (Mục~\ref{sec:safety}).
+
+\subsection{Chi phí phần cứng}\label{sec:complexity}
+Bảng~\ref{tab:complexity} cho số tham số, độ trễ và bộ nhớ đo trên một GPU Tesla T4. M1 chấm toàn bộ $O(n \cdot L_{\max} \cdot |\mathcal{C}|)$ span trong một lượt truyền thẳng, còn M2 phải sinh tự hồi quy tới 512 token qua mô hình 3B lớn hơn 10 lần; vì vậy M1 nhanh hơn M2 56,6 lần và dùng ít VRAM hơn 4,2 lần. HY-MT2-1.8B ở fp16 dùng 3,88 đến 4,02 GB VRAM. Bước chọn ứng viên mất 0,03 đến 0,05 giây ở MT-2 và 2,04 đến 2,67 giây ở MT-3, MT-4.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Hệ thống} & \textbf{Tham số} & \textbf{ms/đoạn} & \textbf{VRAM} \\
+\midrule
+v1 Otter ngữ cảnh & 0,31 tỉ & 24,94 & 1,734 \\
+B1 GLiNER 0-shot & 0,29 tỉ & 28,73 & 1,197 \\
+M1-full (khóa) & 0,29 tỉ & 28,76 & 1,197 \\
+M1-case-aug & 0,29 tỉ & 28,78 & 1,197 \\
+M3-surgical E2E & 3,41 tỉ & 744,25 & 5,402 \\
+M2 Qwen-3B QLoRA & 3,12 tỉ & 1.628,18 & 5,033 \\
+B2 Qwen-14B 0-shot & 14,7 tỉ & 7.308,61 & 13,063 \\
+HY-MT2-1.8B dịch & 1,79 tỉ & 330,40 & 3,88-4,02 \\
+\bottomrule
+\end{tabular}
+\caption{Số tham số, độ trễ trung bình 3 lượt trên 120 đoạn và đỉnh VRAM (GB) trên một GPU T4.}
+\label{tab:complexity}
+\end{table}
+
+\subsection{Kiểm soát dữ liệu và kiểm thử}\label{sec:eng}
+Trước khi chốt số liệu, nhóm xử lý bốn rủi ro. Thứ nhất, chặn rò rỉ theo nhóm văn bản và theo ngưỡng chuỗi con chung 0,85, đưa số đoạn trùng với tập kiểm thử về 0. Thứ hai, báo cả precision (41/47, 87,2\%) lẫn recall (41/46, 89,1\%) trên 30 đoạn kiểm tay, và ghi rõ rằng quét tự động vẫn thấy dấu hiệu tên cơ quan ở 79/295 đoạn rỗng. Thứ ba, dùng chung một nguồn MT-0 cho đủ 1.403 đoạn VLSP. Thứ tư, kiểm tra COMET-22 cho đúng thứ tự trên 3 mẫu đối chứng. Mã nguồn v1 và v2 qua 269/269 bài kiểm thử tự động chạy offline trên CPU (266 bài độc lập, 3 bài đối chiếu gói v1).
+
+\section{Giao thức thực nghiệm và độ đo}
+
+Thực nghiệm đi qua bốn chặng khóa nối tiếp: mốc v1, khóa dữ liệu bạc khi đạt trên 85\%, khóa mô hình NER trước khi chấm một lần, rồi mới mở chặng dịch máy. Đánh giá trên ba tầng dữ liệu, giữ nguyên nhãn gốc. Tầng A (trong miền) gồm 40 đoạn Sở hữu trí tuệ với 53 thực thể và 120 đoạn kiểm thử chính thuộc Bất động sản và Thủ tục tố tụng với 71 thực thể, tổng 160 đoạn và 124 thực thể. Tầng B (hành chính công, PAP\_NER) gồm mẫu chính 2.000 câu với 1.589 thực thể, tập đầy đủ 10.278 câu với 8.139 thực thể và tập dịch máy 200 câu với 293 thực thể. Tầng C (luật quốc tế tiếng Anh, IntLawNER) gồm 605 câu với 859 thực thể, chỉ tính nhãn văn bản.
+
+Độ đo chính cho NER là Exact micro F1; ngoài miền báo thêm Span-IoU F1 với ngưỡng chồng lặp ký tự $\ge 0{,}5$. Mọi so sánh cặp dùng bootstrap ghép cặp 2.000 lần (seed 20261215, lấy mẫu theo đoạn) để tính KTC 95\% và giá trị $p$ một phía. Thực thể dài trên 12 token dùng kiểm định McNemar chính xác; tỉ lệ kiểm tay trên mẫu nhỏ dùng khoảng Wilson 95\%.
+
+Với dịch máy, EPR số là tỉ lệ số hiệu văn bản được giữ nguyên vẹn. EPR tên kết hợp tra thuật ngữ với bộ định vị chạy M1 ở ngưỡng 0,1 và LaBSE \citep{feng2022labse} ở ngưỡng $\cos \ge 0{,}5$, kèm kiểm tra cấp hành chính, địa danh và loại cơ quan; quy tắc này mở rộng viết tắt tiếng Việt (UBND, TAND, TANDTC) và chấp nhận viết tắt quốc tế (VCCI, WIPO). Nhóm báo thêm M-ETA \citep{conia2025semeval}, COMET-22 \citep{rei2022comet22}, điểm điều hòa EA-MT, BLEU, chrF++ và độ nhất quán tài liệu DECR. PAP\_NER không có bản dịch người và COMET-Kiwi bị khóa quyền tải trên Hugging Face, nên trên tập này nhóm dùng cosine LaBSE làm thước đo QE tham khảo. Trước khi chấm, nhóm loại các hướng gióng Anh-Việt cắt cụt tên: còn 345/493 thực thể có tham chiếu M-ETA sạch (70,0\%) và 155/255 đơn vị tham chiếu sạch phủ 178 đoạn, trong đó 23 đơn vị (32 đoạn) thuộc tập 120 đoạn. Một thành viên rà tay 60 cặp song ngữ: 57/60 đúng chặt (95,0\%, KTC Wilson [86,3\%; 98,3\%]), 60/60 đúng thực thể. COMET cho thứ tự hợp lý trên mẫu kiểm tra: tham chiếu 0,8825, trung bình 10 đoạn thật 0,7845, bản dịch sai câu 0,4823.
+
+\section{Kết quả}
+
+\subsection{Nhận diện thực thể (kết quả khóa)}\label{sec:ner_locked}
+
+\paragraph{Trong miền.} Theo Bảng~\ref{tab:tiera} và Hình~\ref{fig:tiera120}, mọi biến thể M1 vượt xa v1. M1-full cao hơn v1 0,409 Exact F1 trên 120 đoạn (KTC [+0,287; +0,526], $p < 0{,}001$) và vượt B1 trên 160 đoạn (KTC [+0,149; +0,380]). M1-full cũng cao hơn teacher B2 14B đã qua chuẩn hóa biên (0,795 so với 0,667), nhưng KTC hiệu số [-0,266; +0,011] chạm 0; điều nói được là mô hình nhỏ hơn 50 lần không kém teacher của nó.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Hệ thống} & \textbf{dev40} & \textbf{test120} & \textbf{160 đ.} & \textbf{P / R} \\
+\midrule
+v1 không ngữ cảnh & - & 0,341 & - & - \\
+v1 có ngữ cảnh & - & 0,364 & - & - \\
+B1 GLiNER 0-shot & 0,516 & 0,533 & 0,527 & 0,538 / 0,516 \\
+B2 Qwen-14B thô & 0,533 & 0,508 & 0,519 & 0,609 / 0,452 \\
+B2 + View 3 & 0,723 & 0,624 & 0,667 & 0,941 / 0,516 \\
+M1-mono & 0,826 & 0,803 & 0,813 & 0,937 / 0,718 \\
+M1-biling & 0,851 & 0,781 & 0,811 & 0,918 / 0,726 \\
+\textbf{M1-full (khóa)} & \textbf{0,826} & \textbf{0,773} & \textbf{0,795} & \textbf{0,890 / 0,718} \\
+M2 Qwen-3B & 0,675 & 0,726 & 0,705 & 0,986 / 0,548 \\
+M3-cascade & 0,738 & 0,797 & 0,773 & 0,964 / 0,645 \\
+\bottomrule
+\end{tabular}
+\caption{Exact micro F1 khóa trên Tầng A; P/R tính trên 160 đoạn.}
+\label{tab:tiera}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{hinh/fig04_f1_120.pdf}
+\caption{Exact F1 và KTC 95\% (bootstrap 2.000 lần) trên 120 đoạn kiểm thử. Đường đứt là mức v1 có ngữ cảnh (0,364).}
+\label{fig:tiera120}
+\end{figure}
+
+Ba biến thể M1 không khác nhau có ý nghĩa trong miền: KTC của M1-full trừ M1-mono là [-0,062; +0,021]. Span-IoU F1 của M1 bằng Exact F1 vì M1 không mắc lỗi lệch biên ở đây. Trong năm chế độ ngữ cảnh thử trên M1-full, không chế độ nào vượt chế độ không ngữ cảnh có ý nghĩa, nên nhóm giữ lựa chọn bỏ ngữ cảnh. H1 được ủng hộ; H2 chưa thấy tác dụng trong miền.
+
+\paragraph{Ngoài miền và xuyên ngôn ngữ.} Hình~\ref{fig:pap} và~\ref{fig:intlaw} cho kết quả Tầng B và C. Mẫu 2.000 câu PAP\_NER sát với toàn bộ 10.278 câu: trên tập đầy đủ, Exact/Span-IoU F1 của M1-full là 0,345/0,453, của B1 là 0,436/0,613, của M1-mono 0,294/0,402 và M1-biling 0,299/0,405. B1 có tổng F1 cao hơn M1-full trên PAP\_NER nhưng gần như bỏ trắng nhãn văn bản (0,011 so với 0,376 của M1-full) và được 0,000 trên IntLawNER. Trên luật tiếng Anh, M1-full đạt Span-IoU F1 0,653, ngang teacher B2 14B (0,655). Ngoài miền, góc nhìn 2 và 3 có tác dụng rõ: trên PAP\_NER, M1-biling vượt M1-mono ($p = 0{,}008$) và M1-full vượt M1-biling ($p < 0{,}001$); trên IntLawNER, trọng số song ngữ nâng Exact F1 ($p = 0{,}001$) và M1-full nâng Span-IoU thêm 0,078 ($p < 0{,}001$). H2 được ủng hộ ở ngoài miền.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{hinh/fig05_pap.pdf}
+\caption{Kết quả khóa trên 2.000 câu PAP\_NER (hành chính công).}
+\label{fig:pap}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{hinh/fig06_intlaw.pdf}
+\caption{Kết quả khóa trên 605 câu luật quốc tế tiếng Anh IntLawNER, chỉ tính nhãn văn bản.}
+\label{fig:intlaw}
+\end{figure}
+
+\paragraph{M1 so với M2.} Trên 160 đoạn trong miền, M1-full vượt M2 có ý nghĩa (KTC hiệu số M2 trừ M1 là [-0,179; -0,001], $p = 0{,}021$). Ngoài miền M1 thắng rõ vì recall của M2 thấp, dù precision của M2 tới 0,986. Với 7 thực thể dài trên 12 token ở Tầng A, M1 bắt đúng 0/7 do giới hạn kiến trúc, còn M2 và B2 bắt đúng 3/7; McNemar cho $p = 0{,}25$ nên đây mới là xu hướng. Trên 37 thực thể dài của IntLawNER, B2 chồng lặp đúng 18/37, M1 7/37 ($p = 0{,}019$), M2 chỉ 3/37. Trên Hình~\ref{fig:pareto}, M1-full nằm ở góc trên bên trái: chính xác nhất trong các hệ khóa và nhanh nhất. H3 được ủng hộ, và M1-full được chọn cho chặng dịch máy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{hinh/fig07_pareto.pdf}
+\caption{Exact F1 trên 120 đoạn theo độ trễ. Diện tích điểm tỉ lệ với VRAM.}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Dịch máy (kết quả khóa)}\label{sec:mt_locked}
+
+Bảng~\ref{tab:mt_vlsp} và~\ref{tab:mt_pap} cho kết quả năm mốc. EPR số bằng 1,000 ở mọi tập và mọi mốc. Trên 9 tài liệu VLSP (1.403 đoạn), COMET tăng từ 0,843 lên 0,844 ($p$ từ 0,004 đến 0,021) và EA-MT từ 0,731 lên 0,734; trên 120 đoạn kiểm thử, v2 chỉ thay đổi 1 đến 2 đoạn. Trên 200 câu PAP\_NER, MT-2 nâng EPR tên từ 0,408 lên 0,446 (+0,037, KTC [+0,016; +0,060], $p < 0{,}001$). MT-3 và MT-4 cùng đạt 0,449 (+0,041) và giống hệt nhau ở 197/200 câu; LaBSE giữ ở 0,824 đến 0,826. MT-3 hơn MT-2 đúng 1 thực thể trên 267 ($p = 0{,}390$), không có ý nghĩa thống kê.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Mốc} & \textbf{EPR tên} & \textbf{M-ETA} & \textbf{COMET} & \textbf{EA-MT} & \textbf{BLEU} \\
+\midrule
+\multicolumn{6}{l}{\textit{VLSP 120 đoạn (23 đơn vị sạch; EPR số = 1,000 mọi mốc)}} \\
+MT-0 & 0,655 & 0,689 & 0,834 & 0,712 & 36,76 \\
+MT-1 v1 & 0,672 & 0,689 & 0,831 & 0,711 & 36,69 \\
+\textbf{MT-2} & \textbf{0,655} & \textbf{0,689} & \textbf{0,835} & \textbf{0,712} & \textbf{36,88} \\
+MT-3 / 4 & 0,655 & 0,689 & 0,835 & 0,712 & 37,00 \\
+\midrule
+\multicolumn{6}{l}{\textit{9 tài liệu VLSP (1.403 đoạn; 155 đơn vị sạch)}} \\
+MT-0 & 0,905 & 0,594 & 0,843 & 0,731 & 41,75 \\
+\textbf{MT-2} & \textbf{0,907} & \textbf{0,586} & \textbf{0,844} & \textbf{0,734} & \textbf{41,91} \\
+MT-3 & 0,910 & 0,586 & 0,844 & 0,734 & 42,07 \\
+MT-4 & 0,910 & 0,586 & 0,844 & 0,734 & 42,08 \\
+\bottomrule
+\end{tabular}
+\caption{Dịch máy khóa trên VLSP: 120 đoạn kiểm thử và toàn bộ 9 tài liệu.}
+\label{tab:mt_vlsp}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Mốc} & \textbf{EPR số} & \textbf{EPR tên PAP} & \textbf{Case-aug} & \textbf{LaBSE} \\
+\midrule
+MT-0 & 1,000 & 0,408 (109/267) & 0,632 & 0,824 \\
+\textbf{MT-2} & \textbf{1,000} & \textbf{0,446 (119/267)} & \textbf{0,704} & \textbf{0,824} \\
+MT-3 & 1,000 & 0,449 (120/267) & 0,711 & 0,826 \\
+MT-4 & 1,000 & 0,449 (120/267) & 0,711 & 0,826 \\
+\bottomrule
+\end{tabular}
+\caption{Dịch máy ngoài miền trên 200 câu PAP\_NER.}
+\label{tab:mt_pap}
+\end{table}
+
+Trên 1.208 đoạn Thủ tục tố tụng, hệ thống chỉ kích hoạt 25 đến 26 đoạn, trong đó 16 đến 21 đoạn qua cổng kiểm; 1.080 đoạn không còn gợi ý hợp lệ sau khi lọc theo từ điển 365 cặp. Trên 20 đoạn demo của v1 có 9 lượt tên cơ quan sai ở MT-0, v2 sửa được 0/9: 5 lượt là cơ quan trung ương chưa có trong từ điển (ví dụ Tổng cục Thuế), 4 lượt M1 bỏ sót vì tiêu đề viết hoa toàn bộ hoặc viết tắt VCCI. H5 được ủng hộ; H6 không được ủng hộ.
+
+\subsection{Phân tích sau khóa}\label{sec:diag}
+
+Các phân tích trong mục này (chữ thường, M3-surgical, phép thử 2$\times$2 trên IntLawNER, 20 ca lệch biên) làm sau khi khóa và chỉ dùng để giải thích cơ chế.
+
+\paragraph{Chữ viết thường.} Khi hạ toàn bộ 160 đoạn Tầng A về chữ thường, Exact F1 của M1-full giảm từ 0,795 xuống 0,677 (KTC [-0,177; -0,047], $p = 0{,}0015$): recall rơi từ 0,718 xuống 0,532, precision tăng lên 0,930. Bổ sung 25\% bản sao viết thường vào tập bạc (vẫn giữ 0-0-0) cho mô hình M1-case-aug. Mô hình này đạt 0,841 trên bản chữ thường, nâng PAP\_NER 2.000 câu từ 0,349 lên 0,544 (IoU 0,669, vượt B1 ở 0,434) và nâng cả 120 đoạn gốc lên 0,831 ($p = 0{,}018$), không tăng độ trễ (Hình~\ref{fig:caseaug}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{hinh/fig08_case_aug.pdf}
+\caption{Exact F1 trước và sau khi bổ sung 25\% dữ liệu viết thường (phân tích sau khóa).}
+\label{fig:caseaug}
+\end{figure}
+
+\paragraph{M3-surgical cho thực thể dài.} Chỉ ghép thêm các span dài trên 12 token của M2 cứu được 3/7 thực thể dài ở Tầng A, nâng 160 đoạn từ 0,795 lên 0,811 ($p = 0{,}133$, chưa có ý nghĩa). Điểm trên PAP\_NER (0,348) và IntLawNER (0,310, thêm 7 span, $p = 0{,}848$) giữ nguyên, nhưng độ trễ là 744,25 ms/đoạn.
+
+\paragraph{Phép thử 2$\times$2 trên IntLawNER.} Theo Hình~\ref{fig:2x2}, đổi ngôn ngữ prompt gần như không ảnh hưởng tới Qwen-3B gốc ($p = 0{,}869$), còn tinh chỉnh QLoRA trên dữ liệu bạc tiếng Việt làm F1 tiếng Anh giảm 0,16 đến 0,24 khi giữ khuôn GoLLIE. Khi cho M2 trả lời tự do bằng tiếng Anh, điểm lên 0,292 Exact và 0,646 IoU ($p < 0{,}001$). M2 vẫn biết tiếng Anh; nó bị bó vào khuôn đầu ra học từ dữ liệu đơn ngữ.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{hinh/fig09_2x2.pdf}
+\caption{Phép thử 2$\times$2 (Qwen-3B gốc và M2, prompt Việt và Anh, cùng khuôn GoLLIE) và M2 khi bỏ khuôn (hàng dưới), trên IntLawNER.}
+\label{fig:2x2}
+\end{figure}
+
+\paragraph{20 ca lệch biên trên PAP\_NER.} Trong 111 cặp cùng nhãn có IoU $\ge 0{,}5$ nhưng lệch biên, nhóm rà ngẫu nhiên 10 cơ quan và 10 văn bản. M1 đúng theo chuẩn của đồ án ở 17/20 ca (85\%, KTC Wilson [64\%; 95\%]). Ở các ca này, nhãn PAP giữ chỉ mục Điều/Khoản (10 ca), giữ chức danh (4 ca), bỏ cấp (2 ca) hoặc bỏ địa danh (1 ca), và có lúc tự mâu thuẫn giữa các câu. 3/20 ca là lỗi thật của M1: 2 ca gộp hai cơ quan viết thường đứng liền nhau không có dấu ngăn, 1 ca nối thừa từ ``địa phương''. Cùng với thử nghiệm chữ thường, kết quả này ủng hộ H4 ở mức phân tích sau khóa.
+
+\paragraph{Đọc tay MT-2 so với MBR.}\label{sec:safety} Trước khi khóa giai đoạn 3, nhóm đọc tay toàn bộ 25 câu PAP có thay đổi và 20 đoạn demo của v1 (Hình~\ref{fig:safety}, Bảng~\ref{tab:examples}). Không câu nào làm hỏng tên cơ quan đang đúng. Tuy vậy, MT-3 gây 3 lỗi nặng đổi nghĩa pháp lý (2 ở PAP, 1 ở demo) và MT-4 gây 2 (1 ở PAP, 1 ở demo), còn MT-2 không có lỗi nặng nào và sửa được 2 tên sai so với 1 của MBR. Các ca lỗi nặng có chung một cơ chế: tên cơ quan ở MT-0 đã đúng nghĩa, nhưng pipeline vẫn dịch lại cả câu để chuẩn hóa chính tả, và MBR chọn một bản lấy mẫu làm lệch nghĩa mà cả cổng kiểm lẫn LaBSE đều không phát hiện. Nhóm chọn MT-2 làm cấu hình dịch chính thức.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{hinh/fig10_an_toan.pdf}
+\caption{Kết quả đọc tay. Cột lỗi nặng tính trên 25 câu PAP và 20 đoạn demo; ba cột còn lại tính trên 25 câu PAP.}
+\label{fig:safety}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+\textbf{Trường hợp} & \textbf{Bản gốc MT-0} & \textbf{Bản dịch v2} & \textbf{Đánh giá đọc tay} \\
+\midrule
+Sửa tên sai (PAP) & ``...by competent judicial authorities'' & MT-2: ``...concerned departments of justice''; MBR: ``...Department of Justice'' & Cả ba đều sửa đúng ``sở tư pháp'' \\
+Tách 2 cơ quan (PAP) & ``...People's Committees \textbf{of} ... Labor ... Departments'' & MT-2: ``...Commune Level, Departments of Labor...''; MBR vẫn giữ ``\textbf{of}'' & Chỉ MT-2 tách đúng hai cơ quan \\
+Lỗi nặng MBR (PAP) & ``Approve addition of \textbf{technical lists} of medical establishments...'' & MT-2 giữ ``technical lists''; MT-3/4 đổi thành ``...to the \textbf{list of technical equipment}'' & MBR đổi đối tượng phê duyệt dù ``sở y tế'' đã đúng; LaBSE vẫn +0,016 \\
+Lỗi nặng MT-3 (PAP) & ``No coordinating agency is required... shall carry out the recognition.'' & MT-2 giữ MT-0; MT-3: ``Agencies of district-level... are not involved''; MT-4 cụt cuối câu & MT-3 dịch trái nguồn, MT-4 cụt câu; tên cơ quan đã đúng \\
+Lỗi nặng MBR (Demo) & ``...where the arbitration council accepts the dispute \textbf{shall have the jurisdiction to decide}...'' & MT-2 giữ MT-0; MT-3/4 đổi thành ``...where the arbitration council accepts the dispute \textbf{shall decide to apply}...'' & MT-0 dịch đúng thẩm quyền; MBR đổi thành nghĩa vụ chỉ để đổi cách viết ``provincial'' \\
+\bottomrule
+\end{tabularx}
+\caption{Năm ví dụ đọc tay nguyên văn: MT-0, MT-2 và MBR trên PAP\_NER và tập demo VLSP.}
+\label{tab:examples}
+\end{table*}
+
+\subsection{So sánh các lựa chọn thiết kế}
+Bảng~\ref{tab:tradeoffs} gom điểm mạnh, điểm yếu và điều kiện dùng của sáu lựa chọn kỹ thuật, dựa trên cả kết quả khóa lẫn phân tích sau khóa. Chưng cất ba góc nhìn và bộ mã hóa M1 cho kết quả ổn định nhất; MBR và M2 chỉ nên dùng khi đã xử lý các điểm yếu tương ứng.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+\textbf{Lựa chọn} & \textbf{Điểm mạnh đã kiểm chứng} & \textbf{Điểm yếu và rủi ro} & \textbf{Khi nào nên dùng} \\
+\midrule
+Chưng cất bạc 3 góc nhìn & Thuần 0-0-0; 87,2\% kiểm tay; góc nhìn 2 và mẫu âm có tác dụng rõ ngoài miền & 79/295 đoạn rỗng chưa rà tay còn dấu hiệu cơ quan, kéo recall M1 ở 0,718 & Miền có cặp câu song ngữ và luật biên tất định \\
+Bộ mã hóa span M1 & F1 0,773 trong miền; nhanh hơn M2 56,6 lần; 1,20 GB VRAM; tốt trên tiếng Anh & Giới hạn cứng 12 token; nhạy với chữ thường và tiêu đề in hoa & Mặc định khi triển khai; nên bổ sung dữ liệu chữ hoa/thường \\
+LLM sinh QLoRA M2 & Precision 0,986; bắt 3/7 thực thể dài trên 12 token; dễ chỉnh prompt & Recall 0,548; chậm 56,6 lần; 5,03 GB VRAM; tinh chỉnh đơn ngữ làm cứng khuôn tiếng Anh & Khi ưu tiên thực thể dài và có dữ liệu bạc song ngữ \\
+Ghép M3-surgical & Cứu 3/7 thực thể dài, không làm giảm điểm ngoài miền & Chưa có ý nghĩa thống kê ($p=0{,}133$); chậm hơn M1 25,9 lần & Văn bản có nhiều tên luật sửa đổi dài \\
+MT-2 tham lam và MBR & MT-2 tăng 0,037 EPR tên trên PAP, 0 lỗi nặng, chỉ sinh 1 bản & MT-2 qua cổng ít hơn MBR; MBR đổi thêm 1 tên nhưng gây 2-3 lỗi nặng & Chọn MT-2 khi ưu tiên an toàn pháp lý \\
+Cổng v2 và từ điển 365 cặp & Giữ 100\% số hiệu; không hỏng tên đúng; không rò rỉ dữ liệu & Thiếu tên cơ quan trung ương; cổng chưa kiểm nghĩa ngoài thực thể & Mở rộng từ điển; chỉ kích hoạt khi tên dịch sai \\
+\bottomrule
+\end{tabularx}
+\caption{Điểm mạnh, điểm yếu và điều kiện dùng của sáu lựa chọn thiết kế.}
+\label{tab:tradeoffs}
+\end{table*}
+
+\section{Đóng góp, giới hạn và kết luận}
+
+\subsection{Phân công và bài học}
+Nhóm kiểm tra chéo mã nguồn, kiểm mã băm và đối chiếu số liệu trực tiếp từ tệp gốc. Lê Vân Anh làm thực nghiệm v1 và demo Hy-MT2; chưng cất dữ liệu bạc Qwen2.5-14B, viết khung huấn luyện GLiNER/GoLLIE, khóa M2/B2/M3 và làm toàn bộ phân tích sau khóa (M1-case-aug, M3-surgical, 2$\times$2 IntLawNER, đo độ trễ 3 lượt); xây pipeline EA-MT, chạy khóa VLSP phần đầu, chốt Gate 3, đóng gói tái lập và trình xem ngoại tuyến v2. Phạm Thị Khánh Linh gán chéo lượt hai và viết báo cáo v1; cài góc nhìn 3, huấn luyện ba biến thể M1, làm sạch 365 cặp thuật ngữ, nhãn song ngữ và bộ chấm EA-MT; khóa nhánh GLiNER, chấm độc lập Gate 2/3, lọc tham chiếu sạch, rà tay 60 cặp, chạy khóa VLSP phần hai và PAP\_NER, đọc tay bản dịch và soạn bản thảo v2. Nguyễn Thị Hiền Trang gán nhãn lượt đầu và viết phụ lục v1; ánh xạ PAP\_NER và IntLawNER, tổng hợp tài liệu 2024-2026 và thống kê dữ liệu v2.
+
+Nhóm rút ra ba điều. Tách tập dùng để chọn khỏi tập dùng để chấm là điều kiện để các con số có giá trị. Trong miền pháp lý không thể chọn hệ dịch chỉ bằng điểm tự động, vì MBR làm sai nghĩa ở những câu có tên vốn đã đúng. Phép thử chỉ thay một yếu tố mỗi lần (như 2$\times$2 hay hạ chữ thường) tìm ra nguyên nhân lỗi nhanh hơn đoán.
+
+\subsection{Giới hạn và hướng tiếp theo}
+Từ điển 365 cặp thiếu nhiều cơ quan trung ương, nên phần lớn đoạn VLSP không được dịch lại. Nhóm đoạn rỗng trong dữ liệu bạc chưa được rà tay. M1-case-aug thuộc phần sau khóa và chưa bổ sung chữ in hoa toàn bộ cho tiêu đề. Dịch lại cả câu có thể đổi nghĩa khi tên đã đúng. Trên PAP\_NER phải dùng LaBSE thay COMET-Kiwi vì mô hình bị khóa quyền tải. Lượt chấm đầu ở kiểm toán 20 ca PAP và đọc tay dịch máy có trợ lý AI hỗ trợ trước khi thành viên kiểm lại. Cỡ mẫu còn nhỏ ở nhóm 7 thực thể dài và ở 23 đơn vị sạch trên tập 120 đoạn. Bước tiếp theo là mở rộng từ điển cho cơ quan trung ương, khóa lại M1 với dữ liệu cả chữ thường lẫn chữ hoa toàn bộ, chỉ dịch lại khi bộ định vị xác nhận tên sai, và thêm cổng kiểm nghĩa bằng COMET-Kiwi khi có quyền truy cập.
+
+\subsection{Kết luận}
+Bảng~\ref{tab:hypotheses} tóm tắt kết quả kiểm chứng sáu giả thuyết. Với RQ1, chưng cất ba góc nhìn đưa F1 lên 0,773, hơn gấp đôi v1, và đối chiếu song ngữ có tác dụng rõ ở ngoài miền. Với RQ2, M1 hơn M2 về độ chính xác, tốc độ và bộ nhớ. Với RQ3, điểm giảm ngoài miền chủ yếu do chữ viết thường và khác quy ước biên, còn M2 giảm trên tiếng Anh vì bị bó khuôn sau tinh chỉnh QLoRA. Với RQ4, pipeline dịch lại giữ 100\% số hiệu và tăng có ý nghĩa tỉ lệ giữ tên ngoài miền; MT-2 là cấu hình an toàn nhất.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabularx}{\columnwidth}{lXl}
+\toprule
+\textbf{GT} & \textbf{Bằng chứng định lượng khóa} & \textbf{Kết luận} \\
+\midrule
+H1 & 120 đoạn +0,409 so với v1; 160 đoạn vượt B1 & Ủng hộ \\
+H2 & Trong miền ngang nhau; PAP và IntLawNER $p \le 0{,}008$ & Một phần \\
+H3 & M1 vượt M2 với $p=0{,}021$, nhanh 56,6 lần; dài $>12$ token $p=0{,}25$ & Ủng hộ* \\
+H4 & Hạ chữ thường $-0{,}118$; case-aug $+0{,}195$; 17/20 ca M1 đúng & Ủng hộ** \\
+H5 & PAP +0,037 EPR tên ($p<0{,}001$); COMET +0,001 & Ủng hộ \\
+H6 & MT-3 so với MT-2 +0,004 ($p=0{,}390$); 2-3 lỗi nặng & Bác bỏ \\
+\bottomrule
+\end{tabularx}
+\caption{Kiểm chứng sáu giả thuyết (*thực thể dài mới là xu hướng; **ở mức phân tích sau khóa).}
+\label{tab:hypotheses}
+\end{table}
+
+\section*{Khai báo sử dụng AI}
+Nhóm dùng trợ lý AI để rà soát mã nguồn, viết kiểm thử đơn vị, phân loại sơ bộ lượt đầu cho 20 ca lệch biên PAP\_NER và 45 câu đọc tay dịch máy (sau đó nhóm kiểm lại trực tiếp trên tệp gốc), và biên tập câu chữ. Phiếu 60 cặp song ngữ do người rà độc lập. Nhóm 7 chịu trách nhiệm về mọi kết quả trong báo cáo.
+
+\bibliography{references}
+
+\appendix
+\section{Thông số khóa và hướng dẫn tái lập v2}
+\label{sec:appendix}
+
+{\footnotesize
+\noindent\textbf{Siêu tham số khóa.} Teacher Qwen2.5-14B-Instruct 4-bit NF4 chạy 3 lượt ở $T=0{,}4$, $\text{top\_p}=0{,}9$, giữ span $\ge 2$ phiếu; góc nhìn 2 ngưỡng 0,75 và trọng số 1,0/0,5. M1 dùng \texttt{gliner\_multi-v2.1}, \texttt{max\_width=12}, 6 epoch, batch 16, lr $10^{-5}$/$5\times 10^{-5}$, $\beta_{\text{VAN\_BAN}}=2$, $\lambda_{\text{neg}}=1{,}5$, ngưỡng $\tau=0{,}60/0{,}45$. M2 dùng Qwen2.5-3B-Instruct 4-bit NF4, LoRA $r=16$, $\alpha=32$, dropout 0,05, 3 epoch, batch 16, lr $2\times 10^{-4}$. Dịch máy dùng HY-MT2-1.8B A1 đóng băng (SHA-256 \texttt{5dc305ae...dead81}), MBR 9 bản ở $T=0{,}7$, $\text{top\_p}=0{,}6$, $\text{top\_k}=20$.
+
+\noindent\textbf{Toàn vẹn mã khóa.} Mã nguồn đóng băng trên nhánh \texttt{main} tại commit \texttt{d03594a}; tệp \texttt{configs/v2/locked\_eval\_g3.json} lưu SHA-256 của 21 tệp khóa, khớp 100\%. Gói \texttt{legalner\_zero\_v2\_bundle.zip} gồm 21 tệp khóa, 5 tệp kiểm toán, \texttt{SHA256SUMS.txt} và \texttt{BUNDLE\_MANIFEST.json}; trình xem ngoại tuyến \texttt{demo\_viewer\_v2.html} tự đối chiếu 53/53 kiểm tra khóa.
+
+\noindent\textbf{Lệnh tái lập chính từ thư mục gốc (PowerShell):}
+}
+\vspace{-4pt}
+\begin{scriptsize}
+\begin{verbatim}
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests -v
+python scripts/v2/score_g2_official.py
+python scripts/v2/score_m1_case_aug.py
+python scripts/v2/t57_human_review.py score `
+  --sheet outputs/v2/t57_human_review/phieu_ra_tay_60.csv
+python scripts/v2/score_gd3_official.py plan
+python scripts/v2/build_repro_bundle_v2.py
+python scripts/v2/build_demo_viewer_v2.py
+\end{verbatim}
+\end{scriptsize}
+
+\end{document}

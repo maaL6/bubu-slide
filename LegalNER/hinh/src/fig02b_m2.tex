@@ -1,0 +1,13 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm, s/.style={box, minimum height=12mm, text width=25mm}]
+\node[box, fill=cP, text=white, font=\bfseries\small, minimum height=12mm, minimum width=9mm] (tag) {M2};
+\node[s, right=4mm of tag] (a) {\textcolor{cP}{\faCode}\; Prompt lớp\\Python kiểu GoLLIE\\+ tiêu đề Điều/Mục};
+\node[s, right=of a, draw=cP, fill=cPf] (b) {\textcolor{cP}{\faSnowflake}\; Qwen2.5-3B\\4-bit đóng băng};
+\node[s, right=of b, draw=cP] (c) {LoRA $r{=}16$\\29,93 triệu\\tham số học};
+\node[s, right=of c] (d) {Sinh danh sách\\thực thể, từng token\\\textcolor{muted}{tối đa 512 token}};
+\node[s, right=of d, draw=cOk, fill=cOkf] (e) {\textcolor{cOk}{\faSearch}\; định vị\\chuỗi sinh ra\\trong đoạn};
+\draw[flow] (a) -- (b); \draw[line width=0.7pt, draw=muted] (b) -- node[above, font=\scriptsize]{+} (c); \draw[flow] (c) -- (d); \draw[flow] (d) -- (e);
+\end{tikzpicture}
+\end{document}

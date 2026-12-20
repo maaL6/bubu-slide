@@ -1,0 +1,47 @@
+% Preamble dùng chung cho mọi hình: cùng font Times với báo cáo, một bảng màu.
+\usepackage[T1,T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgtermes}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{fontawesome5}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,decorations.pathreplacing}
+
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{616E7C}
+\definecolor{rule}{HTML}{CBD2D9}
+\definecolor{paper}{HTML}{F5F7FA}
+\definecolor{cA}{HTML}{2C5F8A}   \definecolor{cAf}{HTML}{E6EEF5}
+\definecolor{cB}{HTML}{C0611F}   \definecolor{cBf}{HTML}{F8ECE3}
+\definecolor{cOk}{HTML}{2F7D5B}  \definecolor{cOkf}{HTML}{E5F2EC}
+\definecolor{cBad}{HTML}{B23A3A}
+\definecolor{cP}{HTML}{6B4FA0}   \definecolor{cPf}{HTML}{EFEAF7}
+\definecolor{cGray}{HTML}{9AA5B1}
+
+\tikzset{
+  >={Stealth[length=2.2mm,width=1.6mm]},
+  every picture/.style={font=\footnotesize, text=ink},
+  box/.style={draw=rule, line width=0.6pt, rounded corners=2.5pt, fill=white,
+              align=center, inner sep=4pt},
+  flow/.style={->, line width=0.7pt, draw=muted},
+}
+
+\pgfplotsset{
+  rpt/.style={
+    width=7.6cm, height=5cm, scale only axis=false,
+    axis lines*=left,
+    axis line style={draw=muted, line width=0.5pt},
+    tick style={draw=muted},
+    ticklabel style={font=\footnotesize, text=ink},
+    label style={font=\footnotesize, text=ink},
+    ymajorgrids, grid style={draw=rule, dash pattern=on 2pt off 2pt, line width=0.35pt},
+    legend style={draw=none, fill=white, fill opacity=0.85, text opacity=1, font=\footnotesize, text=ink,
+                  legend cell align=left, row sep=-1pt, inner sep=2pt},
+    every axis plot/.append style={line width=1pt},
+    /pgf/number format/use comma,
+    /pgf/number format/1000 sep={.},
+  },
+  barlegend/.style={legend image code/.code={\draw[##1, draw=none] (0cm,-0.1cm) rectangle (0.25cm,0.12cm);}},
+}

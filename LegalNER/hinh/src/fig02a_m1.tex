@@ -1,0 +1,13 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm, s/.style={box, minimum height=12mm, text width=25mm}]
+\node[box, fill=cA, text=white, font=\bfseries\small, minimum height=12mm, minimum width=9mm] (tag) {M1};
+\node[s, right=4mm of tag] (a) {Đoạn văn\\+ 2 mô tả nhãn\\tiếng Anh};
+\node[s, right=of a, draw=cA, fill=cAf] (b) {\textcolor{cA}{\faMicrochip}\; mDeBERTa-v3\\0,29 tỉ tham số};
+\node[s, right=of b] (c) {Mọi span dài\\tối đa 12 token\\$\to \mathbf{h}_{ij}$};
+\node[s, right=of c] (d) {$p = \sigma(\mathbf{h}_{ij}^{\top}\mathbf{q}_c)$\\\textcolor{muted}{một lượt truyền thẳng}};
+\node[s, right=of d, draw=cOk, fill=cOkf] (e) {\textcolor{cOk}{\faCheck}\; giữ span\\khi $p \ge \tau$\\\textcolor{muted}{$\tau$ = 0,60 / 0,45}};
+\foreach \u/\w in {a/b,b/c,c/d,d/e} \draw[flow] (\u) -- (\w);
+\end{tikzpicture}
+\end{document}

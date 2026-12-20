@@ -1,0 +1,17 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=6.0cm, height=6.2cm, xbar=0pt, bar width=5.5pt,
+    xmin=0, xmax=0.8, ymin=0.4, ymax=7.6, ymajorgrids=false, xmajorgrids, enlarge y limits=false,
+    xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
+    xlabel={F1 nhãn Văn bản trên 605 câu IntLawNER},
+    ytick={1,...,7}, yticklabels={M3-cascade, M2 Qwen-3B, \textbf{M1-full}, M1-biling, M1-mono, B2 Qwen-14B, B1 GLiNER},
+    nodes near coords, nodes near coords style={font=\scriptsize, text=ink, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=3},
+    legend style={at={(0.5,1.02)}, anchor=south}, legend columns=2, reverse legend, legend image code/.code={\fill[#1, draw=none] (0cm,-0.08cm) rectangle (0.28cm,0.12cm);}]
+  \addplot[fill=cB, draw=none] coordinates {(0.318,1) (0.088,2) (0.653,3) (0.575,4) (0.510,5) (0.655,6) (0,7)};
+  \addplot[fill=cA, draw=none] coordinates {(0.067,1) (0.013,2) (0.310,3) (0.309,4) (0.288,5) (0.277,6) (0,7)};
+  \legend{Span-IoU F1, Exact F1}
+\end{axis}
+\end{tikzpicture}
+\end{document}

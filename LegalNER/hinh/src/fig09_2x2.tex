@@ -1,0 +1,18 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=6.0cm, height=5.0cm, xbar=0pt, bar width=6pt,
+    xmin=0, xmax=0.75, ymin=0.4, ymax=5.6, ymajorgrids=false, xmajorgrids, enlarge y limits=false,
+    xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
+    xlabel={F1 nhãn Văn bản trên IntLawNER},
+    ytick={1,...,5}, yticklabels={M2 trả lời tự do (EN), M2 khuôn GoLLIE (EN), M2 khuôn GoLLIE (VI), Qwen-3B gốc (EN), Qwen-3B gốc (VI)},
+    nodes near coords, nodes near coords style={font=\scriptsize, text=ink, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=3},
+    legend style={at={(0.98,0.42)}, anchor=east}, reverse legend, clip=false, legend image code/.code={\fill[#1, draw=none] (0cm,-0.08cm) rectangle (0.28cm,0.12cm);}]
+  \addplot[fill=cB, draw=none] coordinates {(0.646,1) (0.183,2) (0.088,3) (0.433,4) (0.431,5)};
+  \addplot[fill=cA, draw=none] coordinates {(0.292,1) (0.049,2) (0.013,3) (0.202,4) (0.217,5)};
+  \legend{Span-IoU F1, Exact F1}
+  \draw[muted, densely dotted, line width=0.7pt] (axis cs:0,1.5) -- (axis cs:0.75,1.5);
+\end{axis}
+\end{tikzpicture}
+\end{document}

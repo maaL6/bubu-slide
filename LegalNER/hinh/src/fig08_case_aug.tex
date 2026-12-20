@@ -1,0 +1,27 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\newcommand{\db}[4]{% y from to label
+  \draw[cGray, line width=1.2pt, -{Stealth[length=1.8mm]}, shorten >=2.6pt] (axis cs:#2,#1) -- (axis cs:#3,#1);
+  \fill[muted, draw=white] (axis cs:#2,#1) circle (2.3pt);
+  \fill[cA, draw=white] (axis cs:#3,#1) circle (2.3pt);
+  \node[anchor=west, font=\scriptsize] at (axis cs:#3,#1) [xshift=3pt] {#4};}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=5.6cm, height=5.4cm, xmin=0.28, xmax=0.9, ymin=0.4, ymax=6.6,
+    ymajorgrids=false, xmajorgrids, xtick={0.3,0.4,...,0.9},
+    xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
+    xlabel={Exact F1},
+    ytick={1,...,6}, yticklabels={IntLawNER, PAP 200 câu (dịch máy), PAP 2.000 câu, 160 đoạn hạ chữ thường, 160 đoạn gốc, 120 đoạn kiểm thử},
+    clip=false, legend style={at={(0.0,1.02)}, anchor=south west}, legend columns=2]
+  \addlegendimage{only marks, mark=*, mark size=2.3pt, mark options={fill=muted, draw=white}} \addlegendentry{M1-full (khóa)}
+  \addlegendimage{only marks, mark=*, mark size=2.3pt, mark options={fill=cA, draw=white}} \addlegendentry{M1-case-aug}
+  \draw[cB, densely dashed, line width=0.7pt] (axis cs:0.434,1.6) -- (axis cs:0.434,3.4) node[anchor=south west, font=\scriptsize, text=cB, inner sep=1pt] {B1 trên PAP: 0,434};
+  \db{6}{0.773}{0.831}{+0,058}
+  \db{5}{0.795}{0.829}{+0,034}
+  \db{4}{0.677}{0.841}{+0,164}
+  \db{3}{0.349}{0.544}{+0,195}
+  \db{2}{0.361}{0.547}{+0,185}
+  \db{1}{0.310}{0.323}{+0,013}
+\end{axis}
+\end{tikzpicture}
+\end{document}

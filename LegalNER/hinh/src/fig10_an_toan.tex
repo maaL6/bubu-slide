@@ -1,0 +1,19 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=6.6cm, height=4.6cm, ybar=0pt, bar width=7pt,
+    ymin=0, ymax=5, ytick={0,...,5}, ylabel={Số lượt, đọc tay},
+    xtick={1,...,4}, xmin=0.5, xmax=4.5,
+    xticklabels={{Lỗi nặng\\đổi nghĩa}, {Lỗi nhẹ\\ngoài tên}, {Sửa tên\\sai thành đúng}, {Cải thiện\\ngoài tên}},
+    xticklabel style={align=center, font=\scriptsize},
+    nodes near coords, nodes near coords style={font=\scriptsize, text=ink},
+    legend style={at={(0.5,1.03)}, anchor=south}, legend columns=3, legend image code/.code={\fill[#1, draw=none] (0cm,-0.08cm) rectangle (0.28cm,0.12cm);}]
+  \fill[cBad, opacity=0.08] (axis cs:0.5,0) rectangle (axis cs:1.5,5);
+  \addplot[fill=cA, draw=none] coordinates {(1,0) (2,4) (3,2) (4,1)};
+  \addplot[fill=cP, draw=none] coordinates {(1,3) (2,2) (3,1) (4,3)};
+  \addplot[fill=cOk, draw=none] coordinates {(1,2) (2,3) (3,1) (4,3)};
+  \legend{MT-2 tham lam, MT-3 MBR, MT-4 MBR + tài liệu}
+\end{axis}
+\end{tikzpicture}
+\end{document}

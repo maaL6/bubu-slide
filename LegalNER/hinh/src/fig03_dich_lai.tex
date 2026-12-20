@@ -1,0 +1,19 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm, s/.style={box, minimum height=15mm, text width=22mm}]
+\node[s, fill=paper] (a) {{\large\faFile*[regular]}\\Câu nguồn Việt\\+ bản dịch MT-0};
+\node[s, right=of a, draw=cA] (b) {{\large\textcolor{cA}{\faTags}}\\M1-full tìm\\thực thể};
+\node[s, right=of b] (c) {{\large\faBook}\\Từ điển 365 cặp:\\gợi ý còn thiếu};
+\node[s, right=15mm of c, draw=cP, fill=cPf] (d) {{\large\textcolor{cP}{\faSnowflake}}\\HY-MT2-1.8B\\dịch lại};
+\node[s, right=of d, draw=cOk] (e) {{\large\textcolor{cOk}{\faShield*}}\\Cổng kiểm\\11 điều kiện};
+\node[box, right=11mm of e, yshift=6mm, draw=cOk, fill=cOkf, text width=17mm] (ok) {Bản dịch mới};
+\node[box, right=11mm of e, yshift=-6mm, text width=17mm] (no) {Giữ MT-0};
+\draw[flow] (a) -- (b); \draw[flow] (b) -- (c);
+\draw[flow] (c) -- node[above, font=\scriptsize, text=muted]{$U(x)\neq\varnothing$} (d);
+\draw[flow] (d) -- (e);
+\draw[flow, draw=cOk] (e.east) ++(0,0) -- ++(4mm,0) |- node[pos=0.8, above, font=\scriptsize, text=cOk]{đạt} (ok.west);
+\draw[flow] (e.east) -- ++(4mm,0) |- node[pos=0.8, below, font=\scriptsize, text=muted]{trượt} (no.west);
+\node[font=\scriptsize, text=muted, below=0.5mm of d] {MT-2: 1 bản tham lam; MT-3/4: 9 bản, chọn MBR};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,28 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\newcommand{\ci}[6]{%
+  \draw[#5, line width=1.6pt] (axis cs:#3,#1) -- (axis cs:#4,#1);
+  \fill[#5, draw=white, line width=0.6pt] (axis cs:#2,#1) circle (2.2pt);
+  \node[anchor=west, font=\scriptsize] at (axis cs:#4,#1) {#6};}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=6.2cm, height=6.4cm, xmin=0.18, xmax=0.95, ymin=0.4, ymax=10.6,
+    ymajorgrids=false, xmajorgrids, xtick={0.2,0.3,...,0.9},
+    xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
+    xlabel={Exact F1 trên 120 đoạn, kèm KTC 95\%},
+    ytick={1,...,10}, yticklabels={v1 không ngữ cảnh, v1 có ngữ cảnh, B2 Qwen-14B, B1 GLiNER, B2 + chuẩn hóa biên, M2 Qwen-3B, \textbf{M1-full (khóa)}, M1-biling, M3-cascade, M1-mono},
+    clip=false]
+  \draw[muted, densely dashed, line width=0.6pt] (axis cs:0.364,0.4) -- (axis cs:0.364,10.6);
+  \ci{1}{0.341}{0.218}{0.465}{cGray}{0,341}
+  \ci{2}{0.364}{0.239}{0.492}{cGray}{0,364}
+  \ci{3}{0.508}{0.353}{0.647}{cB}{0,508}
+  \ci{4}{0.533}{0.410}{0.649}{cB}{0,533}
+  \ci{5}{0.624}{0.441}{0.786}{cB}{0,624}
+  \ci{6}{0.726}{0.596}{0.823}{cP}{0,726}
+  \ci{7}{0.773}{0.630}{0.877}{cA}{0,773}
+  \ci{8}{0.781}{0.644}{0.885}{cA}{0,781}
+  \ci{9}{0.797}{0.689}{0.881}{cP}{0,797}
+  \ci{10}{0.803}{0.673}{0.892}{cA}{0,803}
+\end{axis}
+\end{tikzpicture}
+\end{document}
