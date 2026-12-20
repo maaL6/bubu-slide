@@ -1,0 +1,20 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=16.5cm, height=4.4cm, ybar, bar width=42, bar shift=0pt,
+    xmin=0, xmax=3300, ymin=0, ymax=17,
+    xlabel={Vị trí $x$ khi lượt kết thúc (px, nhóm 50 px)}, ylabel={Số lượt},
+    xtick={0,500,...,3000}, ytick={0,5,10,15},
+    legend columns=3, legend style={at={(0.02,0.97)}, anchor=north west, column sep=6pt},
+    barlegend,
+    clip=false]
+  \addplot[fill=cB, draw=none] coordinates {(175,7) (475,1) (875,5) (925,4) (975,1) (1175,1) (1325,1)
+     (1525,3) (1575,2) (1625,4) (1675,3) (1725,1) (2175,1) (2275,1) (2325,1) (2575,2)};
+  \addplot[fill=cP, draw=none] coordinates {(2675,15)};
+  \addplot[fill=cOk, draw=none] coordinates {(3175,7)};
+  \legend{Chết (38), Hết giờ do kẹt (15), Chạm cờ (7)}
+  \node[anchor=east, text=cP, font=\scriptsize, align=right] at (axis cs:2640,13) {nóc ống thoát\\$x = 2.674$};
+\end{axis}
+\end{tikzpicture}
+\end{document}

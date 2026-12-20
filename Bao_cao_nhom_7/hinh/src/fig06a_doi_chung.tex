@@ -1,0 +1,23 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, ybar, bar width=30pt, ymin=0, ymax=100,
+    ylabel={Tỷ lệ chạm cờ phát triển (\%)},
+    symbolic x coords={2M,3M}, xtick=data, enlarge x limits=0.45,
+    xticklabels={{Mốc 2 triệu bước}, {Mốc 3 triệu bước}},
+    ytick={0,20,...,100}, barlegend,
+    legend columns=2, legend style={at={(0.5,1.03)}, anchor=south, column sep=6pt},
+    error bars/y dir=both, error bars/y explicit,
+    error bars/error bar style={line width=0.6pt, draw=ink},
+    nodes near coords, nodes near coords style={font=\scriptsize, text=white, anchor=north, yshift=-14pt, align=center},
+    point meta=explicit symbolic]
+  \addplot[fill=cB, draw=none] coordinates
+    {(2M,88.3) += (0,4.6) -= (0,6.9) [{106/120}] (3M,84.2) += (0,5.4) -= (0,7.6) [{101/120}]};
+  \addplot[fill=cA, draw=none] coordinates
+    {(2M,88.3) += (0,4.6) -= (0,6.9) [{106/120}] (3M,93.3) += (0,3.3) -= (0,5.9) [{112/120}]};
+  \legend{Không cắt, Cắt đứng yên 200}
+  \draw[ink, densely dotted, line width=0.7pt] (rel axis cs:0,0.8) -- (rel axis cs:1,0.8);
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,38 @@
+\documentclass[tikz,border=4pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm]
+  \coordinate (T) at (0,16mm);
+  % môi trường
+  \node[inner sep=0] (env) {\includegraphics[width=2.3cm]{frames/frame_rgb.png}};
+  \node[font=\footnotesize\bfseries, anchor=base] (tenv) at (env.north |- T) {Môi trường NES};
+  \node[below=1pt of env, text=muted, font=\scriptsize] {RGB $240\times256$};
+  % 4 khung xám
+  \node[right=9mm of env, inner sep=0] (f4) {\includegraphics[width=1.5cm]{frames/frame_gray84.png}};
+  \begin{scope}[on background layer]
+    \foreach \d in {3,2,1} \draw[fill=white, draw=muted, line width=0.4pt] ($(f4.south west)+(\d*1.6mm,\d*1.6mm)$) rectangle ($(f4.north east)+(\d*1.6mm,\d*1.6mm)$);
+  \end{scope}
+  \node[below=1pt of f4, text=muted, font=\scriptsize, align=center] {4 khung xám $84\times84$};
+  \node[font=\footnotesize\bfseries, anchor=base] at ($(f4.north |- T)+(2.4mm,0)$) {Tiền xử lý};
+  % CNN
+  \node[right=11mm of f4, minimum width=4mm, minimum height=18mm, fill=cA, draw=none] (c1) {};
+  \node[right=3mm of c1, minimum width=4mm, minimum height=13mm, fill=cA!75, draw=none] (c2) {};
+  \node[right=3mm of c2, minimum width=4mm, minimum height=10mm, fill=cA!55, draw=none] (c3) {};
+  \node[right=3mm of c3, minimum width=4mm, minimum height=16mm, fill=ink!70, draw=none] (fc) {};
+  \foreach \n/\t in {c1/{32@\\$20{\times}20$}, c2/{64@\\$9{\times}9$}, c3/{64@\\$7{\times}7$}, fc/{FC\\512}}
+    \node[below=1pt of \n.south |- c1.south, font=\scriptsize, align=center, text=muted] {\t};
+  \draw[flow] (c1) -- (c2); \draw[flow] (c2) -- (c3); \draw[flow] (c3) -- (fc);
+  \node[font=\footnotesize\bfseries, anchor=base] at ($(c1.north |- T)!0.5!(fc.north |- T)$) {Thân CNN dùng chung};
+  % đầu ra
+  \node[box, right=12mm of fc, yshift=8mm, minimum width=2.6cm] (actor) {\faIcon{gamepad}\; \textbf{Actor}\\[-1pt] {\scriptsize $\pi_\theta(a\mid s)$, 7 hành động}};
+  \node[box, right=12mm of fc, yshift=-8mm, minimum width=2.6cm] (critic) {\faIcon{balance-scale}\; \textbf{Critic}\\[-1pt] {\scriptsize $V_\theta(s)\in\mathbb{R}$}};
+  \draw[flow] (env) -- (f4.west -| {$(f4.west)+(-1mm,0)$});
+  \draw[flow] ($(f4.east)+(5mm,0)$) -- (c1);
+  \draw[flow] (fc.east) -- (actor.west);
+  \draw[flow] (fc.east) -- (critic.west);
+  % vòng hành động
+  \draw[flow, cA] (actor.north) |- (0,22mm) node[pos=0.75, above, font=\scriptsize, text=cA] {hành động $a_t \sim \pi_\theta(\cdot\mid s_t)$ gửi lại môi trường} -| (tenv.north);
+  % chú thích tham số
+  \node[anchor=north, text=muted, font=\scriptsize] at ($(c1.south)!0.5!(fc.south)+(0,-8mm)$) {1.688.232 tham số};
+\end{tikzpicture}
+\end{document}

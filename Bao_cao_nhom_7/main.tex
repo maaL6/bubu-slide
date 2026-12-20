@@ -1,0 +1,374 @@
+% Báo cáo cuối kỳ môn Học tăng cường - Nhóm 7 (Super Mario Bros PPO)
+% Biên dịch trên Overleaf: Menu -> Compiler -> XeLaTeX -> Recompile (2 lần)
+% Mã nguồn các hình nằm trong hinh/src (TikZ/pgfplots, chạy hinh/src/build.sh).
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[left=1.9cm,right=1.9cm,top=1.7cm,bottom=1.8cm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \IfFontExistsTF{TeX Gyre Termes}{%
+    \setmainfont{TeX Gyre Termes}%
+  }{%
+    \setmainfont{Liberation Serif}%
+  }%
+}
+\IfFontExistsTF{Consolas}{%
+  \setmonofont{Consolas}[Scale=0.86]%
+}{%
+  \setmonofont{DejaVu Sans Mono}[Scale=0.82]%
+}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{hinh/}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\arraystretch}{1.12}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\captionsetup[sub]{font=small,labelfont=bf,skip=1pt}
+\captionsetup[table]{position=top}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlist[itemize]{leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% hai hình nằm cạnh nhau, mỗi tệp là một biểu đồ
+\newcommand{\pairfig}[4]{%
+  \begin{subfigure}[t]{0.49\linewidth}\centering
+    \includegraphics[width=\linewidth]{#1}\caption{#2}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}\centering
+    \includegraphics[width=\linewidth]{#3}\caption{#4}
+  \end{subfigure}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Huấn luyện tác tử chơi Super Mario Bros từ điểm ảnh bằng Proximal Policy Optimization: hội tụ, đối chứng cắt lượt đứng yên và chuyển giao đa màn}\\[6pt]
+  {\normalsize
+    Học phần Học tăng cường, học kỳ 1 năm học 2026-2027\\
+    Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội\\
+    \textbf{Nhóm 7:} Lê Vân Anh (24022253) $\cdot$ Phạm Thị Khánh Linh (24022385) $\cdot$ Nguyễn Thị Hiền Trang (24022470)
+  }
+\end{center}
+
+\section*{Tóm tắt}
+\vspace{-2pt}
+\begin{quote}\small
+Nhóm tự cài đặt Proximal Policy Optimization (PPO) kiểu actor-critic để huấn luyện tác tử chơi Super Mario Bros từ điểm ảnh trên môi trường \texttt{mo-supermario-v0}. Tác tử nhận bốn khung ảnh xám $84\times84$ qua một mạng tích chập ba lớp dùng chung; khối GAE tách kết thúc thật khỏi cắt ngắn lượt. Khi huấn luyện, nhóm dùng thêm hai kỹ thuật: chuyển giao trọng số sang màn mới và cắt lượt khi Mario không tiến quá 200 bước. Mã nguồn qua 261/261 bài kiểm thử tự động. Trên giao thức chấm \texttt{seed 2026} (20 lượt mỗi màn, tắt mọi mẹo huấn luyện), tác tử đạt 19/20 trên màn bắt buộc \texttt{1-1}, 20/20 trên màn thưởng \texttt{1-2} và 19/20 trên màn ngoài danh sách \texttt{5-1}, đều trên ngưỡng $0{,}80$. Trên \texttt{1-2}, cắt lượt đứng yên giảm 57,5\% số bước khi mô phỏng với chính sách mốc 1M; ở mốc 3M nhánh có cắt đạt 93,3\% lượt chạm cờ so với 84,2\% của nhánh không cắt, nhưng mới đo trên hai seed. Phổ chuyển giao trên năm màn đích cùng phép đo phân bố hành động cho thấy tác tử vẫn thua trước kẻ địch ném búa ở \texttt{7-1} và bẫy địa hình buộc lùi ở \texttt{4-2}.
+\end{quote}
+
+% =============================================================================
+\section{Bài toán, hệ thống PPO và độ phức tạp}
+
+\subsection{Đặt bài toán}
+Tác tử chỉ nhìn ảnh màn hình của môi trường \texttt{mo-supermario-v0} trong bộ MO-Gymnasium~\cite{felten2023mogym}, không đọc RAM hay tọa độ nội bộ của trò chơi. Đề bài chấm mỗi checkpoint qua 20 lượt với \texttt{seed 2026}; mỗi lượt mở đầu bằng 0 đến 30 bước đứng yên ngẫu nhiên và mọi mẹo huấn luyện đều tắt. Một màn được tính là vượt qua khi tỷ lệ chạm cờ từ $0{,}80$ trở lên, tức ít nhất 16/20 lượt. Nhóm nộp ba màn: màn bắt buộc \texttt{1-1}, màn thưởng \texttt{1-2} trong danh sách và màn \texttt{5-1} ngoài danh sách.
+
+Ảnh gốc của NES là RGB $240\times256$. Một khung tĩnh không cho biết vận tốc của Mario hay kẻ địch, nên bài toán là một quá trình quyết định Markov quan sát từng phần (POMDP). Môi trường lặp mỗi hành động trên 4 khung (\texttt{FrameSkip}), lấy cực đại hai khung cuối để chống nhấp nháy, đổi sang ảnh xám $84\times84$ rồi xếp chồng 4 khung liên tiếp thành $s_t \in [0,1]^{4\times84\times84}$ để mạng suy ra được hướng và tốc độ chuyển động. Tập hành động \texttt{simple} có 7 tổ hợp nút: \texttt{NOOP}, $\rightarrow$, $\rightarrow$A, $\rightarrow$B, $\rightarrow$AB, A và $\leftarrow$. Sau khi nhóm vá hai lỗi gốc của môi trường (thiếu phạt chết và tràn số 16 bit ở tọa độ $x$), mỗi bước trả về véc-tơ thưởng 5 chiều gồm tiến sang phải, thời gian, phạt chết, xu và hạ địch. Nhóm quy véc-tơ này về $r_t = \mathbf{w}^\top \mathbf{r}_t$ với $\mathbf{w} = (1;\ 1;\ 2;\ 0{,}05;\ 0{,}05)$, tức ưu tiên tiến về đích và phạt chết gấp đôi.
+
+Một lượt kết thúc thật khi Mario chết, chạm cờ hoặc hết giờ. Khởi đầu ngẫu nhiên 0--30 bước \texttt{NOOP}, chuẩn hóa thưởng theo $\gamma$, các cơ chế định hình thưởng và cắt lượt đứng yên chỉ bật khi \texttt{eval\_mode = False}. Trong \texttt{mario\_ppo/env.py}, các wrapper bọc từ trong ra ngoài theo thứ tự: \texttt{DeathPenaltyFix} và \texttt{XPosWrapFix}, \texttt{ButtonActions}, \texttt{FrameSkip}, \texttt{FarthestProgress} (tùy chọn), \texttt{NoProgressTruncation} (tùy chọn), \texttt{RandomNoopStart}, \texttt{ScalarizeReward}, \texttt{FlagBonus} (tùy chọn), \texttt{GrayResize} với \texttt{FrameStack}, và \texttt{NormalizeReward}.
+
+\subsection{Mạng Actor-Critic và chuyển giao trọng số}
+Mạng \texttt{ActorCritic} dùng thân tích chập ba lớp kiểu Nature DQN~\cite{mnih2015dqn}, nối vào lớp kết nối đầy đủ 512 nút dùng chung rồi tách hai đầu tuyến tính: Actor xuất 7 logit cho $\pi_\theta(a \mid s_t)$, Critic ước lượng $V_\theta(s_t)$ (Hình~\ref{fig:arch}). Mạng có 1.688.232 tham số. Theo Huang và cộng sự~\cite{huang2022ppo37}, mọi lớp được khởi tạo trực giao với bias bằng 0, riêng đầu Actor nhân thêm hệ số $0{,}01$. Logit ban đầu vì vậy gần 0, bảy hành động gần đồng xác suất và entropy ban đầu xấp xỉ $\ln 7 \approx 1{,}95$ nat, nên tác tử không sớm khóa vào một thao tác sai. Khi chuyển giao bằng \texttt{init\_from}, hệ thống kiểm tra tập hành động và kích thước đầu vào có khớp không, nạp toàn bộ trọng số từ màn nguồn, rồi đặt lại bộ tối ưu Adam và bộ đếm bước về 0 để ngân sách màn đích không lẫn với chi phí huấn luyện trước.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.86\linewidth]{fig01_kien_truc.pdf}
+  \caption{Kiến trúc actor-critic. Bốn khung xám $84\times84$ đi qua ba lớp tích chập và một lớp 512 nút dùng chung; Actor chọn hành động, Critic ước lượng giá trị trạng thái.}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Ước lượng lợi thế GAE và hàm mất mát PPO}
+Nhóm thu mẫu song song trên $N = 16$ môi trường, mỗi môi trường $T = 256$ bước, được 4.096 mẫu cho một vòng cập nhật gồm 4 epoch và 8 mini-batch kích thước $M = 512$. Các siêu tham số còn lại: Adam với tốc độ học $2{,}5\times10^{-4}$ (\texttt{adam\_eps = 1e-5}) giảm tuyến tính trên lịch cố định 5 triệu bước, $\gamma = 0{,}9$, $\lambda = 0{,}95$, $\epsilon = 0{,}2$, $c_v = 0{,}25$, $c_e = 0{,}01$, \texttt{max\_grad\_norm = 0,5}, \texttt{norm\_adv = True} và không dùng \texttt{target\_kl}. Khối GAE~\cite{schulman2016gae} và vòng tối ưu PPO~\cite{schulman2017ppo} do nhóm tự viết.
+
+Khi bật cắt lượt đứng yên, phải phân biệt kết thúc thật với cắt ngắn lượt trên môi trường vector tự đặt lại lượt (\texttt{SameStep}). Khi Mario chết hoặc chạm cờ (\texttt{terminated = 1}), giá trị tương lai bằng 0. Khi lượt chỉ bị cắt vì đứng yên quá 200 bước (\texttt{truncated = 1}, \texttt{terminated = 0}), Mario vẫn còn sống; gán giá trị tương lai bằng 0 lúc này sẽ dạy Critic rằng đứng yên tương đương với chết. Giá trị trạng thái kế tiếp vì vậy lấy từ khung cuối $s_t^{\mathrm{final}}$ của lượt bị cắt:
+\begin{equation}
+  V_t^{\mathrm{next}} =
+  \begin{cases}
+    0, & \text{nếu } \mathrm{terminated}_t = 1, \\
+    V_\theta\!\left(s_t^{\mathrm{final}}\right), & \text{nếu } \mathrm{truncated}_t = 1 \text{ và } \mathrm{terminated}_t = 0, \\
+    V_\theta(s_{t+1}), & \text{ngược lại, với } V_\theta(s_T) = V_{\mathrm{last}}.
+  \end{cases}
+\end{equation}
+Sai số TD, lợi thế GAE và mục tiêu của Critic được tính lùi từ $t = T - 1$ về 0:
+\begin{equation}
+  \delta_t = r_t + \gamma V_t^{\mathrm{next}} - V_\theta(s_t), \qquad
+  A_t = \delta_t + \gamma\lambda\,(1 - d_t)\,A_{t+1}, \qquad
+  V_t^{\mathrm{targ}} = A_t + V_\theta(s_t),
+\end{equation}
+với $d_t = \mathbf{1}(\mathrm{terminated}_t = 1 \lor \mathrm{truncated}_t = 1)$ để lợi thế không lan qua ranh giới hai lượt. Trong mỗi mini-batch $B_m$, lợi thế được chuẩn hóa thành $\hat{A}_t$, tỷ số xác suất là $\rho_t(\theta) = \exp(\log \pi_\theta(a_t \mid s_t) - \log \pi_{\theta_{\mathrm{old}}}(a_t \mid s_t))$, và nhóm tối thiểu hóa
+\begin{equation}
+  L^{\mathrm{PPO}}(\theta) =
+  \underbrace{-\frac{1}{M}\sum_{t \in B_m} \min\!\Bigl(\rho_t\hat{A}_t,\ \operatorname{clip}\bigl(\rho_t,\, 1-\epsilon,\, 1+\epsilon\bigr)\hat{A}_t\Bigr)}_{\text{chính sách cắt}}
+  + \underbrace{\frac{c_v}{M}\sum_{t \in B_m}\!\bigl(V_\theta(s_t) - V_t^{\mathrm{targ}}\bigr)^2}_{\text{Critic}}
+  - \underbrace{\frac{c_e}{M}\sum_{t \in B_m} H\!\bigl(\pi_\theta(\cdot \mid s_t)\bigr)}_{\text{entropy}}.
+\end{equation}
+Hạng tử cắt giữ $\rho_t$ trong $[1-\epsilon, 1+\epsilon]$ để một lần cập nhật không làm mất kỹ năng đã học. Hạng tử Critic kéo $V_\theta(s_t)$ về $V_t^{\mathrm{targ}}$, giảm sai số GAE ở vòng sau. Thưởng entropy giữ cho tác tử còn thử những nhịp nhảy mới. Để chẩn đoán ở Mục~3, nhóm ghi thêm độ lệch KL xấp xỉ $\widehat{\mathrm{KL}} = \frac{1}{M}\sum_{t}((\rho_t - 1) - \log \rho_t)$ và tỷ lệ cắt $\mathrm{clipfrac} = \frac{1}{M}\sum_{t}\mathbf{1}(|\rho_t - 1| > \epsilon)$.
+
+\subsection{Độ phức tạp}
+Với $P = 1.688.232$ tham số \texttt{float32}, mạng cùng hai mô-men Adam chiếm $3 \times 4P \approx 20{,}26$ MB, khớp với tệp checkpoint 20,27 MB (19,34 MiB). Bộ đệm thu mẫu tốn nhiều bộ nhớ nhất:
+$\mathcal{S}_{\mathrm{buffer}} = O(T N C H W) = 256 \times 16 \times 4 \times 84 \times 84\text{ B} \approx 115{,}6\text{ MB}$.
+Ảnh được lưu ở dạng \texttt{uint8} và chỉ đổi sang \texttt{float32} theo từng mini-batch 512 mẫu, nên bộ đệm nhỏ hơn 4 lần so với lưu \texttt{float32} toàn phần. Mỗi vòng cập nhật gồm ba pha:
+\begin{equation}
+  \mathcal{T}_{\mathrm{update}} =
+  \underbrace{O\!\left(T N (k_{\mathrm{skip}}\,c_{\mathrm{emu}} + c_{\mathrm{fwd}})\right)}_{\text{thu 4.096 bước}}
+  + \underbrace{O(T N)}_{\text{GAE}}
+  + \underbrace{O\!\left(E\, T N\, c_{\mathrm{fwd+bwd}}\right)}_{\text{4 epoch cập nhật}}.
+\end{equation}
+Thân CNN chỉ cần khoảng 9,35 triệu phép nhân-cộng mỗi lần suy luận, còn trình giả lập NES chạy trên CPU với 4 khung cho mỗi bước của tác tử, nên pha thu mẫu chiếm phần lớn thời gian. Đúng như định luật Amdahl dự đoán, chuyển pha cập nhật từ CPU 4 lõi sang GPU Tesla T4 chỉ tăng tốc khoảng $1{,}5\times$, từ 82,9--83,7 lên 122--135 bước/giây. Vì nút thắt nằm ở CPU, chạy song song nhiều cấu hình trên nhiều máy có lợi hơn tăng kích thước mạng.
+
+\subsection{Ba lỗi cài đặt và kiểm thử}
+Khi đối chiếu log, nhóm tìm và sửa ba lỗi ảnh hưởng tới tín hiệu học và biểu đồ. Trình giả lập NES dùng lại cùng một vùng nhớ ảnh qua các bước, nên nếu không sao chép khung trước khi lấy cực đại trong \texttt{FrameSkip} thì tác tử nhận hai khung giống hệt nhau. Hàm \texttt{reset()} không trả tọa độ $x$, nên các wrapper theo dõi tiến độ phải lấy mốc $x_{\max}$ từ bước đầu tiên thay vì gán bằng 0. Khi nối huấn luyện bằng \texttt{resume}, cửa sổ trung bình 100 lượt được tạo mới nên vài cập nhật đầu chỉ gom rất ít lượt; nhóm bỏ 9 cập nhật đầu sau \texttt{resume} khi vẽ để không đọc nhầm thành tụt hiệu năng.
+
+Bộ kiểm thử gồm 16 tệp (bộ công khai cùng các ca biên nhóm viết thêm) chạy hết 261/261 bài trong 32,56 giây trên Linux, Python 3.12.3, PyTorch 2.11.0+cpu: 42 bài cho các wrapper cốt lõi, 5 cho mạng \texttt{ActorCritic}, 92 cho GAE và PPO (gồm việc tách \texttt{terminated} với \texttt{truncated}), 59 cho pipeline huấn luyện với \texttt{resume}, \texttt{init\_from} và \texttt{evaluate.py}, 63 cho khâu đo đạc và tổng hợp số liệu. Nhóm pipeline cũng xác nhận \texttt{eval\_mode = True} không để lọt mẹo huấn luyện nào vào lúc chấm.
+
+% =============================================================================
+\section{Quy trình thực nghiệm và kết quả chấm chính thức}
+
+Để không chọn mô hình theo tập chấm, nhóm tách đánh giá phát triển khỏi lần chấm \texttt{seed 2026}. Đánh giá phát triển dùng 3 seed cố định 3101, 3201 và 3301, mỗi seed 20 lượt, tổng 60 lượt cho mỗi mốc checkpoint. Hình~\ref{fig:pipeline} tóm tắt năm giai đoạn. Ở giai đoạn cuối, mỗi màn nộp được khóa đúng một checkpoint rồi chạy \texttt{mario\_ppo/evaluate.py} một lần trên \texttt{seed 2026}. Trong bốn màn ngoài danh sách, nhóm nộp \texttt{5-1} vì màn này đạt 59/60 lượt chạm cờ phát triển, cao hơn \texttt{3-2} (57/60). \texttt{7-1} (44/60) và \texttt{4-2} (0/60, dừng ở 1M bước) không đạt ngưỡng; nguyên nhân được phân tích ở Mục~\ref{sec:spectrum} và Mục~\ref{sec:failure}.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\linewidth]{fig02_quy_trinh.pdf}
+  \caption{Năm giai đoạn thực nghiệm. Bốn giai đoạn đầu chỉ dùng đánh giá phát triển; \texttt{seed 2026} chỉ được chạy một lần ở giai đoạn cuối.}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{table}[!t]
+  \centering\footnotesize
+  \caption{Thiết lập huấn luyện và chi phí của ba màn nộp. Số trong ngoặc là bước và thời gian huấn luyện trước trên màn nguồn.}
+  \label{tab:setup}
+  \begin{tabularx}{\linewidth}{@{}cL{1.75cm}YL{2.0cm}rrL{1.6cm}@{}}
+    \toprule
+    \textbf{Màn} & \textbf{Vai trò} & \textbf{Khởi tạo và mẹo huấn luyện} & \textbf{Phần cứng} & \textbf{Bước màn đích} & \textbf{Thời gian} & \textbf{Bước/giây} \\
+    \midrule
+    \texttt{1-1} & Bắt buộc & Học từ đầu, $\gamma=0{,}9$, không cắt đứng yên & CPU 4 lõi Xeon 2,2 GHz & 1.003.520 \emph{(0)} & 3,34 giờ & 83,7 \\
+    \texttt{1-2} & Thưởng trong DS & Chuyển từ \texttt{1-1} GPU 1M; 0--1M không cắt, \texttt{resume} 1--3M cắt 200 & GPU T4, 4 vCPU & 3.002.368 \emph{(1.003.520)} & 6,62 giờ \emph{(+2,25)} & 126,0 \\
+    \texttt{5-1} & Thưởng ngoài DS & Chuyển từ \texttt{1-1} CPU 1M, cắt 200 suốt 0--5M (0--2M CPU, 2--5M T4) & CPU 4 lõi, sau đó T4 & 5.001.216 \emph{(1.003.520)} & 12,87 giờ \emph{(+3,34)} & 82,9 rồi 135,2 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Hai màn chuyển giao dùng 3,00M và 5,00M bước màn đích, dưới giới hạn 10 triệu bước của đề bài (Bảng~\ref{tab:setup}). Bảng~\ref{tab:official} đặt kết quả phát triển cạnh kết quả chấm chính thức.
+
+\begin{table}[!t]
+  \centering\footnotesize
+  \caption{Đánh giá phát triển (60 lượt) và chấm chính thức \texttt{seed 2026} (20 lượt), ngưỡng vượt màn $0{,}80$ (16/20). Hai cột cuối tính trên \texttt{seed 2026}.}
+  \label{tab:official}
+  \begin{tabular}{@{}cccccrr@{}}
+    \toprule
+    \textbf{Màn} & \textbf{Phát triển} & \textbf{Wilson 95\%} & \textbf{\texttt{seed 2026}} & \textbf{Wilson 95\%} & \textbf{$x$ cuối TB / đích} & \textbf{Bước/lượt TB (max)} \\
+    \midrule
+    \texttt{1-1} & 55/60 (91,7\%) & [81,9; 96,4] & \textbf{19/20} & [76,4; 99,1] & 3.100,7 / 3.161 & 282,0 (337) \\
+    \texttt{1-2} & 57/60 (95,0\%) & [86,3; 98,3] & \textbf{20/20} & [83,9; 100] & 3.161,0 / 3.161 & 266,3 (281) \\
+    \texttt{5-1} & 59/60 (98,3\%) & [91,1; 99,7] & \textbf{19/20} & [76,4; 99,1] & 3.065,0 / 3.177 & 271,7 (308) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cả ba màn đạt từ $0{,}95$ đến $1{,}00$ khi chấm chính thức. Khoảng tin cậy Wilson được tính riêng cho từng tập vì 60 lượt phát triển đã được dùng để chọn checkpoint. Trên tập phát triển, cận dưới của cả ba màn đều trên 80\% (81,9\%, 86,3\% và 91,1\%). Trên 20 lượt \texttt{seed 2026}, cận dưới của \texttt{1-2} là 83,9\%, của \texttt{1-1} và \texttt{5-1} là 76,4\% do cỡ mẫu nhỏ. Ba video H.264 60 fps của lần chấm (dài 19,95 s, 19,32 s và 22,23 s) đã được kiểm tra giải mã độc lập.
+
+% =============================================================================
+\section{Đường cong học}
+
+\subsection{Màn \texttt{1-1}: hệ số chiết khấu và hàm thưởng}
+\begin{figure}[!t]
+  \centering
+  \pairfig{fig03a_11_cham_co.pdf}{Tỷ lệ chạm cờ khi huấn luyện}{fig03b_11_entropy.pdf}{Entropy của chính sách}
+  \caption{Ba cấu hình sàng lọc trên \texttt{1-1} trong 1 triệu bước đầu (CPU). C3 dùng $\gamma=0{,}99$ kèm thưởng tiến độ xa nhất và thưởng cờ $+10$.}
+  \label{fig:curve11}
+\end{figure}
+
+Trên Hình~\ref{fig:curve11}, ba cấu hình tách nhau từ khoảng 250.000 bước. C1 ($\gamma=0{,}9$) hạ entropy nhanh về 0,60--0,75 nat, vượt tỷ lệ chạm cờ $0{,}80$ ở khoảng 0,69M bước và đạt lợi tức thô gần 98 điểm ở 1M. Với $\gamma=0{,}99$ ở C2, chân trời hiệu dụng $1/(1-\gamma)$ tăng từ 10 lên 100 bước. Khi Mario còn chết sớm, phương sai lợi tức tăng theo, entropy giảm chậm và tỷ lệ chạm cờ chỉ lên khoảng $0{,}58$. C3 thay thưởng bằng thưởng tiến độ mới và thưởng cờ, khiến tín hiệu thưa hơn trước khi Mario về đích, và tụt sau cả C2. Ở cả ba nhánh, \texttt{approx\_kl} nằm trong 0,006--0,011 nat và \texttt{clipfrac} trong 0,05--0,13, nên bước cập nhật PPO vẫn ổn định; C2 và C3 chậm vì tầm nhìn chiết khấu dài và thưởng thưa. Nhóm giữ C1 làm cấu hình nền cho các màn sau.
+
+\subsection{Màn \texttt{1-2}: hai nhánh sau khi bật cắt lượt đứng yên}
+\begin{figure}[!t]
+  \centering
+  \pairfig{fig04a_12_cham_co.pdf}{Tỷ lệ chạm cờ khi huấn luyện}{fig04b_12_entropy.pdf}{Entropy của chính sách}
+  \caption{Màn \texttt{1-2}, 0--3M bước. Đường đen là đoạn 0--1M chuyển giao từ \texttt{1-1} GPU, dùng chung cho mọi nhánh. Từ 1M: màu cam là nhánh không cắt, màu xanh là nhánh cắt đứng yên 200 bước; nét liền là seed 1, nét đứt là seed 2.}
+  \label{fig:curve12}
+\end{figure}
+
+Trong 1 triệu bước chuyển giao đầu tiên (Hình~\ref{fig:curve12}), tác tử tiến tới $x \approx 2.000$ px nhưng tỷ lệ chạm cờ vẫn dưới $0{,}15$. Entropy tăng ngược từ 0,6 lên 1,45 nat khi tác tử đổi từ địa hình ngoài trời của \texttt{1-1} sang hầm ngầm của \texttt{1-2}. Sau khi nối tiếp từ mốc 1,00M, hai lượt có cắt đứng yên tách khỏi nhánh không cắt trong đoạn 1,0--1,5M: entropy giảm về 0,45--0,50 nat và tỷ lệ chạm cờ chạm $0{,}80$ lần đầu tại 1,23M và 1,27M, so với 1,52M và 1,37M ở nhánh không cắt. Từ 1,8M đến 3,0M, \texttt{approx\_kl} giảm về khoảng 0,007 nat và \texttt{clipfrac} về khoảng 0,07 theo lịch tốc độ học. Đường cong huấn luyện chịu ảnh hưởng của cửa sổ trượt và các bước \texttt{NOOP} ngẫu nhiên, nên Mục~\ref{sec:ablation} kiểm tra lại trên giao thức đánh giá cố định.
+
+\subsection{Màn \texttt{5-1} và chuyển giao so với học từ đầu}
+\begin{figure}[!t]
+  \centering
+  \pairfig{fig05a_51_cham_co.pdf}{\texttt{5-1}, 0--5M bước, chuyển giao từ \texttt{1-1} CPU}{fig05b_12_chuyen_giao.pdf}{\texttt{1-2}, 0--1M bước, cùng GPU T4}
+  \caption{(a) Tỷ lệ chạm cờ khi huấn luyện trên \texttt{5-1}; chấm đỏ là các mốc đánh giá phát triển. (b) Vị trí $x$ cuối lượt (trung bình 100 lượt) của nhánh chuyển giao và nhánh học từ đầu trên \texttt{1-2}.}
+  \label{fig:curve51}
+\end{figure}
+
+Trên \texttt{5-1} (Hình~\ref{fig:curve51}a), đại bác Bullet Bill và quái dày đặc khiến tác tử gần như chưa chạm cờ trong triệu bước đầu: đánh giá phát triển chỉ được 1/60 dù $x$ đã tiến lên khoảng 1.900 px. Sau đó kết quả tăng qua từng mốc: 35,0\% ở 1,5M, 65,0\% ở 2M, 81,7\% ở 3M, 90,0\% ở 4M, 93,3\% ở 4,5M và 98,3\% (59/60) ở 5M. Entropy trong đoạn 1,2--2,0M giảm từ khoảng 0,72 về 0,63 nat; sau khi chuyển sang GPU T4 ở mốc 2,0M, lịch giảm tốc độ học kéo \texttt{approx\_kl} và \texttt{clipfrac} về gần 0 ở 5,0M. Ở màn nhiều kẻ địch, tỷ lệ chạm cờ thấp tại 1M chưa có nghĩa là bế tắc nếu $x$ vẫn tăng và entropy vẫn giảm đều.
+
+Hình~\ref{fig:curve51}b so hai cách khởi tạo trên \texttt{1-2}. Nhánh học từ đầu chững lại quanh $x = 978$ và ở mốc 1M có 50/60 lượt đánh giá dừng tại đây ($x$ trung bình 968,0 px, 0/60 lượt chạm cờ). Nhánh chuyển giao từ \texttt{1-1} tạm mở rộng lại entropy để làm quen với hầm ngầm rồi vượt $x = 2.000$ px ($x$ trung bình 1.808,5 px, 7/60 lượt chạm cờ).
+
+% =============================================================================
+\section{Thí nghiệm so sánh và mở rộng đa màn}
+
+Mọi tỷ lệ chạm cờ trong mục này là kết quả đánh giá phát triển: 60 lượt mỗi checkpoint trên 3 seed 3101, 3201, 3301 với \texttt{eval\_mode = True}, tách hẳn khỏi \texttt{seed 2026}.
+
+\subsection{Đối chứng một biến: cắt lượt đứng yên trên \texttt{1-2}}\label{sec:ablation}
+Ở mốc 1M màn \texttt{1-2}, 15/53 lượt thua bị kẹt tới hết giờ, gần 2.000 bước, trên nóc ống thoát $x = 2.674$; các lượt này lấp bộ đệm bằng mẫu lặp vô ích. Nhóm bật \texttt{NoProgressTruncation = 200} chỉ khi huấn luyện, giữ nguyên phần thưởng và mọi siêu tham số, rồi kiểm tra hai giả thuyết. H1: nhánh có cắt vượt tỷ lệ chạm cờ huấn luyện $0{,}80$ sớm hơn. H2: ở cùng ngân sách 2M và 3M, nhánh có cắt đạt tỷ lệ chạm cờ phát triển cao hơn. Cả bốn lượt chạy từ 1M lên 3M xuất phát từ cùng một checkpoint 1M, trên cùng GPU T4 và cùng lịch tốc độ học 5M; chỉ khóa \texttt{max\_no\_progress\_steps} thay đổi (tắt hoặc 200), trên hai training seed 1 và 2. Mỗi nhánh có 120 lượt đánh giá ở mỗi mốc (Bảng~\ref{tab:ablation}, Hình~\ref{fig:ablation}a).
+
+\begin{table}[!t]
+  \centering\footnotesize
+  \caption{Đối chứng một biến trên hai seed giữa nhánh không cắt và nhánh cắt đứng yên 200 bước trên \texttt{1-2}. S1/S2 là số lượt chạm cờ trên 60 của từng seed.}
+  \label{tab:ablation}
+  \begin{tabularx}{\linewidth}{@{}Ycccccrc@{}}
+    \toprule
+    \textbf{Nhánh} & \textbf{2M (S1/S2)} & \textbf{2M (/120)} & \textbf{3M (S1/S2)} & \textbf{3M (/120)} & \textbf{Lần đầu $\ge 0{,}8$} & \textbf{$x$ TB 3M} & \textbf{Bước/lượt 1--1,25M} \\
+    \midrule
+    Không cắt & 53 / 53 & 106 (88,3\%) & 52 / 49 & 101 (84,2\%) & 1,52M / 1,37M & 2.852,9 & 632 / 468 \\
+    Cắt đứng yên 200 & 54 / 52 & 106 (88,3\%) & 57 / 55 & 112 (93,3\%) & 1,23M / 1,27M & 3.047,2 & 257 / 257 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+H1 chỉ được ủng hộ một phần. Nhánh có cắt rút độ dài lượt trong đoạn 1,00--1,25M xuống 257 bước, so với 632 và 468 bước, và chạm ngưỡng $0{,}80$ lần đầu sớm hơn ở cả hai seed (sớm hơn 290.816 bước ở seed 1 và 98.304 bước ở seed 2). Nếu tính mốc mà từ đó tỷ lệ không còn tụt dưới $0{,}80$ thì hai nhánh không nhất quán: ở seed 1 nhánh không cắt đạt trước (1,87M so với 1,94M), ở seed 2 nhánh có cắt đạt trước (2,45M so với 2,93M).
+
+Với H2, hai nhánh hòa ở 2M (106/120, Fisher $p = 1{,}00$). Từ 2M lên 3M, nhánh có cắt tăng ở cả hai seed (54 lên 57, 52 lên 55) còn nhánh không cắt giảm nhẹ ở cả hai seed (53 xuống 52, 53 xuống 49). Ở 3M, chênh lệch là $+9{,}2$ điểm phần trăm (112/120 so với 101/120), $x$ trung bình cao hơn 194,3 px và Fisher hai phía cho $p = 0{,}0395$; gộp cả hai mốc thì $p = 0{,}1514$. Mỗi nhánh mới có hai seed, và kiểm định Fisher coi 120 lượt là độc lập, nên kết quả này là một xu hướng nhất quán giữa hai seed hơn là bằng chứng chắc chắn. Ngoài ra, khi \texttt{resume}, thống kê trượt của \texttt{NormalizeReward} được tính lại từ đầu.
+
+\begin{figure}[!t]
+  \centering
+  \pairfig{fig06a_doi_chung.pdf}{Đối chứng trên \texttt{1-2}, 120 lượt mỗi nhánh}{fig06b_pho_chuyen_giao.pdf}{Năm màn đích sau chuyển giao}
+  \caption{Tỷ lệ chạm cờ phát triển kèm khoảng tin cậy Wilson 95\%; đường chấm là ngưỡng 80\%. Ở (b), \texttt{5-1}, \texttt{3-2} và \texttt{7-1} chuyển từ \texttt{1-1} CPU, \texttt{1-2} từ \texttt{1-1} GPU, \texttt{4-2} từ \texttt{1-2} mốc 3M.}
+  \label{fig:ablation}
+\end{figure}
+
+\subsection{So sánh bổ trợ: chiết khấu, hàm thưởng và chuyển giao}
+Nhóm chạy thêm ba phép so sánh, mỗi cặp cùng ngân sách bước. Trên \texttt{1-1} CPU ở mốc 1M, C1 ($\gamma=0{,}9$) đạt 55/60 lượt chạm cờ, còn C2 ($\gamma=0{,}99$) đạt 30/60 và C3 ($\gamma=0{,}99$ cùng thưởng $x_{\max}$ và thưởng cờ $+10$) đạt 33/60; ở mốc 0,5M ba con số là 13, 4 và 1. Thưởng $x_{\max}$ và thưởng cờ không bù được phương sai lớn của $\gamma=0{,}99$. Trên GPU T4, C1 vẫn dẫn ở 1M với 50/60 so với 46/60 của C2 (ở 0,5M là 12 so với 20). C2 đạt 30/60 trên CPU nhưng 46/60 trên GPU, cho thấy kết quả của từng lần chạy đơn lẻ dao động khá lớn. Trên \texttt{1-2}, nhánh chuyển giao đạt 7/60 lượt chạm cờ ở 1M, nhánh học từ đầu đạt 0/60 (Hình~\ref{fig:curve51}b).
+
+\subsection{Zero-shot và phổ chuyển giao trên năm màn đích}\label{sec:spectrum}
+Trước khi huấn luyện các màn ngoài danh sách, nhóm cho mô hình \texttt{1-1} CPU chơi thẳng năm màn lạ mà không cập nhật trọng số. Cả năm màn đều 0/20 lượt chạm cờ, với $x$ trung bình 652,5 px trên \texttt{7-1}, 521,8 px trên \texttt{6-2}, 368,1 px trên \texttt{8-1}, 311,8 px trên \texttt{3-2} và 217,8 px trên \texttt{5-1}. Quãng đường lúc zero-shot không dự báo được kết quả sau huấn luyện: \texttt{5-1} đi ngắn nhất nhưng về sau học tốt nhất, còn \texttt{7-1} đi xa nhất lại sớm bão hòa.
+
+Sau khi chuyển giao kèm cắt đứng yên 200 bước, năm màn đích chia thành ba nhóm (Hình~\ref{fig:ablation}b). Các màn có lối đi chủ yếu sang phải vượt ngưỡng: ngoài \texttt{1-2} đạt 57/60 ở 3M, \texttt{3-2} đạt 57/60 (95,0\%) sau 2M bước CPU và \texttt{5-1} đạt 59/60 (98,3\%) ở 5M. Màn có kẻ địch ngẫu nhiên \texttt{7-1} dừng ở 44/60 (73,3\%) sau 6M; có thể quỹ đạo búa của Hammer Bros vượt quá những gì cửa sổ 4 khung dự đoán được. Hai cấu hình thăm dò trên \texttt{7-1} (mặc định \texttt{ent\_coef = 0,01} với seed 1; \texttt{ent\_coef = 0,02} cộng \texttt{flag\_bonus = 10} với seed 2) cùng đạt 29/60 ở 3M, còn ở 6M là 44/60 và 36/60. Hai cấu hình khác nhau ở cả ba yếu tố nên chưa tách được nguyên nhân; riêng trên \texttt{7-1}, chặng 3--6M dùng lịch tốc độ học 6M nên tốc độ học tăng nhẹ từ $1{,}0\times10^{-4}$ lên $1{,}25\times10^{-4}$ tại 3M, như nhau cho cả hai lượt. Màn có bẫy địa hình \texttt{4-2}, chuyển giao hai chặng từ checkpoint 3M của \texttt{1-2}, vẫn 0/60 ở 0,5M và 1M nên nhóm dừng sớm. PPO từ ảnh cần được tinh chỉnh trên màn đích; chuyển giao giúp khi màn đích có cùng kiểu đi sang phải, nhưng không tự vượt được bẫy buộc quay lui.
+
+\subsection{Điểm mạnh, điểm yếu và điều kiện áp dụng}
+\begin{table}[!t]
+  \centering\scriptsize
+  \caption{Năm lựa chọn thiết kế chính: điều đã quan sát, rủi ro và khi nào nên dùng.}
+  \label{tab:tradeoff}
+  \begin{tabularx}{\linewidth}{@{}L{2.6cm}YYY@{}}
+    \toprule
+    \textbf{Lựa chọn} & \textbf{Quan sát được} & \textbf{Điểm yếu, rủi ro} & \textbf{Nên dùng khi} \\
+    \midrule
+    $\gamma=0{,}9$ thay vì $0{,}99$ & Chân trời 10 bước ($\sim 0{,}67$ s) khớp nhịp nhảy, giảm phương sai GAE; \texttt{1-1} đạt $0{,}8$ ở khoảng 0,69M. & Tầm nhìn ngắn, yếu khi cần kế hoạch dài nhiều giây như đi vòng trong mê cung. & Màn tuyến tính, thưởng tiến độ dày (\texttt{1-1}, \texttt{1-2}, \texttt{3-2}, \texttt{5-1}); không hợp lâu đài mê cung. \\
+    Thưởng $\Delta x$ gốc thay vì $x_{\max}$ + cờ $+10$ & Phản hồi dày từng bước, hợp với \texttt{NormalizeReward} và $\gamma=0{,}9$. & Phạt việc lùi trái, tạo thiên kiến né phím $\leftarrow$ ở ngõ cụt. & Màn đi chủ yếu sang phải; bẫy quay lui (\texttt{4-2}) cần chỉnh thưởng hoặc thêm khám phá nội tại. \\
+    \texttt{NoProgressTruncation} $= 200$ & Giảm 57,5\% số bước khi mô phỏng ở 1M; \texttt{1-2} mốc 3M lên 93,3\% (xu hướng trên 2 seed). & Cắt oan nếu màn có đoạn chờ bắt buộc dài hơn 200 bước ($\sim 13{,}3$ s) mà $x_{\max}$ không tăng. & Màn dễ kẹt ở ống hoặc tường; cần kiểm tra trước là màn không có chặng chờ dài. \\
+    Chuyển giao \texttt{init\_from} & Dùng lại đặc trưng thị giác về ống, quái, hố; hơn học từ đầu trên \texttt{1-2} (7/60 so với 0/60 ở 1M). & Có thể chuyển giao âm khi màn đích ngược thiên kiến nguồn (\texttt{4-2}) hoặc khi đổi tập hành động. & Màn nguồn và đích chung tập nút, giống nhau về hình ảnh, không đòi hành vi ngược với màn nguồn. \\
+    CNN 3 lớp (1,69M tham số) & Gọn, hội tụ trong 1--5M bước; đạt 95--100\% trên \texttt{1-1}, \texttt{1-2}, \texttt{3-2}, \texttt{5-1}. & Không có bộ nhớ dài hạn hay trường nhìn đa tỷ lệ để đoán đạn và búa (\texttt{7-1}). & Nút thắt nằm ở trình giả lập CPU; màn nhiều đạn ngẫu nhiên nên thử IMPALA-CNN~\cite{espeholt2018impala} hoặc RNN. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:tradeoff} gom các quan sát trên theo năm lựa chọn thiết kế. Hai điểm nghẽn lớn nhất là nóc ống ở \texttt{1-2} và bức tường 0/60 ở \texttt{4-2}; Mục~\ref{sec:failure} xem xét chúng qua vị trí kết thúc lượt và xác suất hành động.
+
+% =============================================================================
+\section{Phân tích thất bại}\label{sec:failure}
+
+\subsection{Vị trí kết thúc lượt}
+Hai kiểu thất bại khác hẳn nhau. Trên \texttt{1-1} mốc 1M, 5 lượt thua nằm rải rác tại $x = 1.242$ (2 lượt), 1.784--1.790 (2 lượt) và 2.029 (1 lượt), không có điểm kẹt cố định; trên \texttt{seed 2026}, lượt thua duy nhất ở $x = 1.955$ là lúc Mario đáp xuống va thẳng vào cặp Goomba (Hình~\ref{fig:frames}a). Trên \texttt{5-1} mốc 5M, đánh giá phát triển chỉ còn 1/60 lượt chết, tại $x = 1.847$, và \texttt{seed 2026} có 1/20 lượt chết tại $x = 937$. Ngược lại, hai màn hầm ngầm dồn lỗi vào đúng một tọa độ: $x = 2.674$ ở \texttt{1-2} mốc 1M (Hình~\ref{fig:histx}) và $x = 1.234$ ở \texttt{4-2} mốc 1M, nơi cả 60/60 lượt dừng lại.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\linewidth]{fig07_vi_tri_x_12.pdf}
+  \caption{Vị trí $x$ cuối lượt của 60 lượt đánh giá phát triển trên \texttt{1-2}, mốc 1M. 15 lượt hết giờ đều dừng ở nóc ống thoát.}
+  \label{fig:histx}
+\end{figure}
+
+\subsection{Kẹt trên nóc ống \texttt{1-2} tại $x = 2.674$}
+Ở mốc 1M, 15 trong 53 lượt thua dừng đúng tại $x = 2.674$ cho tới hết giờ, mỗi lượt dài 1.975--2.005 bước, trong đó 1.604--1.753 bước cuối là đứng yên. Cuối \texttt{1-2} là ống thoát hình chữ L có miệng quay sang trái ở bên dưới (Hình~\ref{fig:frames}b). Khi Mario đã nhảy lên nóc ống, cách duy nhất để thoát là lùi trái xuống đất rồi mới đi vào miệng ống.
+
+\begin{figure}[!t]
+  \centering
+  \begin{subfigure}[t]{0.62\linewidth}\centering
+    \includegraphics[width=\linewidth]{fig08a_hanh_dong.pdf}\caption{Xác suất 7 hành động quanh ống thoát}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.36\linewidth}\centering
+    \includegraphics[width=\linewidth]{fig08b_cat_luot.pdf}\caption{Mô phỏng cắt 200 bước, 60 lượt mô hình 1M}
+  \end{subfigure}
+  \caption{Cơ chế kẹt ở \texttt{1-2}. (a) Mô hình 1M khi đứng trên nóc ống so với mô hình 3M ở đoạn tiếp cận ống $x \in [2.450, 2.673]$. (b) Tổng số bước trên cùng 60 lượt nếu cắt lượt sau 200 bước không tiến.}
+  \label{fig:x2674}
+\end{figure}
+
+Hình~\ref{fig:x2674}a đo trên 25.117 bước kẹt. Xác suất lùi trái chỉ là 0,12\%, trong khi bốn hành động tiến phải chiếm 74,8\% ($\rightarrow$AB 24,2\%, $\rightarrow$A 23,4\%, $\rightarrow$ 13,9\%, $\rightarrow$B 13,2\%). Một giải thích cần kiểm chứng thêm là thưởng tức thời $\Delta x$ đã phạt việc đi lùi suốt quá trình học trước đó. Tại vị trí kẹt, giá trị Critic rơi về $V(s) = -0{,}01$ và entropy lên 1,67 nat, gần với phân bố đều trên sáu nút còn lại ($\ln 6 = 1{,}79$). Đến mốc 3M, số lượt kẹt tại $x = 2.674$ giảm từ 15/60 về 0/120 ở cả hai nhánh. Trên đoạn tiếp cận ống, mô hình 3M vẫn gần như không bao giờ lùi trái ($\approx 0{,}001\%$), nhưng xác suất $\rightarrow$ tăng từ 11,5\% lên 22,7\%, \texttt{NOOP} giảm từ 16,8\% xuống 5,0\% và giá trị Critic tăng 3,1 lần, từ $+0{,}92$ lên $+2{,}85$. Tác tử có vẻ đã học cách đi thẳng vào miệng ống từ trước, thay vì học quay đầu khi đã lên nóc ống.
+
+Khi mô phỏng ngưỡng cắt 200 bước trên chính 60 lượt của mô hình 1M (Hình~\ref{fig:x2674}b), 20/60 lượt bị cắt sớm, 19 trong số đó ngay tại $x = 2.674$. Tổng số bước giảm 20.976 trên 36.498 (57,47\%), độ dài trung bình giảm từ 608,3 xuống 258,7 bước, và số lượt chạm cờ giữ nguyên 7/60. Phép đo này làm trên tập đánh giá chứ không đo trực tiếp trong rollout huấn luyện, nhưng nó giải thích vì sao bộ đệm huấn luyện bớt hẳn mẫu lặp. Ở mốc 3M, checkpoint đã khóa của \texttt{1-2} chỉ còn 3/60 lượt chết sớm, tại $x = 875$, 895 và 2.512.
+
+\subsection{Bẫy địa hình ở \texttt{4-2} tại $x = 1.234$}
+Khi chuyển giao hai chặng từ \texttt{1-1} sang \texttt{1-2} rồi sang \texttt{4-2} (từ checkpoint 3M của \texttt{1-2}), \texttt{x\_pos} đi ngang từ khoảng 200.000 bước. Ở mốc 1M, cả 60/60 lượt đánh giá dừng tại $x = 1.234$ (49 lượt chết, 11 lượt hết giờ). Ngay trước ống cao có cây ăn thịt là một khối trần lơ lửng tầm thấp (Hình~\ref{fig:frames}c). Mario chạy thẳng sang phải sẽ chui vào gầm trần, không đủ độ cao để nhảy qua ống, rồi dẫm bật mai rùa tại chỗ tới khi chết hoặc hết giờ. Muốn qua đoạn này, tác tử phải dừng sớm hoặc lùi sang trái để leo lên bục phía trên, ngược hẳn thiên kiến tiến phải học từ \texttt{1-1} và \texttt{1-2}. Vì đây là chuyển giao âm, nhóm dừng \texttt{4-2} để dồn tài nguyên cho \texttt{5-1}.
+
+\begin{figure}[!t]
+  \centering
+  \begin{subfigure}[t]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=3.6cm,keepaspectratio]{anh_loi_1-1.png}\caption{\texttt{1-1}, $x = 1.955$: va cặp Goomba}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=3.6cm,keepaspectratio]{anh_loi_1-2.png}\caption{\texttt{1-2}, $x = 2.674$: kẹt trên nóc ống}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=3.6cm,keepaspectratio]{anh_loi_4-2.png}\caption{\texttt{4-2}, $x = 1.234$: trần thấp trước ống}
+  \end{subfigure}
+  \caption{Khung hình NES thực tế tại ba vị trí thất bại tiêu biểu.}
+  \label{fig:frames}
+\end{figure}
+
+% =============================================================================
+\section{Phân công và kết luận}
+
+\subsection{Phân công công việc}
+Ba thành viên kiểm tra chéo theo vòng: mã nguồn và gói số liệu đều được ít nhất một thành viên khác đối chiếu mã băm SHA-256 và chạy lại trước khi nhập nhánh chính, và cả nhóm thống nhất khóa checkpoint trên tập phát triển trước khi mở \texttt{seed 2026} (Bảng~\ref{tab:team}).
+
+\begin{table}[!t]
+  \centering\scriptsize
+  \caption{Phân công đóng góp của ba thành viên.}
+  \label{tab:team}
+  \begin{tabularx}{\linewidth}{@{}L{2.9cm}Y@{}}
+    \toprule
+    \textbf{Thành viên} & \textbf{Đóng góp chính} \\
+    \midrule
+    Lê Vân Anh (24022253) & Khởi tạo khung PPO từ ảnh, lập kế hoạch thực nghiệm và giao thức khóa checkpoint; cài đặt hàm mất mát, vòng cập nhật PPO, thưởng C3 và kiểm tra bootstrap; huấn luyện đối chứng \texttt{1-1}/\texttt{1-2}, mở rộng \texttt{5-1}/\texttt{3-2}/\texttt{7-1}; chẩn đoán chính sách tại $x = 2.674$, mô phỏng cắt lượt, sàng lọc zero-shot; kiểm thử, chấm \texttt{seed 2026} ba màn nộp, dựng hình và biên soạn báo cáo. \\
+    Phạm Thị Khánh Linh (24022385) & Cài đặt và kiểm thử biên \texttt{FrameSkip}, \texttt{ScalarizeReward}, \texttt{compute\_gae}, hợp đồng \texttt{terminated}/\texttt{truncated}, \texttt{FarthestProgress}, \texttt{FlagBonus}, \texttt{NoProgressTruncation}, \texttt{init\_from} và các script phân tích lỗi; huấn luyện C3 CPU, chuyển giao \texttt{1-2}, nhánh cắt 200 bước trên 2 seed và pilot \texttt{4-2}; phân tích lỗi $x = 2.674$ và $x = 1.234$, soạn bản thảo, rà soát chéo số liệu. \\
+    Nguyễn Thị Hiền Trang (24022470) & Cài đặt và kiểm thử \texttt{GrayResize} và mạng \texttt{ActorCritic}; xây bộ đo tốc độ SPS, chạy baseline \texttt{1-1} CPU, cặp đối chứng $\gamma$ trên GPU, nhánh học từ đầu và nhánh không cắt trên \texttt{1-2} ở 2 seed; kiểm toàn vẹn gói bàn giao, vẽ đường cong học, kiểm thử hồi quy và phối hợp tài liệu trình bày. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Kết luận và hướng phát triển}
+Hệ thống PPO học từ điểm ảnh do nhóm tự cài đặt qua 261/261 bài kiểm thử và vượt ngưỡng $0{,}80$ ở cả ba màn nộp theo giao thức \texttt{seed 2026}: \texttt{1-1} đạt 19/20, \texttt{1-2} đạt 20/20 và \texttt{5-1} đạt 19/20. Có hai điều nhóm rút ra. Những chi tiết cài đặt nhỏ như tách \texttt{terminated} với \texttt{truncated} hay khởi tạo trực giao đầu Actor ảnh hưởng lớn đến độ ổn định của PPO~\cite{huang2022ppo37}. Nhìn trực tiếp vào khung hình và xác suất hành động giúp tìm đúng nút thắt nhanh hơn dò siêu tham số. Tác tử vẫn thua ở \texttt{7-1} (kẻ địch ném búa ngẫu nhiên) và \texttt{4-2} (bẫy buộc quay lui), và đối chứng mới có hai seed mỗi nhánh. Bước tiếp theo là thêm bộ nhớ theo thời gian như IMPALA-CNN~\cite{espeholt2018impala} kết hợp RNN, thử thưởng khuyến khích khám phá trạng thái mới và lặp lại đối chứng trên nhiều seed hơn.
+
+\renewcommand{\refname}{Tài liệu tham khảo}
+\begin{thebibliography}{6}\footnotesize\setlength{\itemsep}{1pt}
+  \bibitem{felten2023mogym} F.~Felten, L.~N.~Alegre, A.~Nowé, A.~L.~C.~Bazzan, E.~G.~Talbi, G.~Danoy, and B.~C.~da~Silva, ``A Toolkit for Reliable Benchmarking and Research in Multi-Objective Reinforcement Learning (MO-Gymnasium),'' in \emph{NeurIPS Datasets and Benchmarks}, 2023.
+  \bibitem{mnih2015dqn} V.~Mnih et al., ``Human-level control through deep reinforcement learning,'' \emph{Nature}, vol.~518, no.~7540, pp.~529--533, 2015.
+  \bibitem{huang2022ppo37} S.~Huang, R.~F.~J.~Dossa, A.~Raffin, A.~Kanervisto, and W.~Wang, ``The 37 Implementation Details of Proximal Policy Optimization,'' \emph{ICLR Blog Track}, 2022.
+  \bibitem{schulman2016gae} J.~Schulman, P.~Moritz, S.~Levine, M.~Jordan, and P.~Abbeel, ``High-Dimensional Continuous Control Using Generalized Advantage Estimation,'' in \emph{Proc. ICLR}, 2016.
+  \bibitem{schulman2017ppo} J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov, ``Proximal Policy Optimization Algorithms,'' \emph{arXiv:1707.06347}, 2017.
+  \bibitem{espeholt2018impala} L.~Espeholt et al., ``IMPALA: Scalable Distributed Deep-RL with Importance Weighted Actor-Learner Architectures,'' in \emph{Proc. ICML}, 2018.
+\end{thebibliography}
+
+\end{document}

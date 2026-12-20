@@ -1,0 +1,19 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, steps, xmax=1.0, ymin=0, ymax=1.05,
+    ylabel={Tỷ lệ chạm cờ (TB 100 lượt)},
+    xtick={0,0.2,...,1.0}, ytick={0,0.2,...,1.0},
+    yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1},
+    xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1},
+    legend pos=north west]
+  \addplot[cA] table {data/c11_flag_0.dat};
+  \addplot[cB, dashed] table {data/c11_flag_1.dat};
+  \addplot[cOk, dash dot] table {data/c11_flag_2.dat};
+  \legend{C1: $\gamma=0{,}9$, C2: $\gamma=0{,}99$, {C3: $\gamma=0{,}99$, thưởng mới}}
+  \draw[muted, densely dotted, line width=0.6pt] (axis cs:0,0.8) -- (axis cs:1,0.8);
+  \node[anchor=south east, text=muted, font=\scriptsize] at (axis cs:1,0.8) {ngưỡng 0,8};
+\end{axis}
+\end{tikzpicture}
+\end{document}
