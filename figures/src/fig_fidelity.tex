@@ -1,0 +1,21 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=12.5cm, height=5.8cm,
+    ybar, bar width=28pt, ymin=0, ymax=110, ytick={0,25,50,75,100},
+    ylabel={Thông điệp chỉ đúng đích (\%)},
+    symbolic x coords={o1,o2,o3,o4,o5}, xtick={o1,o2,o3,o4,o5}, enlarge x limits=0.14, clip=false,
+    xticklabels={{Ô 1\\sâu 1--2, quen},{Ô 2\\sâu 3, quen},{Ô 3\\sâu 1--2, mới},{Ô 4\\sâu 3, mới},{Ô 5\\sâu 4, mới}},
+    xticklabel style={align=center},
+  ]
+  \addplot[fill=cA, draw=none, bar shift=0pt] coordinates {(o1,100) (o2,94.53) (o3,99.22)};
+  \addplot[fill=cBad, draw=none, bar shift=0pt] coordinates {(o4,41.89) (o5,22.46)};
+  \node[above, font=\small] at (axis cs:o1,100) {100.0\%};
+  \node[above, font=\small] at (axis cs:o2,94.53) {94.5\%};
+  \node[above, font=\small] at (axis cs:o3,99.22) {99.2\%};
+  \node[above, font=\small] at (axis cs:o4,41.89) {41.9\%};
+  \node[above, font=\small] at (axis cs:o5,22.46) {22.5\%};
+\end{axis}
+\end{tikzpicture}
+\end{document}

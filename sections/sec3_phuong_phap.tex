@@ -1,0 +1,74 @@
+\section{THIẾT KẾ THỰC NGHIỆM VÀ BỘ KIỂM TOÁN}
+
+\subsection{Bài toán ép hợp tác và thang đánh giá OOD năm cấp độ}
+
+Nếu mô hình nhận tự giải được bài thì kênh giao tiếp trở nên thừa. Để tránh điều này ngay từ khâu dữ liệu, em thiết kế một tập kiểm chứng ép hợp tác gồm hai góc nhìn (Hình~\ref{fig:task_views}). Góc nhìn A chỉ chứa liên kết từ thực thể đến khóa trung gian, góc nhìn B chỉ chứa liên kết từ khóa trung gian đến một trong bốn vị trí. Phải ghép cả hai mới xác định được đáp án.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.95]{figures/fig_task_views.pdf}
+  \caption{Bài toán ép hợp tác: mỗi góc nhìn chỉ chứa một nửa chuỗi liên kết.}
+  \label{fig:task_views}
+\end{figure}
+
+Tập khởi điểm gồm 800 mẫu huấn luyện, 100 mẫu phát triển và 100 mẫu kiểm tra. Để chắc chắn không có đường tắt thống kê trên bề mặt văn bản, em kiểm tra tập này bằng hai bộ dò: bộ phân loại \texttt{TF-IDF} kết hợp hồi quy logistic đa lớp, và mô hình \texttt{Qwen2.5-1.5B-Instruct} đóng băng. Hình~\ref{fig:probe} cho thấy khi chỉ có một góc nhìn, cả hai đều đạt $25.0\%$, đúng mức đoán ngẫu nhiên (khoảng tin cậy 95\% của \texttt{TF-IDF} là $[17\%, 34\%]$). Khi có đủ hai góc nhìn, Qwen đạt $89.0\%$. Quy trình sinh dữ liệu kèm bộ giải độc lập này sau đó được mở rộng thành bộ dữ liệu nhiều họ bài toán với 32,768 mẫu nguồn; trên bộ chuẩn ba họ, cả 68,674 mẫu đều qua kiểm tra của bộ giải độc lập.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.95]{figures/fig_probe.pdf}
+  \caption{Kiểm tra đường tắt bề mặt: với một góc nhìn, cả hai bộ dò chỉ đạt mức ngẫu nhiên.}
+  \label{fig:probe}
+\end{figure}
+
+Từ họ Ràng buộc quan hệ, 8,192 bài huấn luyện ứng viên được lọc qua mô hình giáo viên 7B và bộ kiểm tra cú pháp, còn lại 5,706 mẫu huấn luyện có giám sát. Về phía đánh giá, thay vì đo trên một tập gộp 1,024 bài, em dựng thang đánh giá năm ô (Hình~\ref{fig:ood_grid}), mỗi ô gồm 1,024 bài toán độc lập:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item Ô 1, sâu 1--2, khuôn mẫu quen: trong phân phối huấn luyện.
+  \item Ô 2, sâu 3, khuôn mẫu quen: chỉ tăng độ sâu.
+  \item Ô 3, sâu 1--2, khuôn mẫu mới: chỉ đổi khuôn mẫu.
+  \item Ô 4, sâu 3, khuôn mẫu mới: lệch cả hai trục.
+  \item Ô 5, sâu 4, khuôn mẫu mới: lệch cả hai trục, độ sâu lớn nhất.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.95]{figures/fig_ood_grid.pdf}
+  \caption{Thang đánh giá OOD năm ô theo hai trục độ sâu suy luận và khuôn mẫu diễn đạt.}
+  \label{fig:ood_grid}
+\end{figure}
+
+\subsection{Chuỗi thí nghiệm thay đổi từng biến}
+
+Mọi lượt huấn luyện dùng chung một cấu hình: LoRA hạng $r = 16$, $\alpha = 32$, dropout $0.05$ trên cả bảy lớp chiếu của attention và MLP; tính toán \texttt{BF16}; kích thước lô hiệu dụng 16; giới hạn chuẩn gradient $1.0$; 2 epoch trên cùng thứ tự 5,706 mẫu, tức 714 bước tối ưu. Các so sánh cặp trên tập kiểm tra dùng khoảng tin cậy 95\% từ 10,000 lần lấy mẫu lại theo cặp (\textit{paired bootstrap}).
+
+Mỗi bước dưới đây chỉ thay đổi một biến so với bước trước:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textit{Lịch tốc độ học và đối chứng mô hình đơn.} So sánh lịch cosine với tốc độ học hằng $2 \times 10^{-4}$, weight decay $0.01$. Đồng thời huấn luyện mô hình đơn 1.5B và 3B trên cùng 5,706 mẫu và 714 bước để làm mốc so sánh.
+  \item \textit{Bỏ hàm phạt tương phản.} Giữ nguyên mô hình gửi và các thông điệp đã sinh, chỉ đổi $\lambda_{\mathrm{cf}}$ từ $0.3$ về $0.0$ khi huấn luyện lại mô hình nhận.
+  \item \textit{Thêm thông điệp rỗng khi huấn luyện.} Với $\lambda_{\mathrm{cf}} = 0.0$, bỏ trống thông điệp với xác suất $12.5\%$ khi huấn luyện mô hình nhận (1,426 trên 11,412 lượt mẫu qua 2 epoch), để xem điểm thấp ở chế độ xóa có phải chỉ vì mô hình chưa từng thấy đầu vào rỗng.
+  \item \textit{Thang dung lượng bất đối xứng.} Vẫn với $\lambda_{\mathrm{cf}} = 0.0$, mỗi lượt chỉ tăng kích thước một phía: Gửi 1.5B / Nhận 3B, và Gửi 3B / Nhận 1.5B.
+  \item \textit{Chọn dữ liệu theo mô hình nhận, kèm bộ lọc ngữ nghĩa.} Mỗi bài huấn luyện có 6 thông điệp ứng viên, 3 từ mô hình gửi 1.5B và 3 từ mô hình giáo viên 7B, tổng cộng 34,236 ứng viên. Mô hình nhận 1.5B đóng băng chấm từng ứng viên theo đúng/sai và mất mát đáp án; bộ lọc ngữ nghĩa loại các ứng viên sai định dạng, rò rỉ đáp án, sai đích hoặc dừng giữa chừng. Mô hình gửi 1.5B mới được huấn luyện trên 5,706 mẫu tốt nhất còn lại.
+  \item \textit{Đối chứng thông điệp lý tưởng (Oracle).} Chạy mô hình nhận 1.5B đóng băng trên cả năm ô, nhưng thay thông điệp của mô hình gửi bằng thông điệp chính xác do bộ giải độc lập sinh ra. Phép đo này tách lỗi của mô hình gửi khỏi thiên lệch của mô hình nhận.
+\end{enumerate}
+
+\subsection{Bộ kiểm toán năm chiều và thẩm định rò rỉ}
+
+Bộ kiểm toán dựng đồ thị $G_x$ từ đề bài rồi chấm mỗi thông điệp theo năm chiều độc lập (Hình~\ref{fig:validator}). Bộ kiểm toán có 45 ca kiểm thử đơn vị cho các trường hợp biên.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_validator.pdf}
+  \caption{Bộ kiểm toán chấm mỗi thông điệp theo năm chiều độc lập, dựa trên đồ thị $G_x$ dựng từ đề bài.}
+  \label{fig:validator}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textit{Phân tích cú pháp \texttt{Given}}: tỷ lệ thông điệp khớp văn phạm để trích được các mệnh đề quan hệ.
+  \item \textit{Tính đúng của quan hệ}: mỗi thông điệp rơi vào đúng một trong ba nhóm Đúng (\textit{Valid}), Sai (\textit{Invalid}) hoặc Chưa xác minh (\textit{Unverified}), tổng ba nhóm bằng $N$. Mũi tên trực tiếp được đối chiếu với $E_x$, quan hệ bắc cầu được kiểm tra bằng tìm đường trên $G_x$.
+  \item \textit{Tính đầy đủ hợp đồng}: chuỗi quan hệ đúng trong \texttt{Given} có nối từ thực thể được hỏi tới điểm cuối hay không. Một mệnh đề bắc cầu đúng nhưng chưa đủ vẫn được tính là quan hệ đúng.
+  \item \textit{Ngữ pháp \texttt{Need}}: câu chỉ dẫn bước còn lại có khớp với tập mẫu được hỗ trợ không.
+  \item \textit{Cờ rò rỉ và thẩm định}: bộ quy tắc gắn cờ mọi câu nhắc trực tiếp tới phương án hoặc trạng thái. Các mẫu bị gắn cờ được gom theo khuôn mẫu câu đã chuẩn hóa rồi chia thành ba nhóm: rò rỉ đáp án thật, báo động giả dạng mệnh đề điều kiện, và khẳng định trạng thái chưa thể chứng nhận sạch. Mẫu bị gắn cờ vẫn được giữ trong mẫu số khi tính độ chính xác.
+\end{enumerate}
+
+Với đồ thị có $|V|$ đỉnh và $|E|$ cạnh, dựng đồ thị và kiểm tra khả đạt bằng tìm kiếm theo chiều rộng tốn $\mathcal{O}(|V| + |E|)$ cho mỗi quan hệ. Đồ thị của mỗi bài nhỏ, nên toàn bộ 51,200 thông điệp được kiểm toán trên CPU, không cần GPU.

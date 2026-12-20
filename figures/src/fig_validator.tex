@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\newcommand{\chk}[5]{% y icon num title desc
+  \node[box, anchor=west, minimum width=8.6cm, minimum height=1.1cm, align=left, text width=8.2cm] (c#3) at (5.2,#1)
+    {\makebox[7mm][l]{\color{cA}\large #2}\textbf{#3. #4}\\[1pt]\makebox[7mm]{}{\footnotesize\color{muted}#5}};}
+\begin{document}
+\begin{tikzpicture}
+  \node[box, minimum width=2.6cm, minimum height=1.2cm] (x) at (0,1.1)
+    {{\icon\color{muted}\faIcon{file-alt}}\\[1pt]Đề bài $x$};
+  \node[box, minimum width=2.6cm, minimum height=1.2cm] (m) at (0,-1.1)
+    {{\icon\color{muted}\faEnvelope}\\[1pt]Thông điệp $m$};
+  \node[box, draw=cA, fill=cAf, minimum width=2.4cm, minimum height=1.4cm] (g) at (2.9,1.1)
+    {{\icon\color{cA}\faProjectDiagram}\\[1pt]Đồ thị $G_x$};
+  \draw[flow] (x) -- (g);
+  \chk{3.2}{\faCode}{1}{Phân tích cú pháp \texttt{Given}}{Trích xuất được các mệnh đề quan hệ hay không}
+  \chk{1.6}{\faProjectDiagram}{2}{Tính đúng của quan hệ}{Đúng / Sai / Chưa xác minh, đối chiếu cạnh và đường đi trên $G_x$}
+  \chk{0}{\faLink}{3}{Tính đầy đủ hợp đồng}{Chuỗi quan hệ có nối từ thực thể được hỏi tới đích}
+  \chk{-1.6}{\faListUl}{4}{Ngữ pháp \texttt{Need}}{Câu chỉ dẫn bước còn lại có khớp tập mẫu hỗ trợ}
+  \chk{-3.2}{\faFlag}{5}{Cờ rò rỉ và thẩm định}{Gắn cờ tự động, sau đó phân loại theo khuôn mẫu câu}
+  \coordinate (hub) at (4.4,-1.1);
+  \draw[line width=0.8pt, draw=muted] (m.east) -- (hub);
+  \draw[line width=0.8pt, draw=muted] (g.south) |- (hub);
+  \foreach \i in {1,...,5} { \draw[flow] (hub) -- (c\i.west); }
+  \fill[muted] (hub) circle (1.6pt);
+\end{tikzpicture}
+\end{document}

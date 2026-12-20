@@ -1,0 +1,24 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=10cm, height=4.8cm,
+    xbar, bar width=12pt, xmin=0, xmax=100,
+    xlabel={Độ chính xác trên tập kiểm tra (\%)},
+    ytick={0,1,2}, y dir=reverse, ymin=-0.6, ymax=2.6,
+    yticklabels={{TF-IDF + hồi quy logistic\\(một góc nhìn)},{Qwen2.5-1.5B\\(một góc nhìn)},{Qwen2.5-1.5B\\(đủ hai góc nhìn)}},
+    yticklabel style={align=right}, clip=false,
+    ymajorgrids=false, xmajorgrids,
+  ]
+  \addplot[fill=cGray, draw=none, bar shift=0pt] coordinates {(25,0) (25,1)};
+  \addplot[fill=cOk, draw=none, bar shift=0pt] coordinates {(89,2)};
+  \draw[ink, line width=0.6pt] (axis cs:17,0) -- (axis cs:34,0)
+    (axis cs:17,-0.12) -- (axis cs:17,0.12) (axis cs:34,-0.12) -- (axis cs:34,0.12);
+  \node[anchor=west, font=\small] at (axis cs:35,0) {25.0\% \ {\color{muted}(CI 95\%: 17--34\%)}};
+  \node[anchor=west, font=\small] at (axis cs:26,1) {25.0\%};
+  \node[anchor=west, font=\small] at (axis cs:90,2) {89.0\%};
+  \draw[cBad, dashed, line width=0.7pt] (axis cs:25,-0.6) -- (axis cs:25,2.6);
+  \node[anchor=south west, font=\footnotesize, text=cBad, inner sep=1pt] at (axis cs:25,-0.6) {đoán ngẫu nhiên};
+\end{axis}
+\end{tikzpicture}
+\end{document}

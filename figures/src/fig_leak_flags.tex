@@ -1,0 +1,20 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=11cm, height=4.8cm,
+    xbar, bar width=13pt, xmin=0, xmax=1450, clip=false,
+    xlabel={Số cờ rò rỉ (tổng 1,283)},
+    ytick={0,1,2}, y dir=reverse, ymin=-0.6, ymax=2.6,
+    yticklabels={{Báo động giả\\(mệnh đề điều kiện)},{Chưa thể chứng nhận sạch\\(khẳng định trạng thái)},{Rò rỉ đáp án thật}},
+    yticklabel style={align=right},
+    ymajorgrids=false, xmajorgrids,
+  ]
+  \addplot[fill=cGray, draw=none, bar shift=0pt] coordinates {(1261,0) (21,1)};
+  \addplot[fill=cBad, draw=none, bar shift=0pt] coordinates {(1,2)};
+  \node[anchor=west, font=\small] at (axis cs:1275,0) {1,261 (98.29\%)};
+  \node[anchor=west, font=\small] at (axis cs:35,1) {21 (1.64\%)};
+  \node[anchor=west, font=\small] at (axis cs:15,2) {1 (0.08\%)};
+\end{axis}
+\end{tikzpicture}
+\end{document}

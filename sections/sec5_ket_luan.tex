@@ -1,0 +1,23 @@
+\section{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\subsection{Trả lời các câu hỏi nghiên cứu}
+
+\textbf{RQ1.} Khoảng cách nhân quả hơn 25 điểm phần trăm khi bật hàm phạt tương phản chủ yếu do mô hình nhận trả lời sai định dạng khi gặp thông điệp tráo hoặc rỗng. Khi tắt hàm phạt và so với mô hình đơn cùng ngân sách, thang dung lượng cho thấy nút thắt nằm ở mô hình gửi: tăng mô hình gửi lên 3B cải thiện $4.10$ điểm phần trăm có ý nghĩa thống kê, còn tăng mô hình nhận lên 3B làm giảm $4.10$ điểm.
+
+\textbf{RQ2.} Suy giảm OOD rõ nhất khi độ sâu lớn và khuôn mẫu mới xuất hiện cùng lúc. Khi đó $70.02\%$ thông điệp của mô hình gửi chỉ sai đích dù $100\%$ đúng định dạng, và $62.19\%$ số lỗi là liên kết nhầm sang một đích khác có thật. Với thông điệp lý tưởng, mô hình nhận đạt cao hơn cặp thực tế $37.70$ và $61.91$ điểm ở hai ô khó nhất. Thí nghiệm này cũng cho thấy mô hình nhận còn thiên lệch: 357 trên 362 lỗi của nó trên khuôn mẫu mới là chọn \texttt{OPTION\_3} thay vì \texttt{OPTION\_2}.
+
+\textbf{RQ3.} Trên 51,200 thông điệp, bộ kiểm toán năm chiều tách được hai kiểu thất bại: ở hai họ logic, phần giảm chủ yếu là thông điệp nằm ngoài văn phạm của bộ kiểm toán; ở họ số học là tính sai thật ($16.96\%$ đến $22.04\%$ tại ô khó nhất). Trong 1,283 cờ rò rỉ, $98.29\%$ là báo động giả từ mệnh đề điều kiện và chỉ 1 ca ($0.08\%$) là rò rỉ đáp án thật.
+
+\subsection{Bài học cho việc đánh giá hệ nhiều mô hình}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item Trước khi tin vào khoảng cách nhân quả, cần xem đầu ra ở chế độ nhiễu còn đúng định dạng hay không. Một hàm phạt tương phản mạnh có thể kéo điểm Tráo cặp xuống gần $0\%$ chỉ vì mô hình nhận viết sai cấu trúc câu trả lời. Ngoài ra luôn cần so với mô hình đơn cùng ngân sách huấn luyện.
+  \item Thông điệp đúng định dạng có thể vẫn sai nội dung. Mô hình gửi trong báo cáo đạt $100\%$ đúng cú pháp và $100\%$ đúng trên tập huấn luyện, nhưng $70\%$ thông điệp sai đích ở các bài kiểm tra khó. Đánh giá OOD nên tách độ sâu suy luận khỏi khuôn mẫu diễn đạt để biết lỗi nằm ở đâu.
+  \item Cờ cảnh báo tự động chỉ nên dùng để khoanh vùng. Cần tách riêng quan hệ sai, thông điệp ngoài văn phạm và rò rỉ tường minh, nếu không sẽ phạt oan những mô hình diễn đạt linh hoạt hơn luật kiểm tra.
+\end{enumerate}
+
+\subsection{Hạn chế và hướng phát triển}
+
+Báo cáo còn ba hạn chế. Chuỗi thí nghiệm từ hàm phạt tới đối chứng Oracle mới chạy trên một hạt giống và chủ yếu trên họ Ràng buộc quan hệ tổng hợp. 5,700 cặp dữ liệu tốt/xấu thu được từ bước lọc ứng viên mới chỉ dùng để học có giám sát trên mẫu được chọn, chưa dùng để tối ưu trực tiếp theo cặp ưu tiên. Bộ phân tích cú pháp của trình kiểm toán vẫn không đọc được nhiều cách diễn đạt trên khuôn mẫu mới.
+
+Các bước tiếp theo gồm: (i)~thiết kế hàm mất mát có tính đến liên kết (\textit{binding-aware loss}) kết hợp tối ưu theo cặp ưu tiên~\cite{dpo} và ràng buộc ngữ nghĩa cho mô hình gửi, nhắm vào $62.19\%$ lỗi liên kết nhầm đích; (ii)~chạy lại đánh giá với ít nhất ba hạt giống và kiểm tra hồi quy trên cả năm ô, đồng thời xử lý thiên lệch \texttt{OPTION\_2} $\to$ \texttt{OPTION\_3} của mô hình nhận; (iii)~chuyển tầng trích xuất mệnh đề của bộ kiểm toán sang dạng bán cấu trúc để giảm tỷ lệ chưa xác minh và áp dụng được cho văn bản tự nhiên.

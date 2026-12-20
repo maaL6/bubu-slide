@@ -1,0 +1,16 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+  \node[box, draw=cA, fill=cAf, minimum width=4.6cm, minimum height=1.6cm] (va) at (0,0)
+    {{\icon\color{cA}\faEye}\quad\textbf{Góc nhìn A}\\[3pt] Thực thể $\to$ Khóa trung gian};
+  \node[box, draw=cB, fill=cBf, minimum width=4.6cm, minimum height=1.6cm] (vb) at (7.4,0)
+    {{\icon\color{cB}\faEye}\quad\textbf{Góc nhìn B}\\[3pt] Khóa trung gian $\to$ Vị trí (1 trong 4)};
+  \node[box, draw=cOk, fill=cOkf, minimum width=7cm, minimum height=1.6cm] (ab) at (3.7,-2.8)
+    {{\icon\color{cOk}\faKey}\quad\textbf{Ghép hai góc nhìn}\\[3pt] Thực thể $\to$ Khóa $\to$ Vị trí: xác định duy nhất đáp án};
+  \draw[flow] (va.south) -- (va.south |- ab.north);
+  \draw[flow] (vb.south) -- (vb.south |- ab.north);
+  \node[font=\footnotesize, text=muted, align=center] at (3.7,0)
+    {Một góc nhìn\\không đủ để\\chọn đáp án};
+\end{tikzpicture}
+\end{document}

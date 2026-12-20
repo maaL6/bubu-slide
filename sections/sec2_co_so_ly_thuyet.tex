@@ -1,0 +1,61 @@
+\section{CƠ SỞ LÝ THUYẾT VÀ ĐỊNH NGHĨA BÀI TOÁN}
+
+\subsection{Hệ hai mô hình và ba chế độ đánh giá}
+
+Mỗi bài toán suy luận $x$ có bốn phương án trả lời thuộc tập $\{0, 1, 2, 3\}$, nên đoán ngẫu nhiên đạt $25\%$. Hệ thống gồm hai mô hình khởi tạo từ cùng nền \texttt{Qwen2.5-1.5B-Instruct}~\cite{qwen25} và được tinh chỉnh riêng bằng LoRA~\cite{lora} (Hình~\ref{fig:system}):
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item Mô hình gửi $A$ đọc đề bài $x$ và viết thông điệp $m = g_{\phi}(x)$ gồm hai trường cố định. Trường \texttt{Given} tóm tắt quan hệ trung gian rút ra từ đề bài, trường \texttt{Need} nêu bước đối chiếu còn lại.
+  \item Mô hình nhận $B$ đọc cả đề bài $x$ lẫn thông điệp $m$ rồi chọn đáp án $\hat{y} = h_{\psi}(x, m)$.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_system.pdf}
+  \caption{Hệ hai mô hình giao tiếp qua thông điệp có cấu trúc \texttt{Given/Need}.}
+  \label{fig:system}
+\end{figure}
+
+Hai mô hình không truyền gradient cho nhau qua kênh văn bản và có thể chạy độc lập. Để biết $B$ có dùng nội dung riêng của từng bài trong $m$ hay không, cùng một bộ trọng số đã đóng băng của $B$ được chạy trên $N$ bài kiểm tra theo ba chế độ:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textit{Đúng cặp} (Matched): $B$ nhận $(x_i, m_i)$ của cùng một bài. Đây là hiệu năng thực tế của hệ.
+  \item \textit{Tráo cặp} (Shuffled): $B$ nhận $(x_i, m_j)$ với $j \ne i$, lấy theo một hoán vị không có điểm cố định. Chế độ này đo mức $B$ bị ảnh hưởng bởi thông điệp của bài khác.
+  \item \textit{Xóa thông điệp} (Zero): $B$ nhận $(x_i, \varnothing)$. Chế độ này cho biết $B$ tự làm được bao nhiêu khi không có thông điệp.
+\end{enumerate}
+
+Chênh lệch giữa ba chế độ chỉ có nghĩa khi so thêm với hai mốc: mô hình đơn 1.5B và mô hình đơn 3B, cả hai được tinh chỉnh có giám sát trên đúng tập bài toán và số bước tối ưu như hệ hai mô hình.
+
+\subsection{Hàm mất mát phạt tương phản có biên}
+
+Để buộc mô hình nhận dựa vào thông điệp, một cách làm tự nhiên là cộng thêm vào hàm Cross-Entropy của $B$ một hạng tử phạt tương phản có biên (\textit{hinge counterfactual loss}):
+\begin{equation}
+  \mathcal{L}_{B} = \mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_i) + \lambda_{\mathrm{cf}} \max\!\Big(0,\; \delta - \big[\mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_j) - \mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_i)\big]\Big), \quad j \ne i.
+  \label{eq:hinge_cf}
+\end{equation}
+
+Trong~(\ref{eq:hinge_cf}), $\mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_i)$ là mất mát khi nhận đúng thông điệp và $\mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_j)$ là mất mát khi nhận thông điệp của bài khác. Biên $\delta = 0.2$ yêu cầu mất mát khi tráo cao hơn khi khớp ít nhất $0.2$, với trọng số $\lambda_{\mathrm{cf}} = 0.3$. Hạng tử này buộc $B$ phân biệt thông điệp đúng và sai. Mục~\ref{sec:hinge_ablation} cho thấy nó cũng khiến $B$ trả lời sai định dạng khi gặp thông điệp nhiễu, làm hiệu ứng nhân quả trông lớn hơn thực tế.
+
+\subsection{Hai trục dịch chuyển ngoài phân phối}
+
+Với bài toán suy luận có cấu trúc~\cite{anil_length}, nếu dồn mọi thay đổi vào một tập kiểm tra thì không biết được thay đổi nào gây ra suy giảm. Báo cáo tách OOD thành hai trục độc lập:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textit{Độ sâu suy luận} (depth shift): số bước nối quan hệ cần đi qua để tới đích tăng từ 1--2 bước khi huấn luyện lên 3 hoặc 4 bước khi kiểm tra.
+  \item \textit{Khuôn mẫu diễn đạt} (template shift): đề bài được viết theo nhóm câu chưa xuất hiện khi huấn luyện, còn đồ thị quan hệ phía sau giữ nguyên.
+\end{itemize}
+
+Kết hợp hai trục cho phép đo riêng tác động của việc tăng độ sâu, của việc đổi cách diễn đạt, và của cả hai cùng lúc.
+
+\subsection{Hợp đồng ngữ nghĩa trên đồ thị có hướng}
+
+Để chấm nội dung thông điệp $m$ mà không phụ thuộc vào mô hình nhận, mỗi bài toán được biểu diễn thành đồ thị có hướng $G_x = (V_x, E_x)$ dựng từ các mệnh đề trong đề bài. Cạnh trong $E_x$ là các bước chuyển trực tiếp; hai đỉnh có quan hệ khả đạt (\textit{reachability}) khi có đường đi có hướng giữa chúng. Một thông điệp hợp lệ cần thỏa hai điều kiện:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textit{Quan hệ đúng} (relation validity): mọi quan hệ trong trường \texttt{Given} phải đúng trên $G_x$. Mũi tên trực tiếp phải là một cạnh thuộc $E_x$, quan hệ bắc cầu phải ứng với một đường đi có hướng. Điều kiện này khác với \textit{tính đầy đủ hợp đồng} (contract completeness), vốn đòi hỏi các quan hệ được nêu nối liền từ thực thể được hỏi tới điểm cuối.
+  \item \textit{Không rò rỉ đáp án} (non-disclosure): thông điệp không được nói thẳng phương án đúng. Cần phân biệt hai trường hợp:
+  \begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+    \item Rò rỉ tường minh: thông điệp khẳng định vô điều kiện rằng một phương án duy nhất đạt yêu cầu, hoặc nêu thẳng giá trị đáp án.
+    \item Mệnh đề điều kiện hợp lệ: thông điệp chỉ nói ``phương án $k$ hợp lệ nếu tiêu chí $c$ được duyệt'' mà không nói $c$ đã đạt hay chưa. Bộ lọc quét từ khóa rất dễ gắn cờ nhầm những câu này.
+  \end{itemize}
+\end{enumerate}

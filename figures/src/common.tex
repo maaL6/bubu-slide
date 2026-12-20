@@ -1,0 +1,49 @@
+% Shared preamble for every figure: same Times font as the report, one palette.
+\usepackage[T1,T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgtermes}
+\usepackage{amsmath,amssymb}
+\usepackage{fontawesome5}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+
+% Palette: two role colours (sender / receiver), one accent, greys.
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{616E7C}
+\definecolor{rule}{HTML}{CBD2D9}
+\definecolor{paper}{HTML}{F5F7FA}
+\definecolor{cA}{HTML}{2C5F8A}      % sender / main series
+\definecolor{cAf}{HTML}{E6EEF5}
+\definecolor{cB}{HTML}{B4561C}      % receiver / second series
+\definecolor{cBf}{HTML}{F8ECE3}
+\definecolor{cOk}{HTML}{2F7D5B}
+\definecolor{cOkf}{HTML}{E5F2EC}
+\definecolor{cBad}{HTML}{B23A3A}
+\definecolor{cBadf}{HTML}{F6E4E4}
+\definecolor{cGray}{HTML}{9AA5B1}
+
+\tikzset{
+  >={Stealth[length=2.4mm,width=1.8mm]},
+  every picture/.style={font=\small, text=ink},
+  box/.style={draw=rule, line width=0.7pt, rounded corners=3pt, fill=white,
+              align=center, inner sep=5pt},
+  flow/.style={->, line width=0.8pt, draw=muted},
+}
+
+\pgfplotsset{
+  rpt/.style={
+    width=12cm, height=6cm,
+    axis lines*=left,
+    axis line style={draw=muted, line width=0.6pt},
+    tick style={draw=muted},
+    ticklabel style={font=\small, text=ink},
+    label style={font=\small, text=ink},
+    ymajorgrids, grid style={draw=rule, dash pattern=on 2pt off 2pt, line width=0.4pt},
+    legend style={draw=none, fill=none, font=\small, text=ink,
+                  legend cell align=left},
+    every axis plot/.append style={line width=0.9pt},
+    /pgf/number format/1000 sep={{,}},
+  },
+}
+\newcommand{\icon}{\Large}

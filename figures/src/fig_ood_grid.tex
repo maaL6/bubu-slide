@@ -1,0 +1,25 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\definecolor{h1}{HTML}{E5F2EC}\definecolor{h2}{HTML}{FBF1DF}\definecolor{h3}{HTML}{F8E1D4}\definecolor{h4}{HTML}{F2CFCF}
+\newcommand{\cell}[5]{% x y fill num text
+  \node[box, fill=#3, minimum width=4.2cm, minimum height=1.25cm] at (#1,#2)
+    {\textbf{Ô #4}\\[1pt]{\footnotesize #5}};}
+\begin{document}
+\begin{tikzpicture}
+  \node[font=\bfseries] at (0,1.15) {Khuôn mẫu quen};
+  \node[font=\bfseries] at (4.6,1.15) {Khuôn mẫu mới};
+  \node[font=\footnotesize, text=muted] at (0,0.8) {(đã gặp khi huấn luyện)};
+  \node[font=\footnotesize, text=muted] at (4.6,0.8) {(chưa từng gặp)};
+  \node[anchor=east, align=right] at (-2.4,0)    {Sâu 1--2 bước};
+  \node[anchor=east, align=right] at (-2.4,-1.5) {Sâu 3 bước};
+  \node[anchor=east, align=right] at (-2.4,-3.0) {Sâu 4 bước};
+  \cell{0}{0}{h1}{1}{trong phân phối}
+  \cell{4.6}{0}{h2}{3}{chỉ đổi khuôn mẫu}
+  \cell{0}{-1.5}{h2}{2}{chỉ tăng độ sâu}
+  \cell{4.6}{-1.5}{h3}{4}{lệch cả hai trục}
+  \cell{4.6}{-3.0}{h4}{5}{lệch cả hai trục, sâu nhất}
+  \node[box, draw=rule, dashed, fill=paper, text=muted, minimum width=4.2cm, minimum height=1.25cm] at (0,-3.0)
+    {\footnotesize không dùng trong thang đánh giá};
+  \node[font=\footnotesize, text=muted] at (2.3,-4.05) {Mỗi ô gồm 1,024 bài toán độc lập};
+\end{tikzpicture}
+\end{document}

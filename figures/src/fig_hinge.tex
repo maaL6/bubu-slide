@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=13.5cm, height=6.4cm,
+    ybar, bar width=11pt, ymin=0, ymax=45,
+    ylabel={Độ chính xác (\%)},
+    symbolic x coords={c1,c2,c3,c4}, xtick=data, enlarge x limits=0.16,
+    xticklabels={{Bật phạt $0.3$\\LR cosine},{Bật phạt $0.3$\\LR hằng},{Tắt phạt\\(mục tiêu sạch)},{Tắt phạt\\+ 12.5\% rỗng}},
+    xticklabel style={align=center},
+    nodes near coords, every node near coord/.append style={font=\scriptsize, text=ink},
+    nodes near coords={\pgfmathprintnumber[fixed,precision=1,zerofill]{\pgfplotspointmeta}},
+    clip=false, legend image code/.code={\fill[#1] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);},
+    legend columns=3, legend style={at={(0.5,1.03)}, anchor=south},
+  ]
+  \addplot[fill=cA, draw=none] coordinates {(c1,27.83) (c2,31.05) (c3,32.71) (c4,29.59)};
+  \addplot[fill=cB, draw=none] coordinates {(c1,1.07) (c2,4.88) (c3,25.78) (c4,25.20)};
+  \addplot[fill=cGray, draw=none] coordinates {(c1,24.51) (c2,0.98) (c3,25.00) (c4,24.32)};
+  \legend{Đúng cặp, Tráo cặp, Xóa thông điệp}
+  \draw[ink, dashed, line width=0.6pt] ([xshift=-12mm]axis cs:c1,39.94) -- ([xshift=12mm]axis cs:c4,39.94)
+    node[anchor=west, font=\footnotesize] {đơn 3B: 39.9\%};
+  \draw[muted, dotted, line width=0.8pt] ([xshift=-12mm]axis cs:c1,30.66) -- ([xshift=12mm]axis cs:c4,30.66);
+  \node[anchor=west, font=\footnotesize, text=muted] at ([xshift=12.5mm]axis cs:c4,30.66) {đơn 1.5B: 30.7\%};
+\end{axis}
+\end{tikzpicture}
+\end{document}

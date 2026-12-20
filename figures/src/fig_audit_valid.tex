@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\definecolor{cP}{HTML}{6B4E8A}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=13cm, height=6.6cm,
+    ymin=60, ymax=102, ytick={60,70,80,90,100},
+    ylabel={Thông điệp có quan hệ đúng (\%)},
+    xtick={1,2,3,4,5}, xmin=0.7, xmax=5.3, clip=false,
+    xticklabels={{Ô 1\\sâu 1--2, quen},{Ô 2\\sâu 3, quen},{Ô 3\\sâu 1--2, mới},{Ô 4\\sâu 3, mới},{Ô 5\\sâu 4, mới}},
+    xticklabel style={align=center},
+    legend columns=2, legend style={at={(0.5,1.03)}, anchor=south, /tikz/every even column/.append style={column sep=10pt}},
+    mark size=2.3pt,
+  ]
+  \addplot[cA, mark=*] coordinates {(1,98.83) (2,94.63) (3,97.27) (4,73.05) (5,69.53)};
+  \addplot[cP, mark=diamond*] coordinates {(1,100) (2,100) (3,88.35) (4,78.81) (5,65.69)};
+  \addplot[cB, mark=square*] coordinates {(1,100) (2,96.84) (3,100) (4,95.44) (5,77.96)};
+  \addplot[cOk, dashed, mark=triangle*, mark options={solid}] coordinates {(1,100) (2,99.51) (3,99.87) (4,98.18) (5,83.04)};
+  \legend{{Ràng buộc quan hệ (1 cặp)},{Kiểm chứng ứng viên (3 cặp)},{Số học, định dạng mặc định (3 cặp)},{Số học, chuỗi phương trình (3 cặp)}}
+  \node[anchor=west, font=\footnotesize, text=cOk] at (axis cs:5.06,83.04) {83.0};
+  \node[anchor=west, font=\footnotesize, text=cB]  at (axis cs:5.06,77.96) {78.0};
+  \node[anchor=west, font=\footnotesize, text=cA]  at (axis cs:5.06,69.9) {69.5};
+  \node[anchor=west, font=\footnotesize, text=cP]  at (axis cs:5.06,65.3) {65.7};
+\end{axis}
+\end{tikzpicture}
+\end{document}

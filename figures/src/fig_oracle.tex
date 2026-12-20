@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=13cm, height=7cm,
+    ymin=0, ymax=105, ytick={0,25,50,75,100},
+    ylabel={Độ chính xác (\%)},
+    xtick={1,2,3,4,5}, xmin=0.6, xmax=5.4, clip=false,
+    xticklabels={{Ô 1\\sâu 1--2, quen},{Ô 2\\sâu 3, quen},{Ô 3\\sâu 1--2, mới},{Ô 4\\sâu 3, mới},{Ô 5\\sâu 4, mới}},
+    xticklabel style={align=center},
+    legend columns=3, legend style={at={(0.5,1.03)}, anchor=south, /tikz/every even column/.append style={column sep=8pt}},
+    mark size=2.4pt,
+  ]
+  \fill[cA, opacity=0.10] (axis cs:4,46.78) -- (axis cs:5,30.47) -- (axis cs:5,92.38) -- (axis cs:4,84.47) -- cycle;
+  \addplot[cOk, mark=*] coordinates {(1,100) (2,100) (3,87.79) (4,84.47) (5,92.38)};
+  \addplot[cA, mark=square*] coordinates {(1,100) (2,94.82) (3,91.50) (4,46.78) (5,30.47)};
+  \addplot[cB, dashed, mark=triangle*, mark options={solid}] coordinates {(1,99.22) (2,65.33) (3,96.00) (4,57.62) (5,25.00)};
+  \legend{Nhận 1.5B + thông điệp lý tưởng, Cặp 1.5B thực tế, Mô hình đơn 3B}
+  \node[font=\footnotesize, text=cA, align=center] at (axis cs:4.5,64) {dư địa nếu\\sửa mô hình gửi};
+  \node[anchor=west, font=\footnotesize, text=cOk] at (axis cs:5.05,92.38) {92.4};
+  \node[anchor=west, font=\footnotesize, text=cA] at (axis cs:5.05,31.5) {30.5};
+  \node[anchor=west, font=\footnotesize, text=cB] at (axis cs:5.05,23.5) {25.0};
+  \node[anchor=north east, font=\footnotesize, text=cOk] at (axis cs:2.95,86) {87.8};
+\end{axis}
+\end{tikzpicture}
+\end{document}

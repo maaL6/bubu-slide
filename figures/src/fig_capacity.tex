@@ -1,0 +1,23 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=12cm, height=6.2cm,
+    ybar, bar width=34pt, ymin=0, ymax=48,
+    ylabel={Độ chính xác Đúng cặp (\%)},
+    symbolic x coords={a,b,c,d}, xtick={a,b,c,d}, clip=false, enlarge x limits=0.18,
+    xticklabels={{Gửi 1.5B\\Nhận 1.5B},{Gửi 1.5B\\Nhận \textbf{3B}},{Gửi \textbf{3B}\\Nhận 1.5B},{Gửi 1.5B (lọc dữ liệu)\\Nhận 1.5B}},
+    xticklabel style={align=center},
+  ]
+  \addplot[fill=cGray, draw=none, bar shift=0pt] coordinates {(a,32.71) (d,34.38)};
+  \addplot[fill=cB, draw=none, bar shift=0pt] coordinates {(b,28.61)};
+  \addplot[fill=cA, draw=none, bar shift=0pt] coordinates {(c,36.82)};
+  \draw[ink, dashed, line width=0.6pt] ([xshift=-14mm]axis cs:a,39.94) -- ([xshift=14mm]axis cs:d,39.94)
+    node[anchor=west, font=\footnotesize] {đơn 3B: 39.9\%};
+  \node[above, font=\small, fill=white, inner sep=1.5pt] at (axis cs:a,32.71) {32.7\%};
+  \node[above, font=\small, fill=white, inner sep=1.5pt] at (axis cs:b,28.61) {28.6\%};
+  \node[above, font=\small, fill=white, inner sep=1.5pt] at (axis cs:c,36.82) {36.8\%};
+  \node[above, font=\small, fill=white, inner sep=1.5pt] at (axis cs:d,34.38) {34.4\%};
+\end{axis}
+\end{tikzpicture}
+\end{document}

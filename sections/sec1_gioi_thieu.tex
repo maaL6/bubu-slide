@@ -1,0 +1,33 @@
+\section{GIỚI THIỆU}
+
+\subsection{Đặt vấn đề}
+
+Cho hai mô hình ngôn ngữ nhỏ (khoảng 1.5 tỷ tham số mỗi mô hình) phối hợp qua những thông điệp văn bản ngắn là một cách giải bài toán suy luận nhiều bước mà không phải dùng một mô hình lớn. Hướng này nối tiếp các nghiên cứu về học giao tiếp đa tác tử~\cite{foerster_dial,malt} và tranh luận giữa nhiều mô hình~\cite{mad_du}. Lowe và cộng sự~\cite{lowe_pitfalls} đã chỉ ra rằng đo xem các tác tử có thật sự giao tiếp hay không là việc dễ sai. Một con số độ chính xác duy nhất không đủ để kết luận hai mô hình đang hợp tác.
+
+Trong đợt thực tập, em gặp ba vấn đề cụ thể khi đánh giá hệ hai mô hình:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Đối chứng nhân quả có thể bị chính hàm mất mát làm sai lệch.} Cách kiểm tra thường dùng là so sánh khi mô hình nhận đọc đúng thông điệp của bài, khi thông điệp bị tráo từ bài khác và khi thông điệp bị xóa. Nếu lúc huấn luyện ta phạt nặng các thông điệp bị tráo, mô hình nhận có thể trả lời sai định dạng mỗi khi gặp nhiễu. Khoảng cách giữa các chế độ khi đó rất lớn nhưng không phản ánh mức độ hợp tác. Ngoài ra, nếu không có mô hình đơn được tinh chỉnh trên cùng dữ liệu và cùng số bước, phần lợi do tinh chỉnh dễ bị tính nhầm thành lợi ích của giao tiếp.
+  \item \textbf{Thông điệp đúng định dạng vẫn có thể sai nội dung.} Mô hình gửi có thể viết đúng khuôn mẫu trên 100\% bài kiểm tra, nhưng nội dung sai nhiều khi bài toán cần thêm bước suy luận hoặc được diễn đạt theo cách khác. Báo cáo gọi chung các thay đổi này là dịch chuyển ngoài phân phối (OOD, \textit{Out-of-Distribution}). Nếu gộp hai kiểu dịch chuyển và không tách lỗi của mô hình gửi khỏi lỗi của mô hình nhận, ta dễ sửa nhầm chỗ.
+  \item \textbf{Bộ lọc theo mẫu câu cho kết quả khó tin.} Thông điệp trung gian phải nêu đúng sự thật trong đề bài nhưng không được nói thẳng đáp án. Bộ lọc dựa trên mẫu câu cố định thường gắn cờ rò rỉ cho cả những câu điều kiện hợp lệ, và coi các cách diễn đạt nằm ngoài văn phạm của nó là lỗi suy luận.
+\end{enumerate}
+
+\subsection{Mục tiêu nghiên cứu}
+
+Báo cáo có ba mục tiêu:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item Xây dựng chuỗi thí nghiệm thay đổi từng biến một để loại các yếu tố gây nhiễu khi đánh giá giao tiếp: hàm phạt tương phản, đối chứng mô hình đơn cùng ngân sách và ảnh hưởng của thông điệp rỗng.
+  \item Đo mức suy giảm OOD của hệ hai mô hình 1.5B theo hai trục (độ sâu suy luận và khuôn mẫu diễn đạt), đồng thời tách phần lỗi của mô hình gửi khỏi giới hạn của mô hình nhận.
+  \item Thiết kế bộ kiểm toán năm chiều dựa trên đồ thị có hướng và quy trình thẩm định rò rỉ, rồi chạy trên 51,200 thông điệp thuộc ba họ bài toán để phân biệt lỗi tính toán, giới hạn văn phạm của bộ kiểm toán và rò rỉ thật.
+\end{itemize}
+
+\subsection{Câu hỏi nghiên cứu}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+  \item[\textbf{RQ1.}] Khoảng cách lớn giữa chế độ đúng cặp với chế độ tráo hoặc xóa thông điệp đến từ hợp tác thật hay từ hàm phạt tương phản? Khi huấn luyện với mục tiêu sạch và so với mô hình đơn công bằng, nút thắt nằm ở mô hình gửi hay mô hình nhận?
+  \item[\textbf{RQ2.}] Độ sâu suy luận và khuôn mẫu mới ảnh hưởng thế nào, riêng lẻ và kết hợp, tới độ trung thực của thông điệp? Nếu thay thông điệp bằng bản chính xác tuyệt đối, mô hình nhận còn thiên lệch nào không?
+  \item[\textbf{RQ3.}] Trên hàng chục nghìn thông điệp, làm sao tách lỗi ngữ nghĩa thật khỏi các cách diễn đạt mà bộ kiểm toán không đọc được? Trong các cờ rò rỉ do bộ lọc quy tắc phát ra, bao nhiêu là rò rỉ thật?
+\end{enumerate}
+
+Mục~2 trình bày định nghĩa và công thức. Mục~3 mô tả thiết kế thí nghiệm và bộ kiểm toán. Mục~4 trình bày kết quả theo thứ tự ba câu hỏi nghiên cứu. Mục~5 trả lời từng câu hỏi, nêu bài học rút ra và hướng làm tiếp.
