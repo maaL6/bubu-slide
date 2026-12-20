@@ -1,14 +1,14 @@
-\documentclass[tikz,border=4pt]{standalone}
+\documentclass[tikz,border=4pt,12pt]{standalone}
 \input{common}
 \begin{document}
 \begin{tikzpicture}
-\begin{axis}[rpt, width=13.5cm, height=6.4cm,
-    ybar, bar width=11pt, ymin=0, ymax=45,
+\begin{axis}[rpt, width=14cm, height=7cm,
+    ybar, bar width=11pt, ymin=0, ymax=50,
     ylabel={Độ chính xác (\%)},
     symbolic x coords={c1,c2,c3,c4}, xtick=data, enlarge x limits=0.16,
     xticklabels={{Bật phạt $0.3$\\LR cosine},{Bật phạt $0.3$\\LR hằng},{Tắt phạt\\(mục tiêu sạch)},{Tắt phạt\\+ 12.5\% rỗng}},
     xticklabel style={align=center},
-    nodes near coords, every node near coord/.append style={font=\scriptsize, text=ink},
+    nodes near coords, every node near coord/.append style={font=\footnotesize, text=ink, rotate=90, anchor=west, fill=white, inner sep=1pt},
     nodes near coords={\pgfmathprintnumber[fixed,precision=1,zerofill]{\pgfplotspointmeta}},
     clip=false, legend image code/.code={\fill[#1] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);},
     legend columns=3, legend style={at={(0.5,1.03)}, anchor=south},

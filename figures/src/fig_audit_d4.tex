@@ -1,4 +1,4 @@
-\documentclass[tikz,border=4pt]{standalone}
+\documentclass[tikz,border=4pt,12pt]{standalone}
 \input{common}
 \begin{document}
 \begin{tikzpicture}
@@ -11,7 +11,7 @@
     legend columns=3, legend style={at={(0.5,1.03)}, anchor=south, /tikz/every even column/.append style={column sep=8pt}},
     legend image code/.code={\fill[#1] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);},
   ]
-  \addplot[fill=cA, draw=white] coordinates {(1,69.53) (2,65.69) (3,77.96) (4,83.04)};
+  \addplot[fill=cOk, draw=white] coordinates {(1,69.53) (2,65.69) (3,77.96) (4,83.04)};
   \addplot[fill=cBad, draw=white] coordinates {(1,0.39) (2,0) (3,22.04) (4,16.96)};
   \addplot[fill=cGray!60, draw=white] coordinates {(1,30.08) (2,34.31) (3,0) (4,0)};
   \legend{Quan hệ đúng, Quan hệ sai, Chưa xác minh (ngoài văn phạm)}

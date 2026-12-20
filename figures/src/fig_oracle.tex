@@ -1,4 +1,4 @@
-\documentclass[tikz,border=4pt]{standalone}
+\documentclass[tikz,border=4pt,12pt]{standalone}
 \input{common}
 \begin{document}
 \begin{tikzpicture}
@@ -14,12 +14,12 @@
   \fill[cA, opacity=0.10] (axis cs:4,46.78) -- (axis cs:5,30.47) -- (axis cs:5,92.38) -- (axis cs:4,84.47) -- cycle;
   \addplot[cOk, mark=*] coordinates {(1,100) (2,100) (3,87.79) (4,84.47) (5,92.38)};
   \addplot[cA, mark=square*] coordinates {(1,100) (2,94.82) (3,91.50) (4,46.78) (5,30.47)};
-  \addplot[cB, dashed, mark=triangle*, mark options={solid}] coordinates {(1,99.22) (2,65.33) (3,96.00) (4,57.62) (5,25.00)};
+  \addplot[ink, dashed, mark=triangle*, mark options={solid}] coordinates {(1,99.22) (2,65.33) (3,96.00) (4,57.62) (5,25.00)};
   \legend{Nhận 1.5B + thông điệp lý tưởng, Cặp 1.5B thực tế, Mô hình đơn 3B}
   \node[font=\footnotesize, text=cA, align=center] at (axis cs:4.5,64) {dư địa nếu\\sửa mô hình gửi};
   \node[anchor=west, font=\footnotesize, text=cOk] at (axis cs:5.05,92.38) {92.4};
   \node[anchor=west, font=\footnotesize, text=cA] at (axis cs:5.05,31.5) {30.5};
-  \node[anchor=west, font=\footnotesize, text=cB] at (axis cs:5.05,23.5) {25.0};
+  \node[anchor=west, font=\footnotesize, text=ink] at (axis cs:5.05,23.5) {25.0};
   \node[anchor=north east, font=\footnotesize, text=cOk] at (axis cs:2.95,86) {87.8};
 \end{axis}
 \end{tikzpicture}

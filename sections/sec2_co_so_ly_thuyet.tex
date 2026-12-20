@@ -9,9 +9,9 @@ Mỗi bài toán suy luận $x$ có bốn phương án trả lời thuộc tập
   \item Mô hình nhận $B$ đọc cả đề bài $x$ lẫn thông điệp $m$ rồi chọn đáp án $\hat{y} = h_{\psi}(x, m)$.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig_system.pdf}
+  \includegraphics[max width=\linewidth]{figures/fig_system.pdf}
   \caption{Hệ hai mô hình giao tiếp qua thông điệp có cấu trúc \texttt{Given/Need}.}
   \label{fig:system}
 \end{figure}
@@ -28,9 +28,12 @@ Chênh lệch giữa ba chế độ chỉ có nghĩa khi so thêm với hai mố
 
 \subsection{Hàm mất mát phạt tương phản có biên}
 
-Để buộc mô hình nhận dựa vào thông điệp, một cách làm tự nhiên là cộng thêm vào hàm Cross-Entropy của $B$ một hạng tử phạt tương phản có biên (\textit{hinge counterfactual loss}):
+Để buộc mô hình nhận dựa vào thông điệp, một cách làm tự nhiên là cộng thêm vào hàm mất mát entropy chéo (\textit{cross-entropy}) của $B$ một hạng tử phạt tương phản có biên (\textit{hinge counterfactual loss}):
 \begin{equation}
-  \mathcal{L}_{B} = \mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_i) + \lambda_{\mathrm{cf}} \max\!\Big(0,\; \delta - \big[\mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_j) - \mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_i)\big]\Big), \quad j \ne i.
+  \begin{split}
+  \mathcal{L}_{B} = {} & \mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_i) \\
+  & + \lambda_{\mathrm{cf}} \max\!\Big(0,\; \delta - \big[\mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_j) - \mathcal{L}_{\mathrm{CE}}(y_i \mid x_i, m_i)\big]\Big), \quad j \ne i.
+  \end{split}
   \label{eq:hinge_cf}
 \end{equation}
 

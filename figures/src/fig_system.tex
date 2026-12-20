@@ -1,22 +1,22 @@
-\documentclass[tikz,border=4pt]{standalone}
+\documentclass[tikz,border=4pt,12pt]{standalone}
 \input{common}
 \begin{document}
-\begin{tikzpicture}[node distance=6.5mm]
-  \node[box, minimum width=2.4cm, minimum height=1.5cm] (x)
+\begin{tikzpicture}[node distance=5mm]
+  \node[box, minimum width=1.8cm, minimum height=1.5cm] (x)
     {{\icon\color{muted}\faIcon{file-alt}}\\[2pt] Đề bài $x$};
-  \node[box, draw=cA, fill=cAf, minimum width=2.6cm, minimum height=1.5cm, right=of x] (A)
-    {{\icon\color{cA}\faRobot}\\[2pt] Mô hình gửi $A$\\{\footnotesize\color{muted}Qwen2.5-1.5B + LoRA}};
-  \node[box, minimum width=3.6cm, align=left, right=of A, font=\footnotesize] (m)
+  \node[box, draw=cA, fill=cAf, minimum width=2.3cm, minimum height=1.5cm, right=of x] (A)
+    {{\icon\color{cA}\faRobot}\\[2pt] Mô hình gửi $A$\\{\scriptsize\color{muted}Qwen2.5 + LoRA}};
+  \node[box, minimum width=3cm, align=left, right=of A, font=\footnotesize] (m)
     {{\color{muted}\faEnvelope}\ \textbf{Thông điệp} $m$\\[3pt]
      \texttt{Given:} quan hệ trung gian\\
-     \texttt{Need:}\ \ bước đối chiếu còn lại};
-  \node[box, draw=cB, fill=cBf, minimum width=2.6cm, minimum height=1.5cm, right=of m] (B)
-    {{\icon\color{cB}\faRobot}\\[2pt] Mô hình nhận $B$\\{\footnotesize\color{muted}Qwen2.5-1.5B + LoRA}};
-  \node[box, minimum width=1.6cm, minimum height=1.5cm, right=6.5mm of B] (y)
+     \texttt{Need:}\ \ bước còn lại};
+  \node[box, draw=cB, fill=cBf, minimum width=2.3cm, minimum height=1.5cm, right=of m] (B)
+    {{\icon\color{cB}\faRobot}\\[2pt] Mô hình nhận $B$\\{\scriptsize\color{muted}Qwen2.5 + LoRA}};
+  \node[box, minimum width=1.4cm, minimum height=1.5cm, right=5mm of B] (y)
     {{\icon\color{cOk}\faCheckCircle}\\[2pt] Đáp án $\hat y$};
 
   \draw[flow] (x) -- (A);
-  \draw[flow] (A) -- node[above, font=\footnotesize, text=muted]{$g_\phi(x)$} (m);
+  \draw[flow] (A) -- (m);
   \draw[flow] (m) -- (B);
   \draw[flow] (B) -- (y);
   \draw[flow] (x.south) -- ++(0,-6mm) -| node[pos=0.25, below, font=\footnotesize, text=muted]

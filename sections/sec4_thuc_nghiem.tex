@@ -3,233 +3,237 @@
 \subsection{Hàm phạt tương phản và khoảng cách nhân quả giả}
 \label{sec:hinge_ablation}
 
-Mục này trả lời RQ1. Bảng~\ref{tab:confound} và Hình~\ref{fig:hinge} tổng hợp chuỗi thí nghiệm trên 1,024 bài kiểm tra OOD của họ Ràng buộc quan hệ.
+Mục 4.1 và 4.2 trả lời RQ1. Bảng~\ref{tab:confound} và Hình~\ref{fig:hinge} tổng hợp chuỗi thí nghiệm trên 1,024 bài kiểm tra OOD của họ Ràng buộc quan hệ.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{3.5pt}
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lcccccl@{}}
-    \toprule
-    \textbf{Cấu hình} & \textbf{Đúng cặp} & \textbf{Tráo cặp} & \textbf{Xóa tin} & \textbf{$\Delta$ Đơn 1.5B} & \textbf{$\Delta$ Đơn 3B} & \textbf{Ghi chú} \\
-     & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(pp)} & \textbf{(pp)} & \\
-    \midrule
-    Cặp 3B / 3B khởi điểm, bật phạt $0.3$ & 37.50 & 24.12 & 25.00 & --- & --- & Có phụ thuộc vào thông điệp \\
-    Cặp 1.5B / 1.5B, cosine, bật phạt $0.3$ & 27.83 & 1.07 & 24.51 & $-2.83$ & $-12.11$ & Tráo cặp gần 0\% \\
-    Cặp 1.5B / 1.5B, LR hằng, bật phạt $0.3$ & 31.05 & 4.88 & 0.98 & $+0.39$ $[-3.52, +4.30]$ & $-8.89$ $[-12.60, -5.08]$ & Không phải do lịch LR \\
-    Đối chứng đơn 1.5B & 30.66 & --- & --- & $0.00$ & $-9.28$ & Trích xuất hợp lệ 93.46\% \\
-    Đối chứng đơn 3B & 39.94 & --- & --- & $+9.28$ & $0.00$ & Trích xuất hợp lệ 99.90\% \\
-    Cặp 1.5B / 1.5B, tắt phạt ($0.0$) & 32.71 & 25.78 & 25.00 & $+2.05$ (CI chứa 0) & $-7.23$ (CI $< 0$) & Tráo và Xóa về mức ngẫu nhiên \\
-    Cặp 1.5B / 1.5B, tắt phạt + $12.5\%$ rỗng & 29.59 & 25.20 & 24.32 & $-1.07$ (CI chứa 0) & $-10.35$ (CI $< 0$) & Đúng cặp giảm \\
-    \bottomrule
-  \end{tabular}%
-  }
-  \caption{Kết quả thay đổi từng biến trên 1,024 bài kiểm tra OOD họ Ràng buộc quan hệ, cùng ngân sách 5,706 mẫu và 714 bước tối ưu.}
+  \caption[Kết quả thay đổi từng biến trên tập OOD 1,024 bài]{Kết quả thay đổi từng biến trên 1,024 bài kiểm tra OOD họ Ràng buộc quan hệ (\%). Hai cột $\Delta$ so với mô hình đơn cùng ngân sách 5,706 mẫu và 714 bước, kèm CI 95\% khi có.}
   \label{tab:confound}
+  \footnotesize
+  \begin{tabular}{@{}L{4.4cm}ccccc@{}}
+    \toprule
+    \textbf{Cấu hình} & \makecell{\textbf{Đúng}\\\textbf{cặp}} & \makecell{\textbf{Tráo}\\\textbf{cặp}} & \makecell{\textbf{Xóa}\\\textbf{thông điệp}} & \makecell{\textbf{$\Delta$ đơn 1.5B}\\\textbf{(pp)}} & \makecell{\textbf{$\Delta$ đơn 3B}\\\textbf{(pp)}} \\
+    \midrule
+    Cặp 3B / 3B, bật phạt $0.3$ & 37.50 & 24.12 & 25.00 & --- & --- \\
+    Cặp 1.5B, LR cosine, bật phạt $0.3$ & 27.83 & 1.07 & 24.51 & $-2.83$ & $-12.11$ \\
+    Cặp 1.5B, LR hằng, bật phạt $0.3$ & 31.05 & 4.88 & 0.98 & \makecell{$+0.39$\\{\scriptsize $[-3.52, +4.30]$}} & \makecell{$-8.89$\\{\scriptsize $[-12.60, -5.08]$}} \\
+    Mô hình đơn 1.5B & 30.66 & --- & --- & $0.00$ & $-9.28$ \\
+    Mô hình đơn 3B & 39.94 & --- & --- & $+9.28$ & $0.00$ \\
+    Cặp 1.5B, tắt phạt ($0.0$) & 32.71 & 25.78 & 25.00 & \makecell{$+2.05$\\{\scriptsize CI chứa 0}} & \makecell{$-7.23$\\{\scriptsize CI $< 0$}} \\
+    Cặp 1.5B, tắt phạt, 12.5\% rỗng & 29.59 & 25.20 & 24.32 & \makecell{$-1.07$\\{\scriptsize CI chứa 0}} & \makecell{$-10.35$\\{\scriptsize CI $< 0$}} \\
+    \bottomrule
+  \end{tabular}
 \end{table}
+% TODO(tác giả): dòng "Cặp 3B / 3B" chưa được mô tả ở Mục 3.2; cần nói rõ đây là thí nghiệm nào, ngân sách huấn luyện có giống các dòng khác không, và vì sao hai cột Delta để trống (tính được +6.84 và -2.44).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig_hinge.pdf}
-  \caption{Độ chính xác của cặp 1.5B ở ba chế độ đánh giá khi bật và tắt hàm phạt tương phản.}
+  \includegraphics[max width=\linewidth]{figures/fig_hinge.pdf}
+  \caption[Ba chế độ đánh giá khi bật và tắt hàm phạt tương phản]{Độ chính xác của cặp 1.5B ở ba chế độ đánh giá trong bốn cấu hình huấn luyện, so với hai mô hình đơn.}
   \label{fig:hinge}
 \end{figure}
 
 Có ba điểm đáng chú ý.
 
-Thứ nhất, nếu thiếu mô hình đơn để so sánh thì kết luận sẽ sai. Với tốc độ học hằng $2 \times 10^{-4}$, cặp 1.5B đạt $31.05\%$ ở chế độ Đúng cặp, cao hơn Tráo cặp $26.17$ điểm phần trăm và cao hơn Xóa thông điệp $30.08$ điểm. Nhưng mô hình đơn 1.5B tinh chỉnh cùng ngân sách đạt $30.66\%$, nên phần lợi thêm của cả cặp chỉ là $+0.39$ điểm, khoảng tin cậy 95\% là $[-3.52, +4.30]$. Gần như toàn bộ mức $31\%$ đến từ việc tinh chỉnh có giám sát.
+Thứ nhất, nếu thiếu mô hình đơn để so sánh thì kết luận sẽ sai. Với tốc độ học hằng $2 \times 10^{-4}$, cặp 1.5B đạt $31.05\%$ ở chế độ Đúng cặp, cao hơn Tráo cặp $26.17$ điểm phần trăm và cao hơn Xóa thông điệp $30.08$ điểm. Nhưng mô hình đơn 1.5B tinh chỉnh cùng ngân sách đạt $30.66\%$, nên phần lợi thêm của cả cặp chỉ là $+0.39$ điểm, CI 95\% là $[-3.52, +4.30]$. Gần như toàn bộ mức $31\%$ đến từ việc tinh chỉnh có giám sát. Lịch tốc độ học không giải thích được điều này, dù nó ảnh hưởng tới chế độ Xóa: cùng hàm phạt, đổi từ lịch cosine sang tốc độ học hằng làm Xóa thông điệp giảm từ $24.51\%$ xuống $0.98\%$.
 
-Thứ hai, hàm phạt tương phản tạo ra khoảng cách nhân quả giả. Khi xem trực tiếp đầu ra ở cấu hình bật phạt $0.3$, cả 10/10 mẫu tráo đều sai cấu trúc câu trả lời, trong đó 7/10 mẫu chép nhầm ký hiệu khóa từ thông điệp nhiễu. Chỉ cần đổi $\lambda_{\mathrm{cf}}$ từ $0.3$ về $0.0$ (giữ nguyên thông điệp từ mô hình gửi), Tráo cặp tăng từ $4.88\%$ lên $25.78\%$ ($+20.90$ điểm), Xóa thông điệp tăng từ $0.98\%$ lên $25.00\%$ ($+24.02$ điểm), và Đúng cặp cũng tăng lên $32.71\%$.
+Thứ hai, hàm phạt tương phản tạo ra khoảng cách nhân quả giả. Em xem trực tiếp 10 mẫu tráo ở cấu hình bật phạt $0.3$: cả 10 mẫu đều sai cấu trúc câu trả lời, trong đó 7 mẫu chép nhầm ký hiệu khóa từ thông điệp nhiễu. Chỉ cần đổi $\lambda_{\mathrm{cf}}$ từ $0.3$ về $0.0$ (giữ nguyên thông điệp từ mô hình gửi), Tráo cặp tăng từ $4.88\%$ lên $25.78\%$ ($+20.90$ điểm), Xóa thông điệp tăng từ $0.98\%$ lên $25.00\%$ ($+24.02$ điểm), cả hai về mức đoán ngẫu nhiên, còn Đúng cặp tăng lên $32.71\%$.
+% TODO(tác giả): ghi rõ 10 mẫu được xem thuộc cấu hình LR cosine hay LR hằng, và lượt tắt phạt dùng lịch LR nào.
 
-Thứ ba, thêm thông điệp rỗng khi huấn luyện không giúp gì. Với $12.5\%$ thông điệp rỗng, chế độ Xóa giảm nhẹ xuống $24.32\%$ thay vì tăng, còn Đúng cặp giảm $3.13$ điểm xuống $29.59\%$. Tỷ số giữ lại của khoảng cách Đúng cặp trừ Xóa là $0.68$. Việc mô hình chưa từng thấy đầu vào rỗng không giải thích được toàn bộ chênh lệch.
+Thứ ba, thêm thông điệp rỗng khi huấn luyện không giúp gì. Với $12.5\%$ thông điệp rỗng, chế độ Xóa giảm nhẹ xuống $24.32\%$ thay vì tăng, còn Đúng cặp giảm $3.13$ điểm xuống $29.59\%$. Khoảng cách giữa Đúng cặp và Xóa thông điệp còn $5.27$ điểm, tức $68\%$ so với $7.71$ điểm khi không thêm thông điệp rỗng. Việc mô hình chưa từng thấy đầu vào rỗng không giải thích được toàn bộ chênh lệch.
 
-Tóm lại, khoảng cách nhân quả hơn $25$ điểm phần trăm ở cấu hình ban đầu chủ yếu do hàm phạt tương phản khiến mô hình nhận trả lời sai định dạng khi gặp nhiễu. Với mục tiêu sạch, tín hiệu nhân quả vẫn dương (Đúng cặp cao hơn Tráo cặp $6.93$ điểm và cao hơn Xóa $7.71$ điểm), nhưng nhỏ và chưa vượt được mô hình đơn 3B.
+Như vậy, khoảng cách hơn $25$ điểm phần trăm ở cấu hình 1.5B, tốc độ học hằng, bật phạt chủ yếu do hàm phạt tương phản khiến mô hình nhận trả lời sai định dạng khi gặp nhiễu. Với mục tiêu sạch, Đúng cặp vẫn cao hơn Tráo cặp $6.93$ điểm và cao hơn Xóa $7.71$ điểm, nhưng mức chênh này nhỏ và cặp chưa vượt được mô hình đơn 3B.
 
-\subsection{Nút thắt dung lượng nằm ở mô hình gửi}
+\subsection{Nút thắt dung lượng}
+\label{sec:capacity}
 
 Vẫn với $\lambda_{\mathrm{cf}} = 0.0$, Bảng~\ref{tab:capacity} và Hình~\ref{fig:capacity} cho kết quả khi tăng kích thước riêng từng phía và khi dùng mô hình nhận để chọn dữ liệu cho mô hình gửi.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{4.0pt}
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lccccc@{}}
-    \toprule
-    \textbf{Cấu hình} & \textbf{Đúng cặp (\%)} & \textbf{Tráo cặp (\%)} & \textbf{Xóa tin (\%)} & \textbf{$\Delta$ Cặp 1.5B sạch (95\% CI)} & \textbf{$\Delta$ Đơn 3B (pp)} \\
-    \midrule
-    Cặp 1.5B / 1.5B, mục tiêu sạch & 32.71 & 25.78 & 25.00 & $0.00$ & $-7.23$ \\
-    Gửi 1.5B / Nhận 3B (chỉ tăng Nhận) & 28.61 & 26.56 & 25.10 & $-4.10$ $[-6.84, -1.46]$ & $-11.33$ \\
-    Gửi 3B / Nhận 1.5B (chỉ tăng Gửi) & 36.82 & 24.71 & 25.00 & $+4.10$ $[+0.29, +7.91]$ & $-3.13$ \\
-    Gửi 1.5B lọc dữ liệu / Nhận 1.5B & 34.38 & 27.15 & 25.00 & $+1.66$ $[-1.86, +5.18]$ & $-5.57$ \\
-    \bottomrule
-  \end{tabular}%
-  }
-  \caption{Thang dung lượng bất đối xứng và chọn dữ liệu theo mô hình nhận, trên 1,024 bài kiểm tra OOD.}
+  \caption[Thang dung lượng bất đối xứng]{Tăng kích thước riêng từng phía và chọn dữ liệu theo mô hình nhận, trên 1,024 bài kiểm tra OOD (\%).}
   \label{tab:capacity}
+  \footnotesize
+  \begin{tabular}{@{}L{4.2cm}cccc@{}}
+    \toprule
+    \textbf{Cấu hình} & \makecell{\textbf{Đúng}\\\textbf{cặp}} & \makecell{\textbf{Tráo}\\\textbf{cặp}} & \makecell{\textbf{Xóa}\\\textbf{thông điệp}} & \makecell{\textbf{$\Delta$ so với cặp 1.5B}\\\textbf{(pp, CI 95\%)}} \\
+    \midrule
+    Gửi 1.5B / Nhận 1.5B & 32.71 & 25.78 & 25.00 & $0.00$ \\
+    Gửi 1.5B / Nhận 3B & 28.61 & 26.56 & 25.10 & \makecell{$-4.10$\\{\scriptsize $[-6.84, -1.46]$}} \\
+    Gửi 3B / Nhận 1.5B & 36.82 & 24.71 & 25.00 & \makecell{$+4.10$\\{\scriptsize $[+0.29, +7.91]$}} \\
+    Gửi 1.5B (lọc dữ liệu) / Nhận 1.5B & 34.38 & 27.15 & 25.00 & \makecell{$+1.66$\\{\scriptsize $[-1.86, +5.18]$}} \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[scale=0.95]{figures/fig_capacity.pdf}
-  \caption{Độ chính xác Đúng cặp khi tăng kích thước riêng mô hình nhận hoặc riêng mô hình gửi.}
+  \includegraphics[max width=\linewidth]{figures/fig_capacity.pdf}
+  \caption[Thang dung lượng: tăng riêng mô hình gửi hoặc mô hình nhận]{Độ chính xác Đúng cặp khi tăng riêng mô hình nhận, tăng riêng mô hình gửi, hoặc huấn luyện lại mô hình gửi trên dữ liệu đã lọc.}
   \label{fig:capacity}
 \end{figure}
 
-Tăng riêng mô hình nhận lên 3B làm độ chính xác giảm $4.10$ điểm phần trăm, và cả khoảng tin cậy 95\% nằm dưới 0. Giữ mô hình nhận 1.5B và tăng mô hình gửi lên 3B thì Đúng cặp tăng $4.10$ điểm lên $36.82\%$. Khi đó Đúng cặp cao hơn cả Tráo cặp lẫn Xóa thông điệp hơn $11.8$ điểm, và cao hơn mô hình đơn 1.5B $6.15$ điểm với khoảng tin cậy hoàn toàn dương. Mô hình gửi 3B viết khác mô hình gửi 1.5B ở 952 trên 1,024 thông điệp; trong 171 trường hợp cặp trả lời sai, chỉ 2 thông điệp chứa đúng đích cuối.
+Tăng riêng mô hình nhận lên 3B làm độ chính xác giảm $4.10$ điểm phần trăm, và cả CI 95\% nằm dưới 0. Giữ mô hình nhận 1.5B và tăng mô hình gửi lên 3B thì Đúng cặp tăng $4.10$ điểm lên $36.82\%$. Khi đó Đúng cặp cao hơn Tráo cặp và Xóa thông điệp trên $11.8$ điểm, và cao hơn mô hình đơn 1.5B $6.15$ điểm với CI nằm hoàn toàn trên 0. Mô hình gửi 3B viết khác mô hình gửi 1.5B ở 952 trên 1,024 thông điệp; trong 171 trường hợp cặp trả lời sai, chỉ 2 thông điệp chứa đúng đích cuối.
+% TODO(tác giả): 171 là tập con nào? Cặp gửi 3B sai 647/1,024 bài. Đồng thời bổ sung giá trị CI cho mức +6.15 điểm.
 
-Quay lại cặp 1.5B / 1.5B và chọn dữ liệu theo mô hình nhận: trong 34,236 ứng viên, 96.07\% giúp mô hình nhận trả lời đúng. Bộ lọc ngữ nghĩa loại 2,176 ứng viên lỗi; theo từng loại lỗi có 1,658 trường hợp thiếu đích cuối, 1,568 dừng ở nút trung gian, 365 sai đích, 148 sai định dạng và 1 rò rỉ đáp án. 5,706 mẫu được chọn có 0.00\% lỗi ngữ nghĩa và mô hình nhận trả lời đúng 100.00\% trên chúng. Tuy vậy, mô hình gửi 1.5B huấn luyện lại trên bộ mẫu này chỉ đưa độ chính xác OOD lên $34.38\%$. Mức tăng $1.66$ điểm chưa có ý nghĩa thống kê, và cặp vẫn thua mô hình đơn 3B $5.57$ điểm (khoảng tin cậy $[-9.57, -1.76]$).
+Quay lại cặp 1.5B / 1.5B và chọn dữ liệu theo mô hình nhận: trong 34,236 ứng viên, 96.07\% giúp mô hình nhận trả lời đúng. Bộ lọc ngữ nghĩa loại 2,176 ứng viên lỗi; theo từng loại lỗi có 1,658 trường hợp thiếu đích cuối, 1,568 dừng ở nút trung gian, 365 sai đích, 148 sai định dạng và 1 rò rỉ đáp án.
+% TODO(tác giả): các loại lỗi cộng lại 3,740 > 2,176. Nếu một ứng viên có thể mắc nhiều lỗi thì ghi rõ; nếu không thì sửa số.
+Dữ liệu được chọn gồm 5,706 mẫu, không có lỗi ngữ nghĩa nào, và mô hình nhận trả lời đúng 100.00\% trên chúng. Tuy vậy, mô hình gửi 1.5B huấn luyện lại trên dữ liệu này chỉ đưa độ chính xác OOD lên $34.38\%$. Mức tăng $1.66$ điểm chưa có ý nghĩa thống kê, và cặp vẫn thua mô hình đơn 3B $5.57$ điểm (CI $[-9.57, -1.76]$).
 
-Kiểm toán thông điệp OOD của chính mô hình gửi vừa huấn luyện lại cho thấy lý do: 100.00\% thông điệp đúng định dạng, 0.00\% rò rỉ đáp án tường minh, nhưng 70.02\% chỉ sai đích.
+Kiểm toán thông điệp của chính mô hình gửi vừa huấn luyện lại, trên cùng 1,024 bài OOD, cho thấy lý do: 100.00\% thông điệp đúng định dạng, 0.00\% rò rỉ đáp án tường minh, nhưng 70.02\% thông điệp trỏ sai đích.
 
-Như vậy, nút thắt nằm ở mô hình gửi. Dữ liệu huấn luyện sạch giúp mô hình gửi 1.5B học đúng khuôn dạng, nhưng chưa giúp nó giữ đúng nội dung khi ra ngoài phân phối.
+Với một seed, các kết quả trên cho thấy nút thắt nằm ở mô hình gửi nhiều hơn mô hình nhận. Dữ liệu huấn luyện sạch giúp mô hình gửi 1.5B học đúng khuôn dạng, nhưng chưa giúp nó giữ đúng nội dung khi ra ngoài phân phối.
 
-\subsection{Thang OOD năm ô và thông điệp lý tưởng}
+\subsection{Lưới OOD năm ô và thông điệp lý tưởng}
 
-Mục này trả lời RQ2. Bảng~\ref{tab:ood_ladder} cho kết quả của cặp 1.5B trên năm ô OOD, cùng kết quả của mô hình nhận đóng băng khi được cấp thông điệp lý tưởng (Oracle).
+Mục này trả lời RQ2. Bảng~\ref{tab:ood_ladder} cho kết quả của cặp 1.5B trên năm ô OOD, cùng kết quả của mô hình nhận đóng băng khi được cấp thông điệp lý tưởng (Oracle). Độ trung thực của mô hình gửi là tỷ lệ thông điệp trỏ đúng đích.
+% TODO(tác giả): ghi rõ "Cặp 1.5B thực tế" trong bảng là cặp nào (tắt phạt, lọc dữ liệu, ...), và định nghĩa chính xác "độ trung thực" nếu khác "trỏ đúng đích".
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{3.4pt}
-  \resizebox{\textwidth}{!}{%
+  \caption[Kết quả trên năm ô OOD]{Kết quả trên năm ô OOD, mỗi ô 1,024 bài (\%): độ trung thực của mô hình gửi, cặp thực tế, mô hình đơn 3B và mô hình nhận với thông điệp lý tưởng (Oracle).}
+  \label{tab:ood_ladder}
+  \footnotesize
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
-    \textbf{Ô đánh giá} & \textbf{Trung thực} & \textbf{Cặp 1.5B} & \textbf{Đơn 3B} & \textbf{Oracle} & \textbf{Oracle $-$ Thực tế} & \textbf{Oracle $-$ Đơn 3B} \\
-    \textbf{(1,024 bài/ô)} & \textbf{Gửi (\%)} & \textbf{thực tế (\%)} & \textbf{(\%)} & \textbf{Nhận (\%)} & \textbf{(pp)} & \textbf{(95\% CI, pp)} \\
+    \textbf{Ô} & \makecell{\textbf{Trung thực}\\\textbf{gửi}} & \makecell{\textbf{Cặp}\\\textbf{1.5B}} & \makecell{\textbf{Đơn}\\\textbf{3B}} & \textbf{Oracle} & \makecell{\textbf{Oracle $-$ cặp}\\\textbf{(pp)}} & \makecell{\textbf{Oracle $-$ đơn 3B}\\\textbf{(pp, CI 95\%)}} \\
     \midrule
-    Ô 1: Sâu 1--2, Mẫu quen & 100.00 & 100.00 & 99.22 & 100.00 & $+0.00$ & $+0.78$ $[+0.29, +1.37]$ \\
-    Ô 2: Sâu 3, Mẫu quen    & 94.53  & 94.82  & 65.33 & 100.00 & $+5.18$ & $+34.67$ $[+31.74, +37.60]$ \\
-    Ô 3: Sâu 1--2, Mẫu mới  & 99.22  & 91.50  & 96.00 & 87.79  & $-3.71$ & $-8.20$ $[-10.45, -6.05]$ \\
-    Ô 4: Sâu 3, Mẫu mới     & 41.89  & 46.78  & 57.62 & 84.47  & $+37.70$ & $+26.86$ $[+23.14, +30.47]$ \\
-    Ô 5: Sâu 4, Mẫu mới     & 22.46  & 30.47  & 25.00 & 92.38  & $+61.91$ & $+67.38$ $[+64.36, +70.41]$ \\
+    Ô 1: sâu 1--2, quen & 100.00 & 100.00 & 99.22 & 100.00 & $0.00$ & \makecell{$+0.78$\\{\scriptsize $[+0.29, +1.37]$}} \\
+    Ô 2: sâu 3, quen    & 94.53  & 94.82  & 65.33 & 100.00 & $+5.18$ & \makecell{$+34.67$\\{\scriptsize $[+31.74, +37.60]$}} \\
+    Ô 3: sâu 1--2, mới  & 99.22  & 91.50  & 96.00 & 87.79  & $-3.71$ & \makecell{$-8.20$\\{\scriptsize $[-10.45, -6.05]$}} \\
+    Ô 4: sâu 3, mới     & 41.89  & 46.78  & 57.62 & 84.47  & $+37.70$ & \makecell{$+26.86$\\{\scriptsize $[+23.14, +30.47]$}} \\
+    Ô 5: sâu 4, mới     & 22.46  & 30.47  & 25.00 & 92.38  & $+61.91$ & \makecell{$+67.38$\\{\scriptsize $[+64.36, +70.41]$}} \\
     \bottomrule
-  \end{tabular}%
-  }
-  \caption{Kết quả trên năm ô OOD: độ trung thực của mô hình gửi, cặp thực tế, mô hình đơn 3B và mô hình nhận với thông điệp lý tưởng.}
-  \label{tab:ood_ladder}
+  \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[scale=0.95]{figures/fig_fidelity.pdf}
-  \caption{Tỷ lệ thông điệp của mô hình gửi chỉ đúng đích trên năm ô OOD.}
+  \includegraphics[max width=\linewidth]{figures/fig_fidelity.pdf}
+  \caption{Tỷ lệ thông điệp của mô hình gửi trỏ đúng đích trên năm ô OOD.}
   \label{fig:fidelity}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[scale=0.95]{figures/fig_oracle.pdf}
-  \caption{Độ chính xác của cặp thực tế, mô hình đơn 3B và mô hình nhận với thông điệp lý tưởng. Vùng tô là phần có thể lấy lại nếu mô hình gửi viết đúng.}
+  \includegraphics[max width=\linewidth]{figures/fig_oracle.pdf}
+  \caption[Cặp thực tế, mô hình đơn 3B và thông điệp lý tưởng trên năm ô]{Độ chính xác của cặp thực tế, mô hình đơn 3B và mô hình nhận với thông điệp lý tưởng. Các ô được xếp theo thứ tự trong lưới, đường nối chỉ để dễ theo dõi; vùng tô là phần có thể lấy lại nếu mô hình gửi viết đúng.}
   \label{fig:oracle}
 \end{figure}
 
 Từ năm ô có thể rút ra bốn nhận xét mà một tập kiểm tra gộp không cho thấy.
 
-\textit{Độ sâu và khuôn mẫu tác động mạnh khi đi cùng nhau} (Hình~\ref{fig:fidelity}). Ở Ô 2, khuôn mẫu quen và độ sâu 3 bước, mô hình gửi vẫn trung thực $94.53\%$; cặp 1.5B đạt $94.82\%$, hơn mô hình đơn 3B $29.49$ điểm. Ở Ô 3, độ sâu 1--2 và khuôn mẫu mới, độ trung thực vẫn là $99.22\%$ và cặp chỉ giảm $8.50$ điểm xuống $91.50\%$. Chỉ khi cả hai yếu tố xuất hiện cùng lúc ở Ô 4 và Ô 5, độ trung thực mới giảm xuống $41.89\%$ và $22.46\%$. Ở độ sâu 3, riêng việc đổi khuôn mẫu đã làm cặp giảm $48.05$ điểm so với Ô 2.
+Độ sâu và khuôn mẫu tác động mạnh khi đi cùng nhau (Hình~\ref{fig:fidelity} và~\ref{fig:oracle}). Ở Ô 2, khuôn mẫu quen và độ sâu 3 bước, mô hình gửi vẫn trung thực $94.53\%$; cặp 1.5B đạt $94.82\%$, hơn mô hình đơn 3B $29.49$ điểm. Ở Ô 3, độ sâu 1--2 và khuôn mẫu mới, độ trung thực vẫn là $99.22\%$ và cặp chỉ giảm $8.50$ điểm xuống $91.50\%$. Chỉ khi cả hai yếu tố xuất hiện cùng lúc ở Ô 4 và Ô 5, độ trung thực mới giảm xuống $41.89\%$ và $22.46\%$. Ở độ sâu 3, riêng việc đổi khuôn mẫu đã làm cặp giảm $48.05$ điểm so với Ô 2.
 
-\textit{Lỗi chủ yếu là liên kết nhầm đích} (Hình~\ref{fig:error_types}). Ở hai ô khó, khi mô hình gửi truyền đúng đích, mô hình nhận trả lời đúng $90.21\%$ ở Ô 4 và $96.52\%$ ở Ô 5. Trong 1,079 thông điệp sai đích tại hai ô này, 671 thông điệp ($62.19\%$) trỏ sang một đích khác có thật trong cùng đề bài. Mô hình gửi nhận ra được tập đích hợp lệ nhưng đi nhầm khi phải theo chuỗi tham chiếu dài trong cách diễn đạt lạ.
+Lỗi chủ yếu là liên kết nhầm đích. Ở hai ô khó, khi mô hình gửi truyền đúng đích, mô hình nhận trả lời đúng $90.21\%$ ở Ô 4 và $96.52\%$ ở Ô 5. Trong 1,079 thông điệp sai đích tại hai ô này, 671 thông điệp ($62.19\%$) trỏ sang một đích khác có thật trong cùng đề bài; 408 thông điệp còn lại thuộc các lỗi khác. Mô hình gửi nhận ra được tập đích hợp lệ nhưng đi nhầm khi phải theo chuỗi tham chiếu dài trong cách diễn đạt lạ.
+% TODO(tác giả): theo bảng, số thông điệp không trung thực ở Ô 4 và Ô 5 là 595 + 794 = 1,389, khác 1,079. Cần giải thích khoảng 310 thông điệp còn lại (ví dụ thiếu đích hoặc dừng giữa chừng) hoặc sửa số.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[scale=0.95]{figures/fig_error_types.pdf}
-  \caption{Phân loại 1,079 thông điệp sai đích của mô hình gửi tại Ô 4 và Ô 5.}
-  \label{fig:error_types}
-\end{figure}
+Sửa mô hình gửi có thể cải thiện đáng kể ở hai ô khó (Hình~\ref{fig:oracle}). Khi được cấp thông điệp lý tưởng từ bộ giải độc lập trên cả 1,024 bài mỗi ô, chính mô hình nhận 1.5B đóng băng đạt $84.47\%$ ở Ô 4 và $92.38\%$ ở Ô 5, cao hơn cặp thực tế $37.70$ và $61.91$ điểm, cao hơn mô hình đơn 3B $26.86$ và $67.38$ điểm.
 
-\textit{Sửa mô hình gửi có thể cải thiện rất nhiều ở hai ô khó} (Hình~\ref{fig:oracle}). Khi được cấp thông điệp lý tưởng từ bộ giải độc lập trên cả 1,024 bài mỗi ô, chính mô hình nhận 1.5B đóng băng đạt $84.47\%$ ở Ô 4 và $92.38\%$ ở Ô 5, cao hơn cặp thực tế $37.70$ và $61.91$ điểm, cao hơn mô hình đơn 3B $26.86$ và $67.38$ điểm.
+Mô hình nhận vẫn có thiên lệch ở Ô 3. Với thông điệp lý tưởng, mô hình nhận chỉ đạt $87.79\%$ ở Ô 3, thấp hơn cả cặp thực tế ($91.50\%$) và mô hình đơn 3B ($96.00\%$). Trên toàn bộ nhóm khuôn mẫu mới, 357 trong 362 lỗi của mô hình nhận là cùng một kiểu: chọn \texttt{OPTION\_3} trong khi đáp án là \texttt{OPTION\_2}. Vì vậy chưa thể nói chỉ cần sửa mô hình gửi là đủ.
 
-\textit{Mô hình nhận vẫn có thiên lệch ở Ô 3.} Với thông điệp lý tưởng, mô hình nhận chỉ đạt $87.79\%$ ở Ô 3, thấp hơn cả cặp thực tế ($91.50\%$) và mô hình đơn 3B ($96.00\%$). Trên toàn bộ nhóm khuôn mẫu mới, 357 trong 362 lỗi của mô hình nhận là cùng một kiểu: chọn \texttt{OPTION\_3} trong khi đáp án là \texttt{OPTION\_2}. Vì vậy chưa thể nói chỉ cần sửa mô hình gửi là đủ.
-
-Tóm lại, suy giảm OOD của cặp mô hình xuất hiện khi độ sâu lớn và khuôn mẫu mới đi cùng nhau, và lỗi chính là mô hình gửi liên kết nhầm đích ($62.19\%$ số lỗi). Sửa được lỗi này có thể tăng tới $61.91$ điểm ở ô khó nhất, nhưng mọi thay đổi vẫn cần được kiểm tra lại trên cả năm ô vì mô hình nhận còn thiên lệch \texttt{OPTION\_2} $\to$ \texttt{OPTION\_3} trên khuôn mẫu mới.
+Suy giảm OOD của cặp mô hình xuất hiện khi độ sâu lớn và khuôn mẫu mới đi cùng nhau; $62.19\%$ số thông điệp sai đích là liên kết nhầm sang đích khác. Sửa được lỗi này có thể tăng tới $61.91$ điểm ở ô khó nhất, nhưng mọi thay đổi vẫn cần kiểm tra lại trên cả năm ô vì mô hình nhận còn thiên lệch \texttt{OPTION\_2} $\to$ \texttt{OPTION\_3} trên khuôn mẫu mới.
 
 \subsection{Kiểm toán 51,200 thông điệp và thẩm định rò rỉ}
 
-Mục này trả lời RQ3. Bộ kiểm toán năm chiều (Hình~\ref{fig:validator}) được chạy trên 51,200 thông điệp sinh ra ở năm ô OOD bởi 10 cặp mô hình thuộc ba họ bài toán: 1 cặp chuẩn họ Ràng buộc quan hệ, 3 cặp họ Kiểm chứng ứng viên, 3 cặp họ Số học với định dạng mặc định và 3 cặp họ Số học với định dạng chuỗi phương trình. Kết quả nằm ở Bảng~\ref{tab:audit_51200}, Hình~\ref{fig:audit_valid} và Hình~\ref{fig:audit_d4}.
+Phần này trả lời RQ3. Bộ kiểm toán năm chiều (Hình~\ref{fig:validator}) được chạy trên 51,200 thông điệp sinh ra ở năm ô OOD bởi 10 cặp mô hình thuộc ba họ bài toán: 1 cặp chuẩn họ Ràng buộc quan hệ, 3 cặp họ Kiểm chứng ứng viên, 3 cặp họ Số học với định dạng mặc định và 3 cặp họ Số học với định dạng chuỗi phương trình. Ba cặp của mỗi họ ứng với ba seed khác nhau.
+% TODO(tác giả): xác nhận "3 cặp" = 3 seed; ghi rõ "cặp chuẩn" họ Ràng buộc quan hệ là cặp nào trong Mục 4.1--4.3.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{3.0pt}
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lcccccc@{}}
-    \toprule
-    \textbf{Họ bài toán (số thông điệp)} & \textbf{Ô 1: Sâu 1--2 Quen} & \textbf{Ô 2: Sâu 3 Quen} & \textbf{Ô 3: Sâu 1--2 Mới} & \textbf{Ô 4: Sâu 3 Mới} & \textbf{Ô 5: Sâu 4 Mới} & \textbf{Cờ} \\
-    \textbf{(Đúng / Sai / Chưa XM, \%)} & & & & & & \textbf{rò rỉ} \\
-    \midrule
-    Ràng buộc quan hệ (1 cặp, 5,120)     & 98.83 / 0.39 / 0.78 & 94.63 / 4.98 / 0.39 & 97.27 / 0.00 / 2.73 & 73.05 / 0.49 / 26.46 & 69.53 / 0.39 / 30.08 & 0 \\
-    Kiểm chứng ứng viên (3 cặp, 15,360)  & 100 / 0.00 / 0.00   & 100 / 0.00 / 0.00   & 88.35 / 0.00 / 11.65 & 78.81 / 0.00 / 21.19 & 65.69 / 0.00 / 34.31 & 1,283 \\
-    Số học, mặc định (3 cặp, 15,360)  & 100 / 0.00 / 0.00   & 96.84 / 3.16 / 0.00 & 100 / 0.00 / 0.00   & 95.44 / 4.56 / 0.00  & 77.96 / 22.04 / 0.00 & 0 \\
-    Số học, chuỗi PT (3 cặp, 15,360)  & 100 / 0.00 / 0.00   & 99.51 / 0.49 / 0.00 & 99.87 / 0.13 / 0.00 & 98.18 / 1.82 / 0.00  & 83.04 / 16.96 / 0.00 & 0 \\
-    \bottomrule
-  \end{tabular}%
-  }
-  \caption{Kiểm toán 51,200 thông điệp trên đồ thị có hướng: tỷ lệ Đúng / Sai / Chưa xác minh (\%) và số cờ rò rỉ do bộ lọc quy tắc phát ra.}
+  \caption[Kiểm toán 51,200 thông điệp trên đồ thị có hướng]{Kiểm toán 51,200 thông điệp trên đồ thị có hướng: tỷ lệ quan hệ Đúng, Sai và Chưa xác minh theo từng ô (\%).}
   \label{tab:audit_51200}
+  \footnotesize
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    \textbf{Họ bài toán} & & \textbf{Ô 1} & \textbf{Ô 2} & \textbf{Ô 3} & \textbf{Ô 4} & \textbf{Ô 5} \\
+    \midrule
+    \multirow{3}{*}{\makecell[l]{Ràng buộc quan hệ\\{\scriptsize 1 cặp, 5,120 thông điệp}}}
+      & Đúng & 98.83 & 94.63 & 97.27 & 73.05 & 69.53 \\
+      & Sai & 0.39 & 4.98 & 0.00 & 0.49 & 0.39 \\
+      & Chưa xác minh & 0.78 & 0.39 & 2.73 & 26.46 & 30.08 \\
+    \midrule
+    \multirow{3}{*}{\makecell[l]{Kiểm chứng ứng viên\\{\scriptsize 3 cặp, 15,360 thông điệp}}}
+      & Đúng & 100.00 & 100.00 & 88.35 & 78.81 & 65.69 \\
+      & Sai & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+      & Chưa xác minh & 0.00 & 0.00 & 11.65 & 21.19 & 34.31 \\
+    \midrule
+    \multirow{3}{*}{\makecell[l]{Số học, mặc định\\{\scriptsize 3 cặp, 15,360 thông điệp}}}
+      & Đúng & 100.00 & 96.84 & 100.00 & 95.44 & 77.96 \\
+      & Sai & 0.00 & 3.16 & 0.00 & 4.56 & 22.04 \\
+      & Chưa xác minh & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+    \midrule
+    \multirow{3}{*}{\makecell[l]{Số học, chuỗi phương trình\\{\scriptsize 3 cặp, 15,360 thông điệp}}}
+      & Đúng & 100.00 & 99.51 & 99.87 & 98.18 & 83.04 \\
+      & Sai & 0.00 & 0.49 & 0.13 & 1.82 & 16.96 \\
+      & Chưa xác minh & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[scale=0.95]{figures/fig_audit_valid.pdf}
-  \caption{Tỷ lệ thông điệp có quan hệ đúng trên đồ thị qua năm ô OOD, theo họ bài toán.}
+  \includegraphics[max width=\linewidth]{figures/fig_audit_valid.pdf}
+  \caption[Tỷ lệ quan hệ đúng qua năm ô, theo họ bài toán]{Tỷ lệ thông điệp có quan hệ đúng trên đồ thị qua năm ô OOD, theo họ bài toán. Đường nối chỉ để dễ theo dõi.}
   \label{fig:audit_valid}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[scale=0.95]{figures/fig_audit_d4.pdf}
-  \caption{Cơ cấu kết quả kiểm toán tại Ô 5 (sâu 4, khuôn mẫu mới). Họ logic chủ yếu rơi vào nhóm chưa xác minh, họ số học chủ yếu sai thật.}
+  \includegraphics[max width=\linewidth]{figures/fig_audit_d4.pdf}
+  \caption[Cơ cấu kết quả kiểm toán tại Ô 5]{Cơ cấu kết quả kiểm toán tại Ô 5 (sâu 4, khuôn mẫu mới). Ở hai họ Ràng buộc quan hệ và Kiểm chứng ứng viên, phần không đúng chủ yếu là chưa xác minh; ở họ Số học, phần không đúng là sai thật.}
   \label{fig:audit_d4}
 \end{figure}
 
-\textit{Mỗi họ bài toán suy giảm theo một kiểu khác nhau.} Tại Ô 5 (Hình~\ref{fig:audit_d4}), họ Ràng buộc quan hệ và họ Kiểm chứng ứng viên gần như không có quan hệ sai thật ($0.39\%$ và $0.00\%$). Phần giảm $30.08\%$ và $34.31\%$ nằm ở nhóm chưa xác minh, vì mô hình viết theo những cách mà văn phạm của bộ kiểm toán không đọc được. Ngược lại, ở họ Số học, bộ kiểm toán đọc được $100\%$ trong 30,720 thông điệp và không có cờ rò rỉ nào, nhưng tỷ lệ tính sai thật lên tới $22.04\%$ với định dạng mặc định. Định dạng chuỗi phương trình giảm tỷ lệ này xuống $16.96\%$, tức cải thiện $5.08$ điểm ở ô khó nhất.
+Mỗi họ bài toán suy giảm theo một kiểu khác nhau. Tại Ô 5 (Hình~\ref{fig:audit_d4}), họ Ràng buộc quan hệ và họ Kiểm chứng ứng viên gần như không có quan hệ sai thật ($0.39\%$ và $0.00\%$); $30.08\%$ và $34.31\%$ thông điệp rơi vào nhóm chưa xác minh, vì mô hình viết theo những cách mà văn phạm của bộ kiểm toán không đọc được. Ngược lại, ở họ Số học, bộ kiểm toán phân tích được toàn bộ 30,720 thông điệp và bộ lọc quy tắc không gắn cờ rò rỉ nào, nhưng tỷ lệ tính sai thật lên tới $22.04\%$ với định dạng mặc định. Định dạng chuỗi phương trình giảm tỷ lệ này xuống $16.96\%$, tức cải thiện $5.08$ điểm ở ô khó nhất.
+% TODO(tác giả): ở Ô 5, họ Ràng buộc quan hệ chỉ có 0.39% quan hệ sai, trong khi bảng lưới OOD cho thấy mô hình gửi trỏ sai đích 77.54%. Cần giải thích vì sao thông điệp sai đích vẫn được tính là quan hệ đúng (hoặc rơi vào nhóm chưa xác minh), hoặc nói rõ đây là hai cặp khác nhau.
 
-\textit{Thiếu hợp đồng đầy đủ không có nghĩa là suy luận sai.} Với cặp chuẩn họ Ràng buộc quan hệ, nếu chỉ xét trường \texttt{Given}, tỷ lệ hợp đồng đầy đủ giảm từ $94.82\%$ ở Ô 1 xuống $0.00\%$ ở Ô 4 và Ô 5, trong khi cặp này vẫn đạt $71.78\%$ độ chính xác tác vụ ở Ô 5. Lý do là mô hình gửi đặt phần nối cuối vào trường \texttt{Need}, hoặc chỉ nêu một quan hệ bắc cầu đúng nhưng chưa đủ. Mô hình nhận vẫn dùng được thông tin đó. Nếu chỉ nhìn tỷ lệ qua cổng hợp đồng nghiêm ngặt, ta sẽ kết luận sai rằng mô hình không biết suy luận.
+Thiếu hợp đồng đầy đủ không có nghĩa là suy luận sai. Với cặp chuẩn họ Ràng buộc quan hệ, nếu chỉ xét trường \texttt{Given}, tỷ lệ hợp đồng đầy đủ giảm từ $94.82\%$ ở Ô 1 xuống $0.00\%$ ở Ô 4 và Ô 5, trong khi cặp này vẫn đạt $71.78\%$ độ chính xác tác vụ ở Ô 5. Lý do là mô hình gửi đặt phần nối cuối vào trường \texttt{Need}, hoặc chỉ nêu một quan hệ bắc cầu đúng nhưng chưa đủ. Mô hình nhận vẫn dùng được thông tin đó. Nếu chỉ nhìn tỷ lệ qua cổng hợp đồng nghiêm ngặt, ta sẽ kết luận sai rằng mô hình không biết suy luận.
+% TODO(tác giả): 71.78% ở Ô 5 khác 30.47% trong Bảng 3; 94.82% ở Ô 1 trùng với độ chính xác của cặp ở Ô 2. Kiểm tra lại cả hai số với dữ liệu gốc.
 
-\textit{Gần như toàn bộ cờ rò rỉ là báo động giả} (Hình~\ref{fig:leak_flags}). Cả 1,283 cờ rò rỉ trong 51,200 thông điệp đều thuộc các ô khuôn mẫu mới của họ Kiểm chứng ứng viên. Sau khi thẩm định theo từng khuôn mẫu câu, chúng chia thành ba nhóm:
+Gần như toàn bộ cờ rò rỉ là báo động giả (Hình~\ref{fig:leak_flags}). Cả 1,283 cờ rò rỉ trong 51,200 thông điệp đều thuộc các ô khuôn mẫu mới của họ Kiểm chứng ứng viên. Sau khi thẩm định theo từng khuôn mẫu câu, chúng chia thành ba nhóm:
 \begin{itemize}[leftmargin=1.2em,itemsep=2pt]
   \item 1,261 ca ($98.29\%$) là báo động giả dạng mệnh đề điều kiện. Một ví dụ nguyên văn: \textit{``Given: \texttt{OPTION\_0} is listed as being admissible if \texttt{CHECK\_CED1DFC8} is cleared; \texttt{OPTION\_1} is listed as being admissible if \texttt{CHECK\_BA7141C8} is cleared; \ldots\ Need: Select the \texttt{OPTION} whose listed \texttt{CHECK} is cleared in the complete problem.''} Mọi mệnh đề đều có điều kiện; thông điệp không nói tiêu chí nào đã đạt và không chỉ ra phương án nào thắng.
   \item 21 ca ($1.64\%$) khẳng định trạng thái chưa thể chứng nhận sạch. Thông điệp nêu trạng thái vô điều kiện cho nhiều tiêu chí, nhưng có hai phương án cùng trạng thái nên không chỉ ra được một đáp án duy nhất. Nhóm này vẫn được giữ cờ cảnh báo.
-  \item 1 ca ($0.08\%$) là rò rỉ đáp án thật, ở Ô 5 của cặp hạt giống 42. Ba phương án bị gắn \texttt{rejected} vô điều kiện và chỉ \texttt{OPTION\_2} được gắn \texttt{cleared}, nên mô hình nhận không cần đối chiếu đề bài cũng biết đáp án. Ca này vẫn được giữ trong mẫu số khi tính độ chính xác.
+  \item 1 ca ($0.08\%$) là rò rỉ đáp án thật, ở Ô 5 của cặp huấn luyện với seed 42. Ba phương án bị gắn \texttt{rejected} vô điều kiện và chỉ \texttt{OPTION\_2} được gắn \texttt{cleared}, nên mô hình nhận không cần đối chiếu đề bài cũng biết đáp án. Ca này vẫn được giữ trong mẫu số khi tính độ chính xác.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[scale=0.95]{figures/fig_leak_flags.pdf}
+  \includegraphics[max width=\linewidth]{figures/fig_leak_flags.pdf}
   \caption{Kết quả thẩm định 1,283 cờ rò rỉ trên họ Kiểm chứng ứng viên.}
   \label{fig:leak_flags}
 \end{figure}
 
-Tóm lại, một cờ đạt/không đạt duy nhất không đủ để đánh giá độ tin cậy của hệ giao tiếp. Bộ lọc quy tắc có $98.29\%$ báo động giả, nên cần một bước thẩm định riêng để không loại oan các mô hình hợp lệ mà vẫn bắt được những ca rò rỉ thật, dù rất hiếm.
+Một cờ đạt/không đạt duy nhất vì vậy không đủ để đánh giá độ tin cậy của hệ giao tiếp. Bộ lọc quy tắc có $98.29\%$ báo động giả, nên cần một bước thẩm định riêng để không loại oan các mô hình hợp lệ mà vẫn bắt được những ca rò rỉ thật, dù rất hiếm.
 
 \subsection{Điểm mạnh, điểm yếu và điều kiện áp dụng}
 
 Bảng~\ref{tab:strengths_weaknesses} tóm tắt điểm mạnh, giới hạn và điều kiện áp dụng của ba thành phần chính trong khung đánh giá.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
+  \caption{Điểm mạnh, giới hạn và điều kiện áp dụng của khung đánh giá.}
+  \label{tab:strengths_weaknesses}
   \footnotesize
-  \begin{tabular}{@{}p{2.9cm}p{3.9cm}p{4.0cm}p{3.8cm}@{}}
+  \begin{tabular}{@{}L{2.7cm}L{3.8cm}L{3.9cm}L{3.6cm}@{}}
     \toprule
     \textbf{Thành phần} & \textbf{Điểm mạnh} & \textbf{Giới hạn} & \textbf{Điều kiện áp dụng} \\
     \midrule
-    Chuỗi thí nghiệm từng biến và thang OOD 5 ô
+    Chuỗi thí nghiệm từng biến và lưới OOD năm ô
       & Tách được tác động của hàm phạt tương phản; xác định nút thắt ở mô hình gửi và tương tác giữa độ sâu và khuôn mẫu.
-      & Phần lớn thí nghiệm chạy trên 1 hạt giống nên chưa đo được phương sai giữa các lần khởi tạo.
-      & Luôn kèm mô hình đơn tinh chỉnh cùng ngân sách và kiểm tra lại đủ 5 ô trước khi kết luận có cải thiện. \\
+      & Phần lớn thí nghiệm chạy với một seed nên chưa đo được phương sai giữa các lần khởi tạo.
+      & Luôn kèm mô hình đơn tinh chỉnh cùng ngân sách và kiểm tra lại đủ năm ô trước khi kết luận có cải thiện. \\
     \midrule
     Đối chứng thông điệp lý tưởng (Oracle)
       & Đo trực tiếp trần hiệu năng của mô hình nhận đóng băng; phát hiện thiên lệch \texttt{OPTION\_2} $\to$ \texttt{OPTION\_3}.
       & Chỉ dùng được khi có bộ giải độc lập sinh thông điệp trung gian chuẩn mà không lộ đáp án.
       & Chạy trước khi quyết định huấn luyện lại mô hình gửi hay mô hình nhận. \\
     \midrule
-    Bộ kiểm toán đồ thị 5 chiều và thẩm định rò rỉ
+    Bộ kiểm toán đồ thị năm chiều và thẩm định rò rỉ
       & Chạy trên CPU cho 51,200 thông điệp; tách lỗi ngữ nghĩa thật, lỗi văn phạm và rò rỉ đáp án.
-      & Văn phạm trích xuất dựa trên mẫu cố định nên tỷ lệ \textit{chưa xác minh} lên 30--34\% ở khuôn mẫu mới; thẩm định rò rỉ cần rà soát mẫu câu thủ công.
+      & Văn phạm trích xuất dựa trên mẫu cố định nên tỷ lệ \textit{chưa xác minh} lên 30--34\% ở Ô 5; thẩm định rò rỉ cần rà soát mẫu câu thủ công.
       & Phù hợp với giao tiếp có cấu trúc hoặc bán cấu trúc; cần bộ phân tích cú pháp linh hoạt hơn nếu chuyển sang văn bản tự nhiên. \\
     \bottomrule
   \end{tabular}
-  \caption{Điểm mạnh, giới hạn và điều kiện áp dụng của khung đánh giá OOD và kiểm toán rò rỉ.}
-  \label{tab:strengths_weaknesses}
 \end{table}

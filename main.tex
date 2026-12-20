@@ -5,6 +5,7 @@
 \usepackage[T1,T5]{fontenc}
 \usepackage[vietnamese]{babel}
 \usepackage{tgtermes}
+\usepackage{microtype}
 
 % - Can le va gian dong giong mau bao cao UET -
 \usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3.0cm,right=2.5cm]{geometry}
@@ -14,6 +15,7 @@
 % - Toan hoc, bang bieu, hinh anh va dinh dang muc -
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage[export]{adjustbox}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{array}
@@ -21,6 +23,7 @@
 \usepackage{tikz}
 \usepackage{enumitem}
 \usepackage{caption}
+\usepackage{makecell}
 \usepackage{titlesec}
 \usepackage{tocloft}
 \usepackage[hidelinks]{hyperref}
@@ -85,6 +88,14 @@
   labelsep=colon,
   skip=6pt
 }
+\captionsetup[table]{position=top}
+\renewcommand{\arraystretch}{1.2}
+% Float pages: stack floats from the top instead of centring them
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\makeatother
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 % - Khoang cach doan van gon gang -
 \setlength{\parskip}{4pt}
@@ -116,10 +127,10 @@
 
   {\large Đề tài}\\[0.55cm]
 
-  \begin{minipage}{0.84\textwidth}
+  \begin{minipage}{0.98\textwidth}
     \centering
     \setstretch{1.35}
-    {\Large\bfseries PHÂN TÍCH TỔNG QUÁT HÓA NGOÀI PHÂN PHỐI VÀ KIỂM SOÁT RÒ RỈ THÔNG TIN TRONG GIAO TIẾP HAI MÔ HÌNH NGÔN NGỮ NHỎ}
+    {\Large\bfseries PHÂN TÍCH TỔNG QUÁT HÓA NGOÀI PHÂN PHỐI\\ VÀ KIỂM SOÁT RÒ RỈ THÔNG TIN TRONG\\ GIAO TIẾP HAI MÔ HÌNH NGÔN NGỮ NHỎ}
   \end{minipage}
 
   \vspace{1.5cm}
@@ -137,7 +148,8 @@
     \hspace{0.6cm}
   \end{flushright}
 
-  \vspace{0.8cm}
+  \vspace{0.6cm}
+  \centerline{\normalsize HÀ NỘI -- 2026}
 \end{center}
 \end{titlepage}
 
@@ -188,11 +200,11 @@
 \addcontentsline{toc}{section}{LỜI CẢM ƠN}
 \vspace{0.3cm}
 
-Em xin cảm ơn cô \textbf{ThS. Nguyễn Thị Thùy Linh}, giảng viên hướng dẫn trực tiếp trong đợt thực tập này. Những câu hỏi của cô về tính công bằng của đối chứng, cách tách các kiểu dịch chuyển ngoài phân phối và cách thẩm định rò rỉ thông tin đã giúp em xem lại kết quả thực nghiệm cẩn thận hơn.
+Em xin chân thành cảm ơn cô ThS. Nguyễn Thị Thùy Linh đã tận tình hướng dẫn em trong suốt đợt thực tập. Những góp ý của cô đã giúp em nhìn lại kết quả thực nghiệm một cách cẩn thận hơn.
 
-Em cũng cảm ơn các thầy cô Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội đã dạy em kiến thức nền về trí tuệ nhân tạo, học máy và thiết kế thực nghiệm để em thực hiện đề tài \textbf{Phân tích tổng quát hóa ngoài phân phối và kiểm toán rò rỉ thông tin trong giao tiếp hai mô hình ngôn ngữ nhỏ}.
+Em cũng cảm ơn các thầy cô Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội đã dạy em kiến thức nền về trí tuệ nhân tạo, học máy và thiết kế thực nghiệm để em thực hiện đề tài ``Phân tích tổng quát hóa ngoài phân phối và kiểm soát rò rỉ thông tin trong giao tiếp hai mô hình ngôn ngữ nhỏ''.
 
-Do thời gian thực tập và tài nguyên tính toán có hạn, báo cáo còn hạn chế về số hạt giống huấn luyện và phạm vi văn phạm của bộ kiểm toán. Em mong nhận được nhận xét của cô để tiếp tục hoàn thiện hướng nghiên cứu này.
+Do thời gian thực tập và tài nguyên tính toán có hạn, báo cáo còn hạn chế về số seed huấn luyện và phạm vi văn phạm của bộ kiểm toán. Em mong nhận được nhận xét của cô để tiếp tục hoàn thiện hướng nghiên cứu này.
 
 Em xin chân thành cảm ơn!
 
@@ -207,11 +219,11 @@ Em xin chân thành cảm ơn!
 \addcontentsline{toc}{section}{TỔNG QUAN}
 \vspace{0.3cm}
 
-Báo cáo đánh giá một hệ gồm hai mô hình ngôn ngữ nhỏ trao đổi với nhau bằng văn bản. Độ chính xác cao trên một tập kiểm tra có thể che đi ba vấn đề: hàm mất mát tạo ra sự phụ thuộc nhân quả giả; mô hình gửi viết đúng định dạng nhưng sai nội dung khi gặp bài ngoài phân phối huấn luyện; và thông điệp trung gian làm lộ đáp án, hoặc bị bộ kiểm tra tự động gắn cờ nhầm.
+Báo cáo đánh giá một hệ gồm hai mô hình ngôn ngữ nhỏ trao đổi với nhau bằng văn bản. Độ chính xác cao trên một tập kiểm tra có thể che đi ba vấn đề: hàm mất mát làm khoảng cách nhân quả trông lớn hơn thực tế; mô hình gửi viết đúng định dạng nhưng sai nội dung khi gặp bài ngoài phân phối huấn luyện; và thông điệp trung gian làm lộ đáp án, hoặc bị bộ lọc tự động gắn cờ nhầm.
 
-Hệ thống gồm hai mô hình \texttt{Qwen2.5-1.5B-Instruct} tinh chỉnh bằng LoRA, giao tiếp theo giao thức có cấu trúc \texttt{Given/Need}. Phần thứ nhất của báo cáo xây dựng bài toán ép hợp tác và thang đánh giá ngoài phân phối năm ô theo hai trục độc lập: độ sâu suy luận và khuôn mẫu ngôn ngữ. Thay đổi từng biến một cho thấy hàm phạt tương phản có biên là nguyên nhân khiến độ chính xác ở chế độ tráo và xóa thông điệp giảm về gần 0. Khi bỏ hàm phạt này, thang dung lượng bất đối xứng cho thấy nút thắt nằm ở mô hình gửi. Trên thang năm ô, mô hình gửi viết đúng định dạng 100\% và không rò rỉ đáp án, nhưng 70.02\% thông điệp sai đích ở nhóm bài khó, trong đó 62.19\% là liên kết nhầm sang một đích khác có thật. Khi cấp thông điệp lý tưởng cho cùng mô hình nhận đóng băng, độ chính xác ở hai ô khó nhất tăng 37.70 và 61.91 điểm phần trăm; thí nghiệm này cũng cho thấy mô hình nhận còn thiên lệch trên khuôn mẫu mới.
+Hệ thống gồm hai mô hình \texttt{Qwen2.5-\allowbreak 1.5B-\allowbreak Instruct} tinh chỉnh bằng LoRA, giao tiếp theo giao thức có cấu trúc \texttt{Given/Need}. Nội dung thứ nhất của báo cáo là chuỗi thí nghiệm thay đổi từng biến một, cùng một lưới đánh giá ngoài phân phối năm ô theo hai trục độc lập: độ sâu suy luận và khuôn mẫu diễn đạt. Khi bật hàm phạt tương phản có biên, độ chính xác của cặp 1.5B ở chế độ tráo thông điệp chỉ còn 1--5\%, tạo ra khoảng cách nhân quả lớn nhưng không phản ánh hợp tác thật. Khi bỏ hàm phạt này, tăng kích thước mô hình gửi cải thiện kết quả còn tăng mô hình nhận thì không, cho thấy nút thắt nằm ở mô hình gửi. Mô hình gửi huấn luyện lại trên dữ liệu đã lọc viết đúng định dạng 100\% nhưng 70.02\% thông điệp trỏ sai đích trên tập 1,024 bài ngoài phân phối. Khi cấp thông điệp lý tưởng cho cùng mô hình nhận, độ chính xác ở hai ô khó nhất tăng 37.70 và 61.91 điểm phần trăm; thí nghiệm này cũng cho thấy mô hình nhận còn thiên lệch trên khuôn mẫu mới.
 
-Phần thứ hai thiết kế bộ kiểm toán năm chiều dựa trên đồ thị có hướng, có 45 ca kiểm thử đơn vị, và chạy trên 51,200 thông điệp do 10 cặp mô hình thuộc ba họ bài toán sinh ra. Mỗi họ bài toán suy giảm theo một cơ chế khác nhau khi ra ngoài phân phối. Trong 1,283 cờ rò rỉ ở họ Kiểm chứng ứng viên, 98.29\% là báo động giả từ mệnh đề điều kiện, 1.64\% chưa thể khẳng định là sạch, và chỉ 1 ca (0.08\%) là rò rỉ đáp án thật.
+Nội dung thứ hai là bộ kiểm toán năm chiều dựa trên đồ thị có hướng, được chạy trên 51,200 thông điệp do 10 cặp mô hình thuộc ba họ bài toán sinh ra. Mỗi họ bài toán suy giảm theo một cơ chế khác nhau khi ra ngoài phân phối. Trong 1,283 cờ rò rỉ do bộ lọc quy tắc phát ra, 98.29\% là báo động giả từ mệnh đề điều kiện và chỉ 1 ca (0.08\%) là rò rỉ đáp án thật.
 
 \clearpage
 
