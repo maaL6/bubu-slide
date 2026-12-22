@@ -1,0 +1,18 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, steps, xmax=5.0, ymin=0, ymax=1.05,
+    ylabel={Tỷ lệ chạm cờ},
+    xtick={0,1,...,5}, ytick={0,0.2,...,1.0},
+    yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1},
+    legend style={at={(0.98,0.03)}, anchor=south east}, clip=false]
+  \addplot[cOk] table {data/c51_flag_0.dat};
+  \addplot[cA] table {data/c51_flag_1.dat};
+  \addplot[only marks, mark=*, mark size=1.8pt, cBad] coordinates
+     {(1.0,0.017) (1.5,0.35) (2.0,0.65) (3.0,0.817) (4.0,0.90) (4.5,0.933) (5.0,0.983)};
+  \legend{0--2M (CPU), 2--5M (GPU T4), {Đánh giá phát triển (60 lượt)}}
+  \draw[muted, densely dotted, line width=0.6pt] (axis cs:0,0.8) -- (axis cs:5,0.8);
+\end{axis}
+\end{tikzpicture}
+\end{document}

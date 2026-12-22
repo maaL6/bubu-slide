@@ -1,0 +1,29 @@
+\documentclass[tikz,border=2pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[
+  lb/.style={font=\scriptsize, text=ink, align=center},
+  hd/.style={font=\footnotesize, text=ink, align=center},
+  head/.style={draw=muted, line width=0.5pt, fill=white, align=center, inner sep=4pt, minimum width=4.3cm, minimum height=0.95cm, font=\footnotesize}]
+  % đầu vào
+  \foreach \d in {3,2,1}
+    \node[inner sep=0pt, draw=white, line width=0.6pt] at (\d*1.5mm,\d*1.5mm) {\includegraphics[width=1.55cm]{frames/frame_gray84.png}};
+  \node[inner sep=0pt, draw=white, line width=0.6pt] (in) at (0,0) {\includegraphics[width=1.55cm]{frames/frame_gray84.png}};
+  \node[lb, anchor=north] at (2mm,-1.35) {$s_t$\\$4\times84\times84$};
+  % các lớp
+  \foreach \x/\h/\c/\t in {2.55/1.95/cA!35/{$32\times20\times20$}, 4.45/1.45/cA!55/{$64\times9\times9$}, 6.3/1.15/cA!75/{$64\times7\times7$}, 8.0/1.75/cA/{$512$}} {
+    \fill[\c] (\x-0.14,-\h/2) rectangle (\x+0.14,\h/2);
+    \node[lb, anchor=north] at (\x,-1.35) {\t};
+  }
+  \node[lb, anchor=south] at (2.55,1.1) {tích chập\\$8\times8$, bước 4};
+  \node[lb, anchor=south] at (4.45,1.1) {tích chập\\$4\times4$, bước 2};
+  \node[lb, anchor=south] at (6.3,1.1) {tích chập\\$3\times3$, bước 1};
+  \node[lb, anchor=south] at (8.0,1.1) {kết nối\\đầy đủ};
+  \draw[flow] (1.38,0) -- (2.36,0); \draw[flow] (2.74,0) -- (4.26,0); \draw[flow] (4.64,0) -- (6.11,0); \draw[flow] (6.49,0) -- (7.81,0);
+  % hai đầu
+  \node[head] (a) at (11.6,0.72) {actor: $\pi_\theta(a\mid s_t)=\mathrm{softmax}(z)_a$\\[-1pt]{\scriptsize $z\in\mathbb R^7$}};
+  \node[head] (c) at (11.6,-0.72) {critic: $V_\theta(s_t)\in\mathbb R$};
+  \draw[flow] (8.19,0) -- (a.west); \draw[flow] (8.19,0) -- (c.west);
+  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, draw=muted] (2.3,-2.05) -- node[lb, below=4pt] {thân mạng dùng chung: 1.684.128 trong tổng số 1.688.232 tham số} (8.25,-2.05);
+\end{tikzpicture}
+\end{document}

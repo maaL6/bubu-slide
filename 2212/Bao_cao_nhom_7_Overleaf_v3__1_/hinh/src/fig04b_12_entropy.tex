@@ -1,0 +1,18 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, steps, xmax=3.0, ymin=0.3, ymax=1.75,
+    ylabel={Entropy chính sách (nat)},
+    xtick={0,0.5,...,3.0}, ytick={0.5,1.0,1.5},
+    yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1,/pgf/number format/fixed zerofill},
+    xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1}]
+  \addplot[ink] table {data/c12_ent_0.dat};
+  \addplot[cB] table {data/c12_ent_1.dat};
+  \addplot[cB, dashed] table {data/c12_ent_2.dat};
+  \addplot[cA] table {data/c12_ent_3.dat};
+  \addplot[cA, dashed] table {data/c12_ent_4.dat};
+  \draw[muted, line width=0.5pt] (axis cs:1,0.3) -- (axis cs:1,1.75);
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,20 +1,18 @@
 \begin{tikzpicture}
-\begin{axis}[deck,width=82mm,height=54mm,xbar,bar width=3.6mm,bar shift=0pt,
+\begin{axis}[deck,width=78mm,height=46mm,xbar,bar width=3.4mm,bar shift=0pt,
   xmin=0,xmax=28,ymin=0.4,ymax=7.6,y dir=reverse,clip=false,
-  ymajorgrids=false,xmajorgrids=true,axis y line*=left,
-  xlabel={Xác suất trung bình (\%), đo trên 25.117 bước kẹt},
+  ymajorgrids=false,xmajorgrids=true,xlabel={Xác suất trung bình (\%)},
   xtick={0,10,20},ytick={1,...,7},ytick style={draw=none},
-  yticklabels={{phải + A + B},{phải + A},{phải},{phải + B},{A (nhảy)},{không bấm},{\textbf{trái}}}]
+  yticklabels={phải + A + B,phải + A,phải,phải + B,A,không bấm,trái}]
   \addplot[fill=Navy,draw=none] coordinates {(24.21,1) (23.43,2) (13.93,3) (13.21,4)};
-  \addplot[fill=Muted!55,draw=none] coordinates {(13.31,5) (11.80,6)};
-  \addplot[fill=AccentRed,draw=none] coordinates {(0.12,7)};
+  \addplot[fill=Navy!35,draw=none] coordinates {(13.31,5) (11.80,6)};
+  \addplot[fill=OutOrange,draw=none] coordinates {(0.12,7)};
   \node[lab,anchor=west] at (axis cs:24.21,1) {24,2};
   \node[lab,anchor=west] at (axis cs:23.43,2) {23,4};
   \node[lab,anchor=west] at (axis cs:13.93,3) {13,9};
   \node[lab,anchor=west] at (axis cs:13.21,4) {13,2};
   \node[lab,anchor=west] at (axis cs:13.31,5) {13,3};
   \node[lab,anchor=west] at (axis cs:11.80,6) {11,8};
-  \node[lab,anchor=west,text=AccentRed!85!black,font=\bfseries\fontsize{9.4}{11}\selectfont] at (axis cs:0.4,7) {0,12};
-  \draw[Navy!60,decorate,decoration={brace,amplitude=1.4mm}] (axis cs:27.4,0.65) -- node[lab,right=1.8mm,text=Navy,align=left] {\textbf{74,8\%}\\đi phải} (axis cs:27.4,4.35);
+  \node[lab,anchor=west] at (axis cs:0.12,7) {0,12};
 \end{axis}
 \end{tikzpicture}

@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+  \node[inner sep=0pt] (e) at (0,0) {\includegraphics[width=25mm]{frame_rgb.png}};
+  \node[lab,anchor=south] at (e.north) {môi trường};
+  \node[box,minimum width=27mm] (a) at (0,-3.2) {tác tử\\$\pi_\theta(a\mid s),\ V_\theta(s)$};
+  \draw[arr] ([xshift=-7mm]e.south) -- node[lab,left=0.5mm] {$s_t,\ r_t$} ([xshift=-7mm]a.north);
+  \draw[arr] ([xshift=7mm]a.north) -- node[lab,right=0.5mm] {$a_t$} ([xshift=7mm]e.south);
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+\begin{tikzpicture}
+  \node[box] (s) at (0,0) {$s_t$};
+  \node[box,minimum width=24mm] (ac) at (2.5,1.05) {actor\\$\pi_\theta(a\mid s_t)$};
+  \node[box,minimum width=24mm] (cr) at (2.5,-1.05) {critic\\$V_\theta(s_t)$};
+  \node[box,minimum width=20mm] (en) at (5.95,1.05) {môi trường};
+  \node[box,minimum width=20mm] (ad) at (5.95,-1.05) {lợi thế $A_t$};
+  \draw[arr] (s) |- (ac.west); \draw[arr] (s) |- (cr.west);
+  \draw[arr] (ac) -- node[lab,above] {$a_t\sim\pi_\theta$} (en);
+  \draw[arr] (en) -- node[lab,right] {$r_t,\ s_{t+1}$} (ad);
+  \draw[arr] (cr) -- node[lab,below] {giá trị} (ad);
+  \draw[arr,densely dashed] (ad.north west) -- node[lab,fill=white,inner sep=0.6mm] {cập nhật} (ac.south east);
+\end{tikzpicture}

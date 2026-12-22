@@ -1,4 +1,4 @@
 Chép hai video chấm seed 2026 vào thư mục này với đúng tên:
   1-2.mp4
   5-1.mp4
-Ảnh đại diện (không bắt buộc) đặt ở hinh/demo_1-2.png và hinh/demo_5-1.png, rồi biên dịch lại.
+Slide 13 có liên kết mở hai tệp này. Nếu trình đọc PDF không cho mở tệp ngoài, hãy mở sẵn video ở cửa sổ khác.

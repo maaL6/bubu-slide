@@ -1,0 +1,18 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=10.6cm, height=4.6cm, ybar, bar width=10pt, ymin=0, ymax=34,
+    ylabel={Xác suất chọn trung bình (\%)},
+    symbolic x coords={N,R,RA,RB,RAB,A,L}, xtick=data, enlarge x limits=0.08,
+    xticklabels={NOOP, $\rightarrow$, $\rightarrow$A, $\rightarrow$B, $\rightarrow$AB, A, $\leftarrow$},
+    ytick={0,10,20,30},
+    legend columns=1, barlegend, legend style={at={(0.01,0.99)}, anchor=north west},
+    clip=false]
+  \addplot[fill=cP, draw=none] coordinates {(N,11.80) (R,13.93) (RA,23.43) (RB,13.21) (RAB,24.21) (A,13.31) (L,0.12)};
+  \addplot[fill=cOk, draw=none] coordinates {(N,4.98) (R,22.72) (RA,10.90) (RB,20.26) (RAB,24.09) (A,17.06) (L,0.001)};
+  \legend{{1M, kẹt trên nóc ống (25.117 bước)}, {3M, đoạn tiếp cận ống (309 bước)}}
+  \draw[cBad, ->, line width=0.6pt] (axis cs:L,9) node[above, font=\scriptsize, align=center, text=cBad] {lùi trái\\0,12\%} -- ([xshift=-4pt]axis cs:L,1);
+\end{axis}
+\end{tikzpicture}
+\end{document}

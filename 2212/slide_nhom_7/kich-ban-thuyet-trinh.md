@@ -1,144 +1,143 @@
 # Kịch bản thuyết trình 10 phút, nhóm 7
 
 Đề tài: Huấn luyện tác tử chơi Super Mario Bros từ điểm ảnh bằng PPO.
-Slide: `main.pdf`, gồm 14 slide chính và 10 slide phụ lục (A1 đến A10) cho phần hỏi đáp.
+Slide: `main.pdf`, gồm 14 slide chính và 12 slide phụ lục (A1 đến A12) cho phần hỏi đáp.
 
 ## Phân vai và thời lượng
 
 | Slide | Người nói | Nội dung | Thời lượng | Mốc kết thúc |
 | :---: | --- | --- | :---: | :---: |
-| 1 | Hiền Trang | Trang bìa | 0:19 | 0:19 |
-| 2 | Hiền Trang | Bài toán và hệ thống | 0:58 | 1:17 |
-| 3 | Hiền Trang | Màn 1-1: chọn hệ số chiết khấu | 0:46 | 2:03 |
-| 4 | Hiền Trang | Màn 1-2: transfer learning từ 1-1 | 0:37 | 2:40 |
-| 5 | Khánh Linh | Màn 1-2: 15 lượt hết giờ ở cùng một điểm | 0:32 | 3:13 |
-| 6 | Khánh Linh | Màn 1-2: hành động cần thiết gần như biến mất | 0:45 | 3:58 |
-| 7 | Khánh Linh | Cắt ngắn lượt đứng yên, giữ lại bootstrap | 0:55 | 4:53 |
-| 8 | Khánh Linh | Ablation: nhánh có cắt đạt 0,80 sớm hơn | 0:30 | 5:23 |
-| 9 | Khánh Linh | Ablation: khác biệt chỉ rõ ở mốc 3 triệu bước | 0:43 | 6:06 |
-| 10 | Vân Anh | Cùng công thức trên năm màn đích | 0:41 | 6:47 |
-| 11 | Vân Anh | Hai giới hạn của công thức | 0:49 | 7:36 |
-| 12 | Vân Anh | Kết quả chính thức | 0:28 | 8:04 |
-| 13 | Vân Anh | Demo trên seed 2026 | 0:43 | 8:47 |
-| 14 | Vân Anh | Kết luận | 0:40 | 9:28 |
+| 1 | Hiền Trang | Trang bìa | 0:14 | 0:14 |
+| 2 | Hiền Trang | Mô hình hóa bài toán | 0:49 | 1:04 |
+| 3 | Hiền Trang | Chính sách, hàm giá trị và khung actor-critic | 0:37 | 1:40 |
+| 4 | Hiền Trang | Lựa chọn thuật toán | 0:42 | 2:22 |
+| 5 | Hiền Trang | Kiến trúc mạng | 0:40 | 3:02 |
+| 6 | Khánh Linh | Mẫu dữ liệu và đoạn thu | 0:43 | 3:45 |
+| 7 | Khánh Linh | Ước lượng lợi thế và ranh giới lượt | 0:55 | 4:40 |
+| 8 | Khánh Linh | Hàm mục tiêu PPO | 0:46 | 5:26 |
+| 9 | Khánh Linh | Các lựa chọn theo kết quả thực nghiệm | 0:23 | 5:49 |
+| 10 | Vân Anh | Chẩn đoán thất bại trên màn 1-2 | 0:44 | 6:33 |
+| 11 | Vân Anh | Đối chứng: cắt ngắn lượt đứng yên | 0:34 | 7:06 |
+| 12 | Vân Anh | Phạm vi và giới hạn của thiết kế | 0:28 | 7:34 |
+| 13 | Vân Anh | Kết quả chính thức | 0:54 | 8:28 |
+| 14 | Vân Anh | Kết luận | 0:28 | 8:56 |
 
-Tổng khoảng **9:28** ở nhịp 160 âm tiết mỗi phút, đã tính 1 giây chuyển mỗi slide, 4 giây mỗi lần đổi người và 42 giây chiếu hai video. Phần nói: Hiền Trang 2:32, Khánh Linh 3:17, Vân Anh 3:16.
+Tổng khoảng **8:56** ở nhịp 160 âm tiết mỗi phút, đã tính 1 giây chuyển mỗi slide, 4 giây mỗi lần đổi người và 42 giây chiếu hai video. Phần nói: Hiền Trang 3:02, Khánh Linh 2:47, Vân Anh 3:08.
 
-Nếu hết slide 11 mà đồng hồ đã quá 8:00, chỉ mở video 1-2 ở slide 13 để lấy lại khoảng 22 giây.
+Nếu hết slide 12 mà đồng hồ đã quá 8:45, chỉ mở video 1-2 ở slide 13 để lấy lại khoảng 22 giây.
 
 Cách đọc số: `1-1` đọc là "một một", `γ` đọc là "gamma", `x = 2.674` đọc là "x bằng hai nghìn sáu trăm bảy mươi tư".
 
+Bảng trên slide đã đủ để người nghe tự đọc. Người nói chỉ nêu ý chung và một hoặc hai dòng đáng chú ý, không đọc từng dòng.
+
 ## Lời nói từng slide
 
-### Phần 1. Hiền Trang
+### Hiền Trang: thiết lập bài toán và lựa chọn thiết kế
 
 #### Slide 1. Trang bìa
 
-> Kính chào thầy cô và các bạn. Nhóm 7 xin trình bày đề tài huấn luyện tác tử chơi Super Mario Bros từ điểm ảnh bằng PPO. Em là Hiền Trang, trình bày phần đầu. Tiếp theo là Khánh Linh và Vân Anh.
+> Em chào thầy cô và các bạn. Nhóm em trình bày cách thiết kế và huấn luyện một tác tử chơi Super Mario Bros trực tiếp từ điểm ảnh bằng PPO.
 
-#### Slide 2. Bài toán và hệ thống
+#### Slide 2. Mô hình hóa bài toán
 
-*Chỉ theo vòng trên hình: ảnh, bốn khung xám, CNN, hai đầu ra, rồi vòng cập nhật màu cam.*
-
-> Tác tử chỉ nhìn thấy ảnh màn hình, không đọc RAM hay tọa độ. Một ảnh tĩnh không cho biết vận tốc, nên nhóm chồng bốn khung xám liên tiếp để xấp xỉ tính Markov. Bốn khung đi qua mạng CNN dùng chung, rồi tách thành Actor chọn một trong bảy tổ hợp nút, và Critic ước lượng giá trị trạng thái. Phần thưởng ưu tiên đi sang phải và phạt chết gấp đôi. GAE và PPO-Clip do nhóm tự cài đặt.
+> Trước hết, nhóm đưa trò chơi về một bài toán quyết định. Tác tử chỉ thấy màn hình, nên đây là bài toán quan sát một phần. Một ảnh tĩnh không cho biết Mario đang bay lên hay rơi xuống, vì vậy nhóm ghép bốn ảnh liên tiếp làm trạng thái.
 >
-> Một màn được tính là vượt qua khi chạm cờ ít nhất 16 trên 20 lượt, với seed 2026 và tắt mọi mẹo huấn luyện. Câu hỏi của nhóm là: khi đã qua được màn 1-1, cần gì để tác tử qua các màn khác, và nó dừng lại ở đâu?
+> Các thành phần còn lại nằm trong bảng. Tập hành động là tập nhỏ nhất có nút lùi. Phần thưởng chủ yếu dựa vào tiến độ, vì nếu chỉ thưởng khi chạm cờ thì tín hiệu quá thưa. Em xin lưu ý hai dòng cuối: kết thúc là luật của trò chơi, còn cắt ngắn là giới hạn do nhóm đặt ra. Hai trường hợp này sẽ được xử lý khác nhau khi tính lợi thế.
 
-#### Slide 3. Màn 1-1: chọn hệ số chiết khấu
+#### Slide 3. Chính sách, hàm giá trị và khung actor-critic
 
-*Chỉ vào chấm đỏ 0,69M, sau đó sang cột số bên phải.*
-
-> Ở màn 1-1, nhóm so ba cấu hình trong 1 triệu bước. Đường xanh là gamma 0,9: vượt ngưỡng ở khoảng 0,69 triệu bước và đạt 55 trên 60 lượt. Hai cấu hình gamma 0,99 chỉ đạt 30 và 33 lượt.
+> Chính sách là một phân phối xác suất trên bảy hành động, do actor xuất ra. Critic ước lượng giá trị của trạng thái. Từ đó ta tính được lợi thế, tức là hành động vừa chọn tốt hơn mức trung bình bao nhiêu, và dùng nó làm trọng số để cập nhật actor.
 >
-> Theo nhóm, gamma 0,99 nhìn xa 100 bước thay vì 10 bước, nên phương sai của ước lượng lợi thế lớn hơn và học chậm hơn. Trên GPU, khoảng cách này chỉ còn 50 so với 46, nên nhóm xem đây là lựa chọn thực nghiệm cho cấu hình nền.
+> Nhóm cần cả hai. Nếu chỉ có actor, tín hiệu học có phương sai lớn. Nếu chỉ có critic, chính sách sẽ tất định, trong khi giao thức chấm lại lấy mẫu từ một phân phối.
 
-#### Slide 4. Màn 1-2: transfer learning từ 1-1
+#### Slide 4. Lựa chọn thuật toán
 
-> Sang màn hầm ngầm 1-2, nhóm so hai cách khởi tạo. Học từ đầu chững lại rất sớm: 50 trên 60 lượt dừng quanh x bằng 978 và không lượt nào chạm cờ. Khi nạp trọng số từ 1-1, Mario đi xa gần gấp đôi và bắt đầu chạm cờ, nhưng mới được 7 trên 60 lượt.
+> Vì sao là PPO? Bài toán có ba yêu cầu. Mẫu rất đắt vì phải chạy giả lập, nên cần dùng lại. Chính sách phải ngẫu nhiên. Và actor với critic nên dùng chung mạng xử lý ảnh.
 >
-> Vậy 53 lượt thua còn lại dừng ở đâu? Mời Khánh Linh phân tích tiếp.
+> DQN dùng lại mẫu tốt nhất nhưng học chính sách tham lam. A2C chỉ dùng mỗi mẫu một lần. TRPO kiểm soát bước cập nhật chặt hơn, nhưng không tương thích với mạng dùng chung. PPO đáp ứng cả ba, đổi lại chỉ hạn chế KL một cách gián tiếp, nên nhóm phải theo dõi chỉ số này khi huấn luyện.
 
-### Phần 2. Khánh Linh
+#### Slide 5. Kiến trúc mạng
 
-#### Slide 5. Màn 1-2: 15 lượt hết giờ ở cùng một điểm
-
-*Chỉ vào cột đỏ, rồi sang mũi tên trên khung hình NES.*
-
-> Cảm ơn Trang. Biểu đồ này cho thấy vị trí kết thúc của 60 lượt. Các lượt chết, màu xám, nằm rải rác. Riêng 15 lượt hết giờ đều dừng đúng một điểm, x bằng 2.674. Đó là nóc của ống thoát cuối màn. Muốn thoát, Mario phải lùi sang trái, xuống đất, rồi mới vào được miệng ống. Nhưng Mario cứ đứng đó khoảng hai nghìn bước cho tới hết giờ.
-
-#### Slide 6. Màn 1-2: hành động cần thiết gần như biến mất
-
-> Vì sao chính sách không lùi? Nhóm đo phân bố hành động trên hơn 25 nghìn bước kẹt. Các nút đi phải chiếm gần 75%, còn lùi trái chỉ 0,12%, tức khoảng hai lần bấm trong cả lượt kẹt.
+> Mạng gồm ba lớp tích chập và một lớp kết nối đầy đủ, rồi tách thành hai đầu. Phần dùng chung chiếm gần như toàn bộ tham số, nên tách thành hai mạng riêng sẽ gần như gấp đôi chi phí.
 >
-> Điều đáng chú ý là entropy ở đây vẫn cao, 1,67 nat, gần mức tối đa của sáu nút còn lại. Nếu chỉ nhìn entropy, ta sẽ tưởng chính sách vẫn thăm dò tốt, trong khi đúng hành động cần thiết lại gần như biến mất. Nguyên nhân có thể là phần thưởng đã phạt mọi bước lùi trước đó.
+> Nhóm chọn chồng khung thay cho mạng hồi quy, vì bốn khung đủ cho vận tốc và các mẫu vẫn xáo trộn được. Mạng sâu hơn như IMPALA chưa cần thiết, vì mạng này đã vượt ngưỡng ở bốn màn. Giới hạn của lựa chọn này sẽ xuất hiện ở màn 7-1. Mời Khánh Linh trình bày cách học từ dữ liệu.
 
-#### Slide 7. Cắt ngắn lượt đứng yên, giữ lại bootstrap
+### Khánh Linh: dữ liệu và thuật toán học
 
-*Nói ý "vì sao cần cắt" ở cột phải trước, sau đó mới quay sang sơ đồ hai cờ bên trái.*
+#### Slide 6. Mẫu dữ liệu và đoạn thu
 
-> Lượt kẹt còn làm hỏng dữ liệu học. PPO học từ đoạn thu 256 bước, nên một lượt kẹt lấp đầy hơn sáu đoạn liên tiếp bằng mẫu lặp. Vì vậy, khi huấn luyện, nhóm cắt lượt nếu Mario không tiến thêm trong 200 bước. Mô phỏng cho thấy cách này bỏ được hơn 57% số bước mà vẫn giữ đủ các lượt chạm cờ.
+> Mỗi ô trong lưới là một mẫu. Ngoài trạng thái, hành động và phần thưởng, mẫu còn lưu hai cờ, log xác suất và giá trị tại lúc thu. Log xác suất cũ bắt buộc phải lưu, vì sau khi cập nhật thì mạng đã khác.
 >
-> Khi cắt, phải phân biệt hai cờ. Nếu Mario chết hoặc chạm cờ, Z bằng 1 và giá trị kế tiếp bằng 0. Nếu chỉ bị cắt vì đứng yên, U bằng 1 nhưng Mario vẫn còn sống, nên phải giữ bootstrap từ trạng thái cuối. Gán nhầm hai cờ này sẽ dạy Critic rằng đứng yên cũng tệ như chết.
+> Mười sáu môi trường chạy song song tạo ra hơn bốn nghìn mẫu mỗi đoạn. Chạy song song cũng làm các mẫu ít tương quan hơn, vai trò mà bộ nhớ phát lại đảm nhận ở DQN. Mỗi đoạn được học bốn lượt rồi bỏ, vì PPO học theo chính sách hiện tại.
 
-#### Slide 8. Ablation: nhánh có cắt đạt 0,80 sớm hơn
+#### Slide 7. Ước lượng lợi thế và ranh giới lượt
 
-> Để kiểm chứng, nhóm chạy ablation từ cùng một checkpoint, cùng GPU và siêu tham số, chỉ bật hoặc tắt việc cắt lượt, trên hai seed. Nhánh có cắt, màu xanh, đạt ngưỡng 0,80 sớm hơn ở cả hai seed, nhờ số bước mỗi lượt giảm còn 257. Tuy nhiên, nếu tính mốc giữ vững trên ngưỡng thì hai seed chưa thống nhất.
-
-#### Slide 9. Ablation: khác biệt chỉ rõ ở mốc 3 triệu bước
-
-*Dừng một nhịp trước câu "cần nói rõ": đây là chỗ dễ bị hỏi lại.*
-
-> Về tỷ lệ chạm cờ, hai nhánh hòa nhau ở mốc 2 triệu bước. Đến 3 triệu, nhánh có cắt đạt 93,3%, so với 84,2%. Với hai seed, nhóm chỉ kết luận đây là một xu hướng nhất quán.
+> Lợi thế được tính bằng GAE. Tham số lambda cân bằng giữa sai số TD một bước, vốn bị chệch, và Monte Carlo, vốn có phương sai lớn. Điểm quan trọng nằm ở giá trị kế tiếp. Khi lượt kết thúc thật, tương lai bằng không. Khi lượt bị cắt ngắn, trò chơi vẫn còn tiếp, nên phải lấy ước lượng của critic.
 >
-> Cũng cần nói rõ: ở mốc 3 triệu, lỗi kẹt trên nóc ống đã hết ở cả hai nhánh. Cắt lượt giúp học nhanh hơn lúc đầu, còn lỗi kẹt tự hết khi học thêm. Công thức này có dùng được cho màn khác không? Mời Vân Anh trình bày tiếp.
+> Điều này quyết định cách xử lý lượt đứng yên. Mario có thể đứng một chỗ khoảng một nghìn bảy trăm bước và làm đầy bộ đệm bằng các mẫu gần giống nhau. Nếu phạt thì ta đã đổi bài toán. Nếu coi là kết thúc thì critic sẽ học sai, vì bộ đếm không có trong ảnh. Nhóm chọn cắt ngắn và giữ bootstrap: dữ liệu thay đổi, còn mục tiêu học thì không.
 
-### Phần 3. Vân Anh
+#### Slide 8. Hàm mục tiêu PPO
 
-#### Slide 10. Cùng công thức trên năm màn đích
-
-*Đi từ trên xuống dưới theo ba màu.*
-
-> Cảm ơn Linh. Áp dụng transfer learning và cắt lượt đứng yên, nhóm thu được ba kết cục. Màn 5-1, 1-2 và 3-2 đều đạt từ 95% trở lên; lối đi ở đây chủ yếu sang phải, giống màn nguồn. Màn 7-1 dừng ở 73%. Màn 4-2 không có lượt nào chạm cờ nên nhóm dừng sớm.
+> Hàm mục tiêu gồm ba số hạng cho actor, critic và entropy. Phần cốt lõi là phép cắt. Khi xác suất của một hành động đã thay đổi quá hai mươi phần trăm theo hướng có lợi, đồ thị nằm ngang và mẫu đó không đẩy chính sách đi xa hơn. Nhờ vậy nhóm dùng lại được mỗi mẫu trong bốn epoch.
 >
-> Nhóm cũng thử zero-shot, cho mô hình 1-1 chơi thẳng năm màn lạ. Cả năm màn đều 0 trên 20. Vì vậy vẫn phải fine-tune trên từng màn đích.
+> Hệ số của critic được đặt nhỏ vì hai đầu dùng chung thân mạng, còn thưởng entropy giữ cho chính sách tiếp tục thăm dò. Khi huấn luyện trên màn 1-1, approxKL và tỷ lệ cắt đều ở mức thấp, tức là bước cập nhật không quá lớn.
 
-#### Slide 11. Hai giới hạn của công thức
+#### Slide 9. Các lựa chọn theo kết quả thực nghiệm
 
-> Hai màn chưa qua cho thấy hai giới hạn khác nhau. Ở 7-1, Hammer Bros ném búa theo quỹ đạo ngẫu nhiên. Bốn khung chỉ dài khoảng 0,27 giây, không đủ để đoán cả quỹ đạo, nên trạng thái mất tính Markov. Đây là cách giải thích của nhóm, chưa có thí nghiệm tách riêng.
+> Một số lựa chọn khác được quyết định bằng thực nghiệm. Nhóm giữ gamma bằng 0,9, giữ hàm thưởng gốc, và học chuyển giao từ màn đã vượt. Mỗi cấu hình mới chạy một lần, nên đây là căn cứ để chọn, chưa phải kết luận chung. Mời Vân Anh trình bày phần phân tích.
+
+### Vân Anh: phân tích, kết quả và kết luận
+
+#### Slide 10. Chẩn đoán thất bại trên màn 1-2
+
+> Sau một triệu bước trên màn 1-2, mười lăm trên sáu mươi lượt kẹt tại cùng một điểm trên nóc ống. Muốn thoát, Mario phải lùi trái, nhưng xác suất của hành động này chỉ còn 0,12 phần trăm. Một nguyên nhân có thể là lùi lại bị trừ thưởng ngay, còn lợi ích chỉ đến sau nhiều bước.
 >
-> Ở 4-2, cả 60 lượt dừng tại cùng một điểm. Mario chui vào dưới khối trần thấp nên không nhảy qua được ống. Muốn qua phải lùi lại rồi leo lên phía trên, ngược với thiên kiến đi phải từ màn nguồn. Đây là negative transfer, và giống lỗi nóc ống ở 1-2: tác tử không chịu lùi.
+> Đáng chú ý là entropy vẫn cao, vì sáu hành động còn lại được chọn khá đều. Nếu chỉ nhìn entropy trung bình, ta sẽ không thấy một hành động đã ngừng được thăm dò.
 
-#### Slide 12. Kết quả chính thức
+#### Slide 11. Đối chứng: cắt ngắn lượt đứng yên
 
-> Để tránh chọn mô hình theo tập chấm, nhóm chọn checkpoint trên 60 lượt phát triển, khóa lại, rồi mới chạy seed 2026 đúng một lần. Kết quả là 19, 20 và 19 trên 20 lượt, đều vượt ngưỡng 16. Vì chỉ có 20 lượt nên khoảng tin cậy còn rộng, nhóm báo cáo kèm cả tập phát triển.
+> Nhóm kiểm tra việc cắt ngắn bằng một đối chứng chỉ đổi một yếu tố, trên hai seed. Nhánh có cắt đạt ngưỡng sớm hơn ở cả hai seed. Ở mốc ba triệu bước, nhánh này cũng cao hơn khoảng chín điểm phần trăm.
+>
+> Tuy vậy, đây mới là một xu hướng. Ở mốc hai triệu bước hai nhánh bằng nhau, và cuối cùng cả hai nhánh đều hết kẹt. Vì vậy nhóm chỉ kết luận rằng cắt ngắn giúp học nhanh hơn ở giai đoạn đầu.
 
-#### Slide 13. Demo trên seed 2026
+#### Slide 12. Phạm vi và giới hạn của thiết kế
 
-*Mở video 1-2 ngay khi chuyển slide và nói đè lên video. Video 1-2 dài 19 giây, video 5-1 dài 22 giây.*
+> Áp dụng cùng thiết kế cho các màn khác, ba màn vượt ngưỡng và hai màn thì không. Hai màn này ứng với hai giả định của thiết kế.
+>
+> Ở 7-1, búa bay ngẫu nhiên và kéo dài, nên bốn khung nhiều khả năng không đủ. Ở 4-2, Mario phải lùi lại để tìm đường, ngược với hướng được thưởng, nên tác tử không tìm ra lối đi.
 
-> Đây là video chấm chính thức của màn 1-2. Mời thầy cô chú ý đoạn cuối: Mario đi thẳng vào miệng ống, không nhảy lên nóc như mô hình 1 triệu bước.
+#### Slide 13. Kết quả chính thức
 
-*Mở video 5-1.*
+> Trong lần chấm chính thức với seed 2026, cả ba màn nộp đều vượt ngưỡng, khi tất cả mẹo huấn luyện đã tắt.
 
-> Ở màn 5-1, tác tử phải né đạn Bullet Bill và nhiều quái cùng lúc. Màn này nằm ngoài danh sách của đề, và tác tử đạt 19 trên 20 lượt.
+[Mở video 1-2, khoảng 19 giây, nói trong lúc chiếu]
+
+> Đây là màn 1-2. Mario đi qua đoạn ống thoát mà trước đó bị kẹt.
+
+[Mở video 5-1, khoảng 22 giây, nói trong lúc chiếu]
+
+> Và đây là 5-1, màn nhóm tự chọn ngoài danh sách.
 
 #### Slide 14. Kết luận
 
-> Quay lại câu hỏi đầu bài. Để qua màn khác, tác tử cần trọng số từ màn nguồn, fine-tune trên màn đích, và dữ liệu không bị lượt kẹt làm loãng. Cách này hiệu quả khi lối đi chủ yếu sang phải. Nó dừng lại khi cần nhớ quá bốn khung, hoặc cần lùi lại.
->
-> Hạn chế chính là ablation mới có hai seed, và 3-2, 5-1 chưa được so với học từ đầu. Bước tiếp theo là thêm seed, thêm bộ nhớ và thưởng thăm dò. Em xin cảm ơn thầy cô và các bạn đã lắng nghe.
+> Tóm lại, mỗi thành phần trong thiết kế đều xuất phát từ một đặc điểm của bài toán. Thiết kế này đủ cho các màn đi thẳng sang phải, và gặp giới hạn khi cần nhớ lâu hoặc cần đi ngược hướng được thưởng. Bước tiếp theo là thêm mạng hồi quy, thưởng thăm dò và chạy nhiều seed hơn. Em xin cảm ơn thầy cô và các bạn đã lắng nghe.
 
 ## Câu hỏi có thể gặp
 
 | Câu hỏi | Ý trả lời | Mở slide |
 | --- | --- | :---: |
-| GPU chỉ chênh 50 so với 46, sao vẫn chọn γ = 0,9? | Đây là lựa chọn thực nghiệm. C1 dẫn trước ở mốc 1M trên cả hai phần cứng. C2 đạt 30/60 trên CPU và 46/60 trên GPU, nên từng lần chạy đơn lẻ dao động lớn. | A6 |
-| Sao biết C2, C3 chậm không phải do PPO mất ổn định? | approxKL chủ yếu ở 0,006 đến 0,011 nat, tỷ lệ cắt 0,05 đến 0,13, giống nhau ở cả ba cấu hình. | A2 |
-| p = 0,04 có đủ để kết luận không? | Chưa. Kiểm định Fisher coi 120 lượt là độc lập, trong khi chỉ có 2 seed huấn luyện. Gộp hai mốc thì p = 0,15. | 9 |
-| Lỗi kẹt tự hết ở cả hai nhánh, vậy cắt lượt để làm gì? | Để đoạn thu bớt mẫu lặp. Lượt ngắn còn 257 bước so với 632 và 468, và đạt 0,80 lần đầu sớm hơn ở cả hai seed. | 8 |
-| Sao chọn ngưỡng 200 bước? | 200 bước là khoảng 13,3 giây trong game. Báo cáo chưa có thí nghiệm so các ngưỡng khác. Không nên dùng nếu màn có đoạn chờ dài hơn mức này. | 7 |
-| Bằng chứng nào cho thấy 7-1 mất tính Markov? | Chưa có bằng chứng trực tiếp, đây là cách giải thích. Muốn kiểm chứng cần so với mạng có bộ nhớ. Hai cấu hình đã thử khác nhau ở ba yếu tố nên chưa tách được. | A6 |
-| Zero-shot thử trên những màn nào? | 3-2, 5-1, 6-2, 7-1, 8-1. Tập này khác năm màn đích ở slide 10 (5-1, 1-2, 3-2, 7-1, 4-2). | 10 |
-| Vì sao GPU chỉ nhanh hơn khoảng 1,5 lần? | Trình giả lập NES chạy trên CPU chiếm phần lớn thời gian. | A7 |
-| Đủ sáu đường cong học chưa? | Tỷ lệ chạm cờ ở slide 3; approxKL và tỷ lệ cắt ở A2; lợi tức và vị trí x ở A3; entropy ở A4. | A2 đến A4 |
-| Kiểm thử và phân công thế nào? | 261/261 bài kiểm thử đạt; phân công theo bảng. | A8, A9 |
+| Sao không dùng DQN, vì DQN dùng lại mẫu nhiều hơn? | Đề bài quy định PPO. Ngoài ra, DQN cho chính sách tham lam, trong khi giao thức chấm lấy mẫu từ phân phối; bộ nhớ phát lại một triệu ảnh cần khoảng 7 GB. Nhóm chưa chạy DQN nên không khẳng định PPO cho kết quả cao hơn. | 4 |
+| Dùng chung thân mạng có làm critic lấn át actor không? | Có nguy cơ đó. Nhóm hạn chế bằng c_v = 0,25 và cắt chuẩn gradient ở 0,5. Nhóm chưa so với hai mạng riêng. | 5, 8 |
+| Vì sao phải lưu log xác suất cũ? | Đó là mẫu số của tỷ số ρ. Sau mini-batch đầu tiên mạng đã đổi nên không tính lại được. | 6 |
+| λ = 0,95 có ý nghĩa gì khi γ chỉ là 0,9? | Trọng số giảm theo γλ = 0,855 mỗi bước, tức giảm một nửa sau khoảng 4,4 bước. Lợi thế chủ yếu dựa vào vài bước kế tiếp. | 7 |
+| Hết giờ là kết thúc hay cắt ngắn? | Là kết thúc (Z = 1), vì đồng hồ là luật của trò chơi. Chỉ giới hạn 200 bước do nhóm đặt mới là cắt ngắn. | 2, 7 |
+| Phép cắt có bảo đảm KL nhỏ không? | Không. Nó chỉ bỏ động lực đẩy ρ ra ngoài khoảng cắt. Vì vậy nhóm theo dõi approxKL, nằm trong 0,004 đến 0,012 nat trên 1-1. | 8, A3 |
+| GPU chỉ chênh 50 so với 46, sao vẫn chọn γ = 0,9? | Đây là lựa chọn thực nghiệm: cấu hình này dẫn trước ở mốc 1 triệu bước trên cả hai phần cứng. C2 đạt 30/60 trên CPU và 46/60 trên GPU, nên một lần chạy đơn lẻ dao động lớn. | 9 |
+| p = 0,04 có đủ để kết luận không? | Chưa. Kiểm định Fisher coi 120 lượt là độc lập, trong khi chỉ có hai seed huấn luyện. Gộp hai mốc thì p = 0,15. | 11 |
+| Lỗi kẹt tự hết ở cả hai nhánh, vậy cắt lượt để làm gì? | Để đoạn thu bớt mẫu lặp. Lượt còn 257 bước so với 632 và 468, và đạt 0,80 lần đầu sớm hơn ở cả hai seed. | 11 |
+| Sao chọn ngưỡng 200 bước? | Khoảng 13,3 giây trong game. Báo cáo chưa so các ngưỡng khác. Không nên dùng nếu màn có đoạn chờ dài hơn mức này. | 7 |
+| Bằng chứng nào cho thấy 7-1 mất tính Markov? | Chưa có bằng chứng trực tiếp, đây là cách giải thích. Muốn kiểm chứng cần so với mạng có bộ nhớ. | 12, A8 |
+| Mô hình 1-1 chơi thẳng màn khác được không? | Không: 0/20 trên 3-2, 5-1, 6-2, 7-1 và 8-1. Tập này khác năm màn đích ở slide 12. | A6 |
+| Vì sao GPU chỉ nhanh hơn khoảng 1,5 lần? | Trình giả lập vẫn chạy trên CPU và chiếm phần lớn thời gian. | A9 |
+| Các đường cong học ở đâu? | Tỷ lệ chạm cờ và lợi tức ở A2; approxKL và tỷ lệ cắt ở A3; entropy ở A4; màn 1-2 và 5-1 ở A5; vị trí x có trong báo cáo. | A2 đến A5 |
+| Kiểm thử và phân công thế nào? | 261/261 bài kiểm thử đạt; phân công theo bảng. | A10, A11 |

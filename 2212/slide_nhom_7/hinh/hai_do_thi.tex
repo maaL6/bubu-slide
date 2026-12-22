@@ -1,11 +1,12 @@
-% Hai macro dùng lại cho phụ lục: đồ thị ba cấu hình C1-C3 và đồ thị nhiều nhánh
+% Đồ thị ba cấu hình C1-C3 trên 1-1, dùng trong phụ lục
 \newcommand{\pltba}[4]{% tiền tố dữ liệu, ymax, tùy chọn trục, nhãn y
 \begin{tikzpicture}
-\begin{axis}[deck,scale only axis,width=55mm,height=36mm,xmin=0,xmax=1.0,ymin=0,ymax=#2,
+\begin{axis}[deck,scale only axis,width=54mm,height=39mm,xmin=0,xmax=1.0,ymin=0,ymax=#2,
   xlabel={Số bước (triệu)},ylabel={#4},xtick={0,0.2,0.4,0.6,0.8,1.0},#3]
-  \addplot[Muted!70] table {hinh/data/#1_2.dat};
+  \addplot[Navy!40] table {hinh/data/#1_2.dat};
   \addplot[OutOrange] table {hinh/data/#1_1.dat};
   \addplot[Navy] table {hinh/data/#1_0.dat};
 \end{axis}
 \end{tikzpicture}}
-\newcommand{\chugiaiba}{{\fontsize{8.4}{10}\selectfont\textcolor{Navy}{\rule[0.6mm]{4mm}{1pt}} C1: $\gamma=0{,}9$\hspace{5mm}\textcolor{OutOrange}{\rule[0.6mm]{4mm}{1pt}} C2: $\gamma=0{,}99$\hspace{5mm}\textcolor{Muted!70}{\rule[0.6mm]{4mm}{1pt}} C3: $\gamma=0{,}99$, đổi hàm thưởng\par}}
+\newcommand{\vach}[1]{\textcolor{#1}{\rule[0.7mm]{4mm}{1pt}}}
+\newcommand{\chugiaiba}{\vach{Navy} C1: $\gamma=0{,}9$\hspace{3mm}\vach{OutOrange} C2: $\gamma=0{,}99$\hspace{3mm}\vach{Navy!40} C3: C2 và đổi thưởng}

@@ -1,0 +1,17 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, width=5.4cm, height=4.6cm, ybar, bar width=30pt, ymin=0, ymax=42000,
+    ylabel={Tổng số bước trên 60 lượt},
+    symbolic x coords={a,b}, xtick=data, enlarge x limits=0.5,
+    xticklabels={Không cắt, {Cắt đứng yên 200}},
+    ytick={0,10000,...,40000}, scaled y ticks=false, clip=false]
+  \addplot[fill=cGray, draw=none] coordinates {(a,36498) (b,15522)};
+  \node[above, font=\scriptsize] at (axis cs:a,36498) {36.498};
+  \node[above, font=\scriptsize] at (axis cs:b,15522) {15.522};
+  \draw[cA, <->, line width=0.6pt] ([xshift=22pt]axis cs:b,36498) -- node[right, font=\scriptsize, align=left, text=cA] {$-57{,}5\%$} ([xshift=22pt]axis cs:b,15522);
+  \draw[cA, densely dotted, line width=0.5pt] ([xshift=15pt]axis cs:a,36498) -- ([xshift=24pt]axis cs:b,36498);
+\end{axis}
+\end{tikzpicture}
+\end{document}

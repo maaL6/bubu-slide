@@ -1,0 +1,22 @@
+\begin{tikzpicture}
+  \def\w{0.3}
+  \foreach \r/\n in {0/1,1/2,2/3,4/16} {
+    \foreach \c in {0,...,13} \draw[draw=Navy!25,fill=PaleBlue,line width=0.3pt] (\c*\w,-\r*\w) rectangle ++(\w,-\w);
+    \node[lab,anchor=east] at (-0.06,-\r*\w-0.5*\w) {\n};
+  }
+  \node[lab] at (7*\w,-3.45*\w) {$\cdots$};
+  \foreach \c/\r in {4/0,11/1,8/4} \fill[Navy] (\c*\w,-\r*\w) rectangle ++(\w,-\w);
+  \fill[OutOrange] (9*\w,-2*\w) rectangle ++(\w,-\w);
+  \draw[black,line width=0.9pt] (13*\w,-\w) rectangle ++(\w,-\w);
+  \node[lab,anchor=south] at (7*\w,0.04) {bước $t=0,\dots,255$};
+  \node[lab,rotate=90,anchor=south] at (-0.42,-2.5*\w) {môi trường};
+  \fill[Navy] (0,-5*\w-0.27) rectangle ++(0.2,-0.2); \node[lab,anchor=west] at (0.2,-5*\w-0.37) {$Z_t=1$};
+  \fill[OutOrange] (1.6,-5*\w-0.27) rectangle ++(0.2,-0.2); \node[lab,anchor=west] at (1.8,-5*\w-0.37) {$U_t=1$};
+  \node[box,anchor=west] (m) at (4.85,-2.5*\w) {một mẫu\\[0.5mm]$s_t,\,a_t,\,r_t,\,Z_t,\,U_t$\\$\log\piold(a_t\mid s_t)$\\$\Vold(s_t)$};
+  \draw[arr] (14*\w,-1.5*\w) to[out=0,in=180] (m.west);
+  \node[box,right=4.5mm of m] (g) {GAE\\[0.5mm]$A_t,\ V_t^{\sub{targ}}$};
+  \node[box,right=4.5mm of g] (u) {4 epoch $\times$\\8 mini-batch};
+  \node[box,right=4.5mm of u] (p) {$\pi_\theta,V_\theta$\\mới};
+  \draw[arr] (m) -- (g); \draw[arr] (g) -- (u); \draw[arr] (u) -- (p);
+  \draw[arr] (p.south) -- ++(0,-0.72) -| node[lab,pos=0.25,below] {bỏ đoạn thu cũ, thu đoạn mới} (4.45,-1.5) -- (14*\w+0.05,-4.6*\w);
+\end{tikzpicture}

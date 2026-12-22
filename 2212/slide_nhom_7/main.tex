@@ -11,353 +11,336 @@
 
 \begin{document}
 
-% ==============================================================================
-% 1. TRANG BÌA                                                      (Hiền Trang)
-% ==============================================================================
+% 1. TRANG BÌA ================================================== (Hiền Trang)
 \coverpagetrue
 \begin{frame}
-  \vspace{13.8mm}
+  \vspace{15mm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.60\textwidth}
       \raggedright
-      {\color{AccentRed}\fontsize{9.5}{12}\selectfont\bfseries Học tăng cường - Báo cáo cuối kỳ\par}
+      {\fbody\color{Muted}Báo cáo cuối kỳ học phần Học tăng cường\par}
       \vspace{3mm}
-      {\color{TitleNavy}\bfseries\fontsize{20}{24.5}\selectfont Huấn luyện tác tử\\chơi Super Mario Bros\\từ điểm ảnh bằng PPO\par}
-      \vspace{3.5mm}
-      {\color{AccentRed}\rule{26mm}{1.2pt}}\par
-      \vspace{3.5mm}
-      {\fontsize{9.6}{13}\selectfont\color{DeepNavy}
+      {\color{TitleNavy}\bfseries\fontsize{20}{25}\selectfont Huấn luyện tác tử\\chơi Super Mario Bros\\từ điểm ảnh bằng PPO\par}
+      \vspace{6mm}
+      {\fbody
       \begin{tabular}{@{}l@{\hspace{6mm}}l@{}}
-        \textbf{Nguyễn Thị Hiền Trang} & MSSV 24022470 \\
-        \textbf{Phạm Thị Khánh Linh} & MSSV 24022385 \\
-        \textbf{Lê Vân Anh} & MSSV 24022253
+        Nguyễn Thị Hiền Trang & 24022470 \\
+        Phạm Thị Khánh Linh & 24022385 \\
+        Lê Vân Anh & 24022253
       \end{tabular}\par}
-      \vspace{2.5mm}
-      {\fontsize{8.6}{11}\selectfont\color{Muted}Nhóm 7, tháng 12 năm 2026\par}
+      \vspace{3mm}
+      {\fbody\color{Muted}Nhóm 7, tháng 12 năm 2026\par}
     \end{column}
     \begin{column}{0.38\textwidth}
-      \vspace{1mm}
-      \centering\input{hinh/bia}
+      \vspace{1mm}\centering\input{hinh/bia}
     \end{column}
   \end{columns}
 \end{frame}
 \coverpagefalse
 
-% ==============================================================================
-% 2. BÀI TOÁN VÀ HỆ THỐNG                                           (Hiền Trang)
-% ==============================================================================
+% 2. MÔ HÌNH HÓA BÀI TOÁN ======================================= (Hiền Trang)
 \renewcommand{\sectionindex}{01}
-\begin{frame}{Bài toán và hệ thống}
-  \framesubtitle{Tác tử chỉ nhận ảnh màn hình, không đọc RAM hay tọa độ}
-  \begin{center}
-    \input{hinh/he_thong}
-  \end{center}
-  \vspace{0.6mm}
-  \txt{\textcolor{Navy}{\faFlagCheckered}\enspace\textbf{Vượt màn:} chạm cờ ít nhất 16/20 lượt trên \texttt{seed 2026}, tắt mọi mẹo huấn luyện.}
-  \bottomtake{\textbf{Câu hỏi:} khi đã qua được màn \texttt{1-1}, cần gì để tác tử qua các màn khác, và nó dừng lại ở đâu?}
-\end{frame}
-
-% ==============================================================================
-% 3. MÀN 1-1                                                        (Hiền Trang)
-% ==============================================================================
-\begin{frame}{Màn 1-1: chọn hệ số chiết khấu}
-  \framesubtitle{Ba cấu hình, cùng 1 triệu bước trên CPU}
+\begin{frame}{Mô hình hóa bài toán}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.68\textwidth}
-      \input{hinh/m11_cham_co}
+    \begin{column}{0.27\textwidth}
+      \vspace{1mm}\centering\input{hinh/vong_lap}
+      \hinhcap{Vòng tương tác.}
     \end{column}
-    \begin{column}{0.30\textwidth}
-      \hd{Đánh giá sau 1M bước}
-      {\bodysize
-      \begin{tabular}{@{}l@{\hspace{2mm}}l@{\hspace{3mm}}r@{}}
-        \textcolor{Navy}{\textbf{C1}} & $\gamma=0{,}9$ & \textbf{55/60} \\[0.8mm]
-        \textcolor{OutOrange}{\textbf{C2}} & $\gamma=0{,}99$ & 30/60 \\[0.8mm]
-        \textcolor{Muted}{\textbf{C3}} & $\gamma=0{,}99$ & 33/60 \\[-0.6mm]
-        & \multicolumn{2}{@{}l}{\fontsize{8}{10}\selectfont\color{Muted}đổi hàm thưởng}
-      \end{tabular}\par}
-      \vspace{2.6mm}
-      \hd{Effective horizon $1/(1-\gamma)$}
-      \txt{10 bước ($\approx$ 0,7 s) so với 100 bước ($\approx$ 6,7 s): nhìn xa hơn thì phương sai của ước lượng lợi thế lớn hơn.}
+    \begin{column}{0.71\textwidth}
+      \bangcap{Các thành phần của bài toán và lý do thiết kế.}
+      \begin{bang}[1.3]
+      \begin{tabularx}{\linewidth}{@{}L{21mm}L{39mm}Y@{}}
+        \toprule
+        \textbf{Thành phần} & \textbf{Thiết kế} & \textbf{Lý do} \\ \midrule
+        Trạng thái $s_t$ & 4 ảnh xám $84\times84$ liên tiếp & Một ảnh không có vận tốc \\
+        Hành động $a_t$ & 7 tổ hợp nút, giữ 4 khung & Tập nhỏ nhất có nút lùi \\
+        Phần thưởng $r_t$ & Tiến phải, thời gian, chết, xu, hạ địch (tổng có trọng số) & Có tín hiệu ở mọi bước, còn cờ chỉ có một lần mỗi lượt \\
+        Kết thúc $Z_t$ & Chết, chạm cờ, hết giờ & Luật của trò chơi \\
+        Cắt ngắn $U_t$ & 200 bước không tiến thêm, chỉ khi huấn luyện & Giới hạn do nhóm đặt ra \\
+        \bottomrule
+      \end{tabularx}
+      \end{bang}
+      \vspace{3.5mm}
+      \para{\textbf{Mục tiêu:} cực đại $J(\theta)=\mathbb E_{\pi_\theta}\bigl[\sum_{t\ge0}\gamma^t r_t\bigr]$.\\Một màn được vượt khi chạm cờ ít nhất 16/20 lượt chấm.}
     \end{column}
   \end{columns}
-  \bottomtake{Chọn $\gamma=0{,}9$ làm cấu hình nền, dù trên GPU khoảng cách chỉ còn 50/60 so với 46/60.}
-  \source{C3 thay thưởng $\Delta x$ bằng thưởng $x$ xa nhất và cộng 10 khi chạm cờ. approxKL và tỷ lệ cắt ổn định ở cả ba cấu hình (phụ lục A2).}
 \end{frame}
 
-% ==============================================================================
-% 4. MÀN 1-2: TRANSFER                                              (Hiền Trang)
-% ==============================================================================
-\renewcommand{\sectionindex}{02}
-\begin{frame}{Màn 1-2: transfer learning từ 1-1}
-  \framesubtitle{Nạp trọng số của 1-1, đặt lại Adam và bộ đếm bước}
+% 3. ACTOR-CRITIC =============================================== (Hiền Trang)
+\begin{frame}{Chính sách, hàm giá trị và khung actor--critic}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.68\textwidth}
-      \input{hinh/m12_chuyen_giao}
+    \begin{column}{0.52\textwidth}
+      \vspace{1mm}\centering\input{hinh/actor_critic}
+      \hinhcap{Luồng dữ liệu giữa actor và critic.}
     \end{column}
-    \begin{column}{0.30\textwidth}
-      \hd{Đánh giá sau 1M bước}
-      \vspace{1mm}
-      \bignum{7/60}{lượt chạm cờ khi transfer,\\$x$ trung bình 1.808 px}
-      \vspace{4.5mm}
-      \bignum[OutOrange]{0/60}{lượt chạm cờ khi học từ đầu,\\50 lượt dừng quanh $x=978$}
+    \begin{column}{0.45\textwidth}
+      \fbody\raggedright
+      Chính sách (actor)
+      \[ \pi_\theta(a\mid s)=\text{softmax}\bigl(z_\theta(s)\bigr)_a,\quad a_t\sim\pi_\theta(\cdot\mid s_t) \]
+      Hàm giá trị (critic)
+      \[ V_\theta(s)\approx\mathbb E_{\pi_\theta}\bigl[\textstyle\sum_{l\ge0}\gamma^l r_{t+l}\mid s_t=s\bigr] \]
+      Gradient chính sách
+      \[ \nabla_\theta J\propto\mathbb E_{\pi_\theta}\bigl[A_t\,\nabla_\theta\log\pi_\theta(a_t\mid s_t)\bigr] \]
     \end{column}
   \end{columns}
-  \bottomtake{Transfer giúp đi xa gần gấp đôi, nhưng 7/60 vẫn rất thấp. \textbf{53 lượt thua dừng ở đâu?}}
-  \source{Nhánh transfer đã có 1M bước huấn luyện trên 1-1; trục hoành chỉ tính bước trên 1-2. Hai nhánh cùng chạy trên GPU T4.}
-\end{frame}
-
-% ==============================================================================
-% 5. MÀN 1-2: VỊ TRÍ THUA                                          (Khánh Linh)
-% ==============================================================================
-\begin{frame}{Màn 1-2: 15 lượt hết giờ ở cùng một điểm}
-  \framesubtitle{60 lượt đánh giá của mô hình transfer, mốc 1M bước}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.65\textwidth}
-      \input{hinh/m12_vi_tri}
-    \end{column}
-    \begin{column}{0.33\textwidth}
-      \hd{Nóc ống thoát, $x=2.674$}
-      \vspace{0.6mm}
-      \input{hinh/m12_khung_ong}
-    \end{column}
-  \end{columns}
-  \bottomtake{Mario đứng trên nóc ống cho tới hết giờ, khoảng 2.000 bước mỗi lượt. Muốn thoát phải \textbf{lùi trái}, nhưng chính sách không làm vậy.}
-\end{frame}
-
-% ==============================================================================
-% 6. MÀN 1-2: PHÂN BỐ HÀNH ĐỘNG                                    (Khánh Linh)
-% ==============================================================================
-\begin{frame}{Màn 1-2: hành động cần thiết gần như biến mất}
-  \framesubtitle{Phân bố hành động của mô hình 1M khi đứng trên nóc ống}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.68\textwidth}
-      \input{hinh/m12_hanh_dong}
-    \end{column}
-    \begin{column}{0.30\textwidth}
-      \vspace{0.6mm}
-      \bignum[AccentRed!85!black]{0,12\%}{xác suất lùi trái, tức khoảng\\2 lần bấm trong cả lượt kẹt}
-      \vspace{3mm}
-      \bignum{1,67 nat}{entropy, gần mức tối đa\\của 6 nút còn lại ($\ln 6=1{,}79$)}
-      \vspace{3mm}
-      \bignum{$\boldsymbol{-}$0,01}{giá trị $V_\theta(s)$ tại điểm kẹt}
-    \end{column}
-  \end{columns}
-  \bottomtake{Entropy cao vẫn có thể che mất một hành động đã ngừng được thăm dò. Nguyên nhân có thể là thưởng $\Delta x$ phạt mọi bước lùi.}
-\end{frame}
-
-% ==============================================================================
-% 7. CẮT NGẮN VÀ CỜ Z, U                                           (Khánh Linh)
-% ==============================================================================
-\begin{frame}{Cắt ngắn lượt đứng yên, giữ lại bootstrap}
-  \framesubtitle{Chỉ bật khi huấn luyện; phần thưởng và siêu tham số giữ nguyên}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.60\textwidth}
-      \vspace{1.5mm}
-      \input{hinh/co_z_u}
-    \end{column}
-    \begin{column}{0.38\textwidth}
-      \hd{Vì sao cần cắt}
-      \txt{PPO học từ đoạn thu (rollout) 256 bước. Một lượt kẹt lấp đầy hơn 6 đoạn liên tiếp của một môi trường bằng mẫu lặp.}
-      \vspace{3.4mm}
-      \hd{Mô phỏng trên 60 lượt mốc 1M}
-      \vspace{0.6mm}
-      \bignum{$\boldsymbol{-}$57,5\% số bước}{từ 36.498 xuống 15.522 bước,\\vẫn giữ đủ 7 lượt chạm cờ}
-    \end{column}
-  \end{columns}
-  \bottomtake{Gán nhầm $U_t$ thành $Z_t$ sẽ xóa phần bootstrap và dạy Critic rằng đứng yên cũng tệ như chết.}
-\end{frame}
-
-% ==============================================================================
-% 8. ABLATION 1/2                                                  (Khánh Linh)
-% ==============================================================================
-\begin{frame}{Ablation: nhánh có cắt đạt 0,80 sớm hơn}
-  \framesubtitle{Cùng checkpoint 1M, cùng GPU và siêu tham số; chỉ bật hoặc tắt cắt 200 bước}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.67\textwidth}
-      \input{hinh/m12_ablation_hoc}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \hd{Lần đầu đạt 0,80}
-      {\bodysize\begin{tabular}{@{}p{11mm}>{\raggedleft\arraybackslash}p{11mm}>{\raggedleft\arraybackslash}p{13mm}@{}}
-        & \textcolor{Navy}{\textbf{Cắt}} & \textcolor{OutOrange}{\textbf{Không}} \\[0.8mm]
-        Seed 1 & \textbf{1,23M} & 1,52M \\[0.8mm]
-        Seed 2 & \textbf{1,27M} & 1,37M
-      \end{tabular}\par}
-      \vspace{4mm}
-      \hd{Số bước mỗi lượt}
-      {\bodysize\begin{tabular}{@{}p{11mm}>{\raggedleft\arraybackslash}p{11mm}>{\raggedleft\arraybackslash}p{13mm}@{}}
-        Seed 1 & \textbf{257} & 632 \\[0.8mm]
-        Seed 2 & \textbf{257} & 468
-      \end{tabular}\par}
-      \vspace{1mm}
-      \smalltxt{trung bình trong đoạn 1 đến 1,25M}
-    \end{column}
-  \end{columns}
-  \bottomtake{Lượt ngắn hơn nên học nhanh hơn ở giai đoạn đầu. Tính theo mốc \emph{giữ vững} trên 0,80 thì hai seed chưa thống nhất.}
-\end{frame}
-
-% ==============================================================================
-% 9. ABLATION 2/2                                                  (Khánh Linh)
-% ==============================================================================
-\begin{frame}{Ablation: khác biệt chỉ rõ ở mốc 3 triệu bước}
-  \framesubtitle{Gộp 2 seed, mỗi seed 60 lượt đánh giá; thanh dọc là khoảng tin cậy Wilson 95\%}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.62\textwidth}
-      \input{hinh/m12_ablation_cot}
-    \end{column}
-    \begin{column}{0.36\textwidth}
-      \vspace{0.6mm}
-      \bignum{$\boldsymbol{+}$9,2 điểm \%}{ở mốc 3M, Fisher $p=0{,}04$;\\gộp cả hai mốc thì $p=0{,}15$}
-      \vspace{5mm}
-      \bignum{0/120}{lượt kẹt tại $x=2.674$ ở mốc 3M,\\\textbf{ở cả hai nhánh}}
-      \vspace{2.4mm}
-      \txt{Tác tử học đi thẳng vào miệng ống, vẫn gần như không lùi.}
-    \end{column}
-  \end{columns}
-  \bottomtake{Xu hướng nhất quán ở 2 seed, chưa đủ để khẳng định. Lỗi kẹt tự hết khi học thêm, kể cả khi không cắt.}
-\end{frame}
-
-% ==============================================================================
-% 10. PHỔ CHUYỂN GIAO                                                 (Vân Anh)
-% ==============================================================================
-\renewcommand{\sectionindex}{03}
-\begin{frame}{Cùng công thức trên năm màn đích}
-  \framesubtitle{Transfer learning kết hợp cắt lượt đứng yên 200 bước}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.64\textwidth}
-      \input{hinh/pho_chuyen_giao}
-    \end{column}
-    \begin{column}{0.34\textwidth}
-      \vspace{1mm}
-      \txt{\textcolor{Navy}{\faCheckCircle}\enspace\textbf{Vượt ngưỡng}}
-      \smalltxt{\texttt{5-1}, \texttt{1-2}, \texttt{3-2}: lối đi chủ yếu sang phải, giống màn nguồn}
-      \vspace{3.6mm}
-      \txt{\textcolor{OutOrange}{\faHammer}\enspace\textbf{Dừng ở 73\%}}
-      \smalltxt{\texttt{7-1}: Hammer Bros ném búa theo quỹ đạo ngẫu nhiên}
-      \vspace{3.6mm}
-      \txt{\textcolor{AccentRed}{\faBan}\enspace\textbf{Negative transfer}}
-      \smalltxt{\texttt{4-2}: địa hình buộc phải lùi lại}
-    \end{column}
-  \end{columns}
-  \bottomtake{Zero-shot từ \texttt{1-1} đạt 0/20 ở cả năm màn đã thử (\texttt{3-2}, \texttt{5-1}, \texttt{6-2}, \texttt{7-1}, \texttt{8-1}): bắt buộc phải fine-tune trên màn đích.}
-  \source{5-1, 3-2, 7-1 transfer từ 1-1 (CPU); 1-2 từ 1-1 (GPU), bật cắt lượt từ mốc 1M; 4-2 từ 1-2 mốc 3M.}
-\end{frame}
-
-% ==============================================================================
-% 11. HAI GIỚI HẠN                                                    (Vân Anh)
-% ==============================================================================
-\begin{frame}{Hai giới hạn của công thức}
-  \framesubtitle{Thiếu bộ nhớ ở 7-1, thiên kiến tiến phải ở 4-2}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \hd{7-1: bốn khung không đủ tính Markov}
-      \vspace{0.8mm}
-      \input{hinh/gioi_han_bua}\par
-      \vspace{1mm}
-      \txt{Bốn khung cho biết vận tốc, nhưng không đủ để đoán một quỹ đạo búa kéo dài.}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \hd{4-2: cả 60 lượt dừng tại $x=1.234$}
-      \vspace{0.8mm}
-      \input{hinh/gioi_han_tran}\par
-      \vspace{1mm}
-      \txt{Muốn qua ống phải lùi lại, leo lên khối phía trên, ngược thiên kiến tiến phải từ hai màn nguồn.}
-    \end{column}
-  \end{columns}
-  \bottomtake{Hướng xử lý tương ứng: thêm bộ nhớ (RNN) cho \texttt{7-1}, thêm thưởng thăm dò cho \texttt{4-2}.}
-  \source{Trái: hình minh họa; đây là cách giải thích của nhóm, chưa có thí nghiệm tách riêng nguyên nhân. Phải: khung hình NES thật.}
-\end{frame}
-
-% ==============================================================================
-% 12. KẾT QUẢ CHÍNH THỨC                                              (Vân Anh)
-% ==============================================================================
-\renewcommand{\sectionindex}{04}
-\begin{frame}{Kết quả chính thức: cả ba màn đều vượt ngưỡng}
-  \framesubtitle{Giao thức chấm: 20 lượt với seed 2026, ngưỡng 16/20}
-  \begin{center}
-    \begin{tikzpicture}
-      \node[box,minimum width=44mm,minimum height=8.6mm] (a) at (0,0) {\textcolor{Navy}{\faSearch}\; Chọn trên 60 lượt phát triển};
-      \node[box,minimum width=44mm,minimum height=8.6mm] (b) at (51mm,0) {\textcolor{Navy}{\faLock}\enspace Khóa checkpoint mỗi màn};
-      \node[outbox,minimum width=44mm,minimum height=8.6mm] (c) at (102mm,0) {\textcolor{OutOrange}{\faFlagCheckered}\enspace Chạy \texttt{seed 2026} một lần};
-      \draw[arr] (a) -- (b); \draw[arr] (b) -- (c);
-    \end{tikzpicture}
-  \end{center}
-  \vspace{2.2mm}
-  {\fontsize{10}{12.6}\selectfont\renewcommand{\arraystretch}{1.42}
-  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrrr>{\color{Muted}}r@{}}
+  \vspace{3mm}
+  \bangcap{Vì sao cần cả hai thành phần.}
+  \begin{bang}
+  \begin{tabularx}{\textwidth}{@{}L{24mm}Y@{}}
     \toprule
-    \textbf{\color{Navy}Màn} & \textbf{\color{Navy}Vai trò} & \textbf{\color{Navy}Số bước} & \textbf{\color{Navy}Phát triển} & \textbf{\color{Navy}Seed 2026} & \textbf{\color{Navy}Wilson 95\%} \\
-    \midrule
-    \texttt{1-1} & Bắt buộc & 1,0M & 55/60 & \textbf{\color{Navy}\fontsize{13}{13}\selectfont 19/20} & 76,4 đến 99,1 \\
-    \texttt{1-2} & Thưởng, trong danh sách & 3,0M & 57/60 & \textbf{\color{Navy}\fontsize{13}{13}\selectfont 20/20} & 83,9 đến 100 \\
-    \texttt{5-1} & Thưởng, ngoài danh sách & 5,0M & 59/60 & \textbf{\color{Navy}\fontsize{13}{13}\selectfont 19/20} & 76,4 đến 99,1 \\
+    Chỉ có actor & Lợi tức Monte Carlo có phương sai lớn và phải chờ hết lượt, có lượt dài tới 2.000 bước \\
+    Chỉ có critic & Chính sách tham lam là tất định, trong khi giao thức chấm lấy mẫu từ một phân phối \\
     \bottomrule
-  \end{tabularx}\par}
-  \bottomtake{Với 20 lượt, cận dưới ở \texttt{1-1} và \texttt{5-1} là 76,4\%. Trên 60 lượt phát triển, cận dưới của cả ba màn đều trên 80\%.}
-  \source{Số bước tính trên màn đích; 1-2 và 5-1 có thêm 1,0M bước trên 1-1. Wilson 95\% tính theo \% trên 20 lượt seed 2026.}
+  \end{tabularx}
+  \end{bang}
 \end{frame}
 
-% ==============================================================================
-% 13. DEMO                                                            (Vân Anh)
-% Đặt video vào video/1-2.mp4 và video/5-1.mp4; ảnh đại diện (nếu có) vào
-% hinh/demo_1-2.png và hinh/demo_5-1.png. Bấm vào ảnh để mở video.
-% ==============================================================================
-\newcommand{\demopanel}[3]{%
-  \href{run:video/#1.mp4}{%
-  \begin{tikzpicture}
-    \node[minimum width=69mm,minimum height=44mm,inner sep=0pt,fill=DeepNavy] (p) {};
-    \IfFileExists{hinh/demo_#1.png}{%
-      \begin{scope}\clip (p.south west) rectangle (p.north east);
-        \node[inner sep=0pt] at (p.center) {\includegraphics[width=68mm]{demo_#1.png}};\end{scope}}{}
-    \node[text=white,font=\fontsize{30}{30}\selectfont] at (p.center) {\faPlayCircle};
-    \node[anchor=north west,text=white,font=\bfseries\fontsize{10}{12}\selectfont,fill=DeepNavy,inner sep=1.4mm] at (p.north west) {Màn #1};
-    \node[anchor=south east,text=white,font=\fontsize{8.4}{10}\selectfont,fill=DeepNavy,inner sep=1.4mm] at (p.south east) {#2};
-  \end{tikzpicture}}\par\vspace{1.4mm}\txt{#3}}
-\begin{frame}{Demo trên seed 2026}
-  \framesubtitle{Đúng checkpoint đã nộp, tắt mọi mẹo huấn luyện}
-  \vspace{1mm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \demopanel{1-2}{19 giây}{\textbf{Chú ý đoạn cuối:} Mario đi thẳng vào miệng ống, không nhảy lên nóc.}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \demopanel{5-1}{22 giây}{\textbf{Chú ý nhịp nhảy:} né đạn Bullet Bill và nhóm quái dày trên đường tới cờ.}
-    \end{column}
-  \end{columns}
+% 4. LỰA CHỌN THUẬT TOÁN ======================================== (Hiền Trang)
+\renewcommand{\sectionindex}{02}
+\begin{frame}{Lựa chọn thuật toán}
+  \para{Bài toán đặt ra ba yêu cầu: (i) dùng lại được mẫu, vì trình giả lập trên CPU chiếm phần lớn thời gian; (ii) học một chính sách ngẫu nhiên; (iii) cho phép actor và critic dùng chung mạng xử lý ảnh.}
+  \vspace{3mm}
+  \bangcap{Đối chiếu năm phương pháp theo ba yêu cầu.}
+  \begin{bang}[1.5]
+  \begin{tabularx}{\textwidth}{@{}L{24mm}L{24mm}L{22mm}L{26mm}Y@{}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{(i) Dùng lại mẫu} & \textbf{(ii) Chính sách} & \textbf{(iii) Dùng chung} & \textbf{Hạn chế} \\ \midrule
+    DQN [2] & Nhiều lần & Tham lam & Không có actor & Cần khoảng 7 GB bộ nhớ \\
+    REINFORCE [3] & Một lần & Ngẫu nhiên & Không có critic & Phương sai lớn \\
+    A2C [4] & Một lần & Ngẫu nhiên & Có & Tốn mẫu \\
+    TRPO [5] & Một lần & Ngẫu nhiên & Không tương thích & Tối ưu bậc hai, phức tạp \\
+    \textbf{PPO-Clip} [6] & \textbf{4 epoch} & \textbf{Ngẫu nhiên} & \textbf{Có} & KL chỉ bị hạn chế gián tiếp \\
+    \bottomrule
+  \end{tabularx}
+  \end{bang}
+  \vspace{2mm}
+  \ghichu{Đề bài quy định dùng PPO; bảng cho thấy vì sao thuật toán này phù hợp với bài toán.}
 \end{frame}
 
-% ==============================================================================
-% 14. KẾT LUẬN                                                        (Vân Anh)
-% ==============================================================================
-\begin{frame}{Kết luận}
-  \framesubtitle{Trả lời câu hỏi đầu bài: cần gì để qua màn khác, và dừng ở đâu}
+% 5. KIẾN TRÚC MẠNG ============================================= (Hiền Trang)
+\begin{frame}{Kiến trúc mạng}
+  \giua{\input{hinh/kien_truc}}
+  \hinhcap{Mạng actor--critic dùng chung thân tích chập, 1.688.232 tham số.}
+  \vspace{1.5mm}
+  \bangcap{Các lựa chọn kiến trúc.}
+  \begin{bang}[1.3]
+  \begin{tabularx}{\textwidth}{@{}L{37mm}L{33mm}Y@{}}
+    \toprule
+    \textbf{Lựa chọn} & \textbf{Phương án khác} & \textbf{Lý do} \\ \midrule
+    Chung thân mạng & Hai mạng riêng & Cần cùng đặc trưng ảnh; thân chiếm 99,8\% tham số \\
+    Chồng 4 khung & Mạng hồi quy & Đủ suy ra vận tốc; các mẫu rời nhau, xáo được \\
+    Ba lớp tích chập & IMPALA-CNN [7] & Đã vượt ngưỡng ở bốn màn \\
+    Đầu actor nhân 0,01 [8] & Khởi tạo thông thường & Chính sách ban đầu gần đều, entropy xấp xỉ $\ln 7$ \\
+    \bottomrule
+  \end{tabularx}
+  \end{bang}
+\end{frame}
+
+% 6. MẪU VÀ ĐOẠN THU ============================================ (Khánh Linh)
+\begin{frame}{Mẫu dữ liệu và đoạn thu}
+  \giua{\input{hinh/doan_thu}}
+  \hinhcap{Một đoạn thu gồm 16 môi trường $\times$ 256 bước, tức 4.096 mẫu, và một vòng lặp PPO.}
+  \vspace{2mm}
+  \bangcap{Vai trò của từng phần tử trong mẫu.}
+  \begin{bang}[1.38]
+  \begin{tabularx}{\textwidth}{@{}L{44mm}Y@{}}
+    \toprule
+    $s_t,\ a_t$ & Tính lại $\pi_\theta(a_t\mid s_t)$ và $V_\theta(s_t)$ ở mỗi lần cập nhật \\
+    $r_t,\ Z_t,\ U_t,\ \Vold(s_t)$ & Tính lợi thế và mục tiêu của critic, tách ranh giới giữa hai lượt \\
+    $\log\piold(a_t\mid s_t)$ & Mẫu số của tỷ số xác suất $\rho_t$; ghi lúc thu vì mạng sẽ thay đổi \\
+    \bottomrule
+  \end{tabularx}
+  \end{bang}
+  \vspace{2.5mm}
+  \para{Mười sáu môi trường song song làm giảm tương quan giữa các mẫu mà không cần bộ nhớ phát lại.}
+\end{frame}
+
+% 7. GAE VÀ RANH GIỚI LƯỢT ====================================== (Khánh Linh)
+\begin{frame}{Ước lượng lợi thế và ranh giới lượt}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.51\textwidth}
-      \hd{Ba điều rút ra}
-      \vspace{0.6mm}
-      \begin{bul}[2.6mm]
-        \item \textbf{Qua được} màn cùng lối đi sang phải nhờ transfer, fine-tune và cắt lượt đứng yên: \texttt{1-2}, \texttt{5-1}, \texttt{3-2}.
-        \item \textbf{Dừng lại} khi cần nhớ quá 4 khung (\texttt{7-1}) hoặc cần lùi lại (\texttt{4-2}).
-        \item \textbf{Soi xác suất từng hành động} cho thấy điểm nghẽn mà entropy che mất.
-      \end{bul}
+    \begin{column}{0.50\textwidth}
+      \fbody\raggedright
+      Ước lượng lợi thế tổng quát (GAE) [9]
+      \[ \delta_t=r_t+\gamma V_t^{\sub{next}}-\Vold(s_t) \]
+      \[ A_t=\delta_t+\gamma\lambda\,(1-d_t)\,A_{t+1},\quad d_t=Z_t\lor U_t \]
+      $\lambda=0{,}95$ cân bằng giữa TD một bước (chệch) và Monte Carlo (phương sai lớn).
     \end{column}
     \begin{column}{0.46\textwidth}
-      \hd{Hạn chế và bước tiếp theo}
-      \vspace{1.4mm}
-      {\fontsize{9}{11.4}\selectfont\renewcommand{\arraystretch}{1.5}
-      \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X@{\hspace{2mm}}c@{\hspace{2mm}}>{\raggedright\arraybackslash}X@{}}
+      \bangcap{Giá trị kế tiếp theo lý do dừng.}
+      \begin{bang}[1.38]
+      \begin{tabularx}{\linewidth}{@{}Yl@{}}
         \toprule
-        Ablation mới có 2 seed & \textcolor{Navy}{\faArrowRight} & Lặp lại trên nhiều seed \\
-        \texttt{3-2}, \texttt{5-1} chưa so với học từ đầu & \textcolor{Navy}{\faArrowRight} & Bổ sung nhánh đối chiếu \\
-        Chỉ thấy 4 khung & \textcolor{Navy}{\faArrowRight} & IMPALA-CNN và RNN \\
-        Ngừng thăm dò hướng lùi & \textcolor{Navy}{\faArrowRight} & Thưởng thăm dò \\
+        \textbf{Trường hợp} & $V_t^{\sub{next}}$ \\ \midrule
+        Kết thúc, $Z_t=1$ & $0$ \\
+        Cắt ngắn, $U_t=1$ & $\Vold(s_t^{\sub{final}})$ \\
+        Còn lại & $\Vold(s_{t+1})$ \\
         \bottomrule
-      \end{tabularx}\par}
+      \end{tabularx}
+      \end{bang}
     \end{column}
   \end{columns}
-  \bottomtake{\textbf{Cảm ơn thầy cô và các bạn đã lắng nghe.} Nhóm sẵn sàng trả lời câu hỏi.}
+  \vspace{4mm}
+  \bangcap{Ba cách xử lý lượt đứng yên (khoảng 1.700 bước, hơn sáu đoạn thu của một môi trường).}
+  \begin{bang}[1.42]
+  \begin{tabularx}{\textwidth}{@{}L{57mm}Y@{}}
+    \toprule
+    \textbf{Phương án} & \textbf{Hệ quả} \\ \midrule
+    Phạt khi đứng yên & Đổi hàm thưởng, tức là đổi bài toán \\
+    Dừng và coi là kết thúc, $Z_t=1$ & Critic coi đứng yên tệ như chết, theo bộ đếm không có trong ảnh \\
+    \textbf{Cắt ngắn và giữ bootstrap}, $U_t=1$ [10] & Chỉ đổi phân bố dữ liệu; mục tiêu của critic vẫn nhất quán \\
+    \bottomrule
+  \end{tabularx}
+  \end{bang}
+\end{frame}
+
+% 8. HÀM MỤC TIÊU PPO =========================================== (Khánh Linh)
+\begin{frame}{Hàm mục tiêu PPO}
+  \fbody\vspace{-5mm}
+  \[ L(\theta)=\underbrace{-\widehat{\mathbb E}\bigl[\min\bigl(\rho_t\hat A_t,\ \text{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\bigr)\bigr]}_{\text{\fsmall actor}}
+     +\underbrace{c_v\,\widehat{\mathbb E}\bigl[(V_\theta(s_t)-V_t^{\sub{targ}})^2\bigr]}_{\text{\fsmall critic}}
+     -\underbrace{c_e\,\widehat{\mathbb E}\bigl[H(\pi_\theta)\bigr]}_{\text{\fsmall entropy}} \]
+  \para{với $\rho_t=\pi_\theta(a_t\mid s_t)/\piold(a_t\mid s_t)$ và $\hat A_t$ là lợi thế đã chuẩn hóa.}
+  \vspace{4mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \centering\input{hinh/muc_tieu_cat}
+      \hinhcap{Mục tiêu của một mẫu; nét đứt: không cắt.}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \bangcap{Vai trò của từng số hạng.}
+      \begin{bang}[1.42]
+      \begin{tabularx}{\linewidth}{@{}L{21mm}Y@{}}
+        \toprule
+        Phép cắt\newline $\epsilon=0{,}2$ & Giữ $\pi_\theta$ gần $\piold$, nơi $\hat A_t$ còn đáng tin, để dùng lại mẫu trong 4 epoch \\
+        Critic\newline $c_v=0{,}25$ & Hạn chế ảnh hưởng của critic lên thân mạng dùng chung \\
+        Entropy\newline $c_e=0{,}01$ & Giữ chính sách đủ ngẫu nhiên để thăm dò \\
+        \bottomrule
+      \end{tabularx}
+      \end{bang}
+    \end{column}
+  \end{columns}
+  \vfill
+  \para{Trên màn 1-1, approxKL nằm trong 0,004--0,012 nat và tỷ lệ cắt trong 0,04--0,13.}
+  \vspace{3mm}
+\end{frame}
+
+% 9. CÁC LỰA CHỌN THEO THỰC NGHIỆM ============================== (Khánh Linh)
+\renewcommand{\sectionindex}{03}
+\begin{frame}{Các lựa chọn theo kết quả thực nghiệm}
+  \vspace{3mm}
+  \bangcap{Số lượt chạm cờ trên 60 lượt sau 1 triệu bước (được chọn / thay thế), mỗi cấu hình một lần chạy.}
+  \begin{bang}[1.7]
+  \begin{tabularx}{\textwidth}{@{}L{37mm}L{26mm}L{33mm}cY@{}}
+    \toprule
+    \textbf{Yếu tố} & \textbf{Được chọn} & \textbf{Thay thế} & \textbf{Số lượt} & \textbf{Nhận định} \\ \midrule
+    Hệ số chiết khấu, CPU & $\gamma=0{,}9$ & $\gamma=0{,}99$ & 55 / 30 & Tốt hơn rõ \\
+    Hệ số chiết khấu, GPU & $\gamma=0{,}9$ & $\gamma=0{,}99$ & 50 / 46 & Cùng chiều, lệch nhỏ \\
+    Hàm thưởng, $\gamma=0{,}99$ & $\Delta x$ mỗi bước & Mốc xa nhất, thưởng cờ & 30 / 33 & Không khác biệt rõ \\
+    Khởi tạo màn 1-2 & Trọng số từ 1-1 & Ngẫu nhiên & 7 / 0 & Đi xa hơn \\
+    \bottomrule
+  \end{tabularx}
+  \end{bang}
+  \vspace{5mm}
+  \para{Cấu hình chung cho các màn sau: $\gamma=0{,}9$, hàm thưởng gốc, học chuyển giao từ màn đã vượt.}
+\end{frame}
+
+% 10. CHẨN ĐOÁN MÀN 1-2 ========================================= (Vân Anh)
+\begin{frame}{Chẩn đoán thất bại trên màn 1-2}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \input{hinh/m12_hanh_dong}
+      \hinhcap{Chính sách tại điểm kẹt $x=2.674$ (25.117 bước).}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \centering
+      \includegraphics[width=0.80\linewidth]{khung_1-2.png}
+      \hinhcap{Điểm kẹt trên nóc ống thoát.}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \para{Sau 1 triệu bước, 15/60 lượt dừng tại đây tới khi hết giờ. Muốn thoát phải lùi trái, nhưng xác suất lùi chỉ còn 0,12\%.}
+  \vspace{1.5mm}
+  \para{Entropy vẫn là 1,67 nat, gần mức tối đa $\ln6=1{,}79$ của sáu hành động còn lại, nên không phát hiện được một hành động đã ngừng được thăm dò.}
+\end{frame}
+
+% 11. ĐỐI CHỨNG CẮT NGẮN ======================================== (Vân Anh)
+\begin{frame}{Đối chứng: cắt ngắn lượt đứng yên}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \input{hinh/m12_doi_chung}
+      \hinhcap{Màn 1-2, 120 lượt mỗi cột, Wilson 95\%.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \bangcap{Hai nhánh chỉ khác việc cắt lượt.}
+      \begin{bang}[1.42]
+      \begin{tabularx}{\linewidth}{@{}Yrr@{}}
+        \toprule
+        & \textbf{Không cắt} & \textbf{Cắt 200} \\ \midrule
+        Lần đầu đạt 0,80, seed 1 & 1,52M & 1,23M \\
+        Lần đầu đạt 0,80, seed 2 & 1,37M & 1,27M \\
+        Số bước mỗi lượt, seed 1 & 632 & 257 \\
+        Số bước mỗi lượt, seed 2 & 468 & 257 \\
+        Lượt kẹt ở mốc 3M & 0/120 & 0/120 \\
+        \bottomrule
+      \end{tabularx}
+      \end{bang}
+      \vspace{1.5mm}
+      \ghichu{Số bước mỗi lượt tính trong đoạn 1--1,25M.}
+    \end{column}
+  \end{columns}
+  \vspace{3mm}
+  \para{Cắt ngắn giúp đạt ngưỡng sớm hơn ở cả hai seed. Chênh lệch ở mốc 3 triệu bước ($p=0{,}04$) mới là một xu hướng: gộp hai mốc thì $p=0{,}15$, và mỗi nhánh chỉ có hai lần huấn luyện.}
+\end{frame}
+
+% 12. PHẠM VI VÀ GIỚI HẠN ======================================= (Vân Anh)
+\renewcommand{\sectionindex}{04}
+\begin{frame}{Phạm vi và giới hạn của thiết kế}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.57\textwidth}
+      \input{hinh/pho_chuyen_giao}
+      \hinhcap{Kết quả sau học chuyển giao, 60 lượt mỗi màn; trong ngoặc là số bước, nét đứt là ngưỡng 80\%.}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \fbody\raggedright
+      \textbf{Màn 7-1: quan sát không đủ.} Búa bay theo quỹ đạo ngẫu nhiên và kéo dài, còn bốn khung chỉ bao phủ khoảng 0,27 giây. Trạng thái nhiều khả năng không còn tính Markov.\par
+      \vspace{4mm}
+      \textbf{Màn 4-2: thăm dò không đủ.} Phải lùi lại để leo lên phía trên khối trần thấp, ngược với hướng được thưởng ở hai màn nguồn. Cả 60 lượt dừng tại $x=1.234$.\par
+    \end{column}
+  \end{columns}
+  \vspace{4mm}
+  \para{Thiết kế hiện tại phù hợp với các màn có lối đi chủ yếu sang phải và không cần nhớ lâu.}
+\end{frame}
+
+% 13. KẾT QUẢ CHÍNH THỨC VÀ DEMO ================================ (Vân Anh)
+\begin{frame}{Kết quả chính thức}
+  \vspace{3mm}
+  \bangcap{Chấm một lần duy nhất với seed 2026, 20 lượt mỗi màn, sau khi đã khóa checkpoint.}
+  \begin{bang}[1.75]
+  \begin{tabularx}{\textwidth}{@{}Yccccl@{}}
+    \toprule
+    \textbf{Màn} & \textbf{Huấn luyện} & \textbf{Chạm cờ} & \textbf{Wilson 95\%} & \textbf{Bước mỗi lượt} & \textbf{Video} \\ \midrule
+    1-1 (bắt buộc) & 1 triệu bước & \textbf{19/20} & [76,4; 99,1] & 282,0 & \\
+    1-2 (thưởng) & 3 triệu bước & \textbf{20/20} & [83,9; 100] & 266,3 & \href{run:video/1-2.mp4}{1-2.mp4} \\
+    5-1 (ngoài danh sách) & 5 triệu bước & \textbf{19/20} & [76,4; 99,1] & 271,7 & \href{run:video/5-1.mp4}{5-1.mp4} \\
+    \bottomrule
+  \end{tabularx}
+  \end{bang}
+  \vspace{5mm}
+  \para{Cả ba màn vượt ngưỡng 16/20 khi tắt mọi mẹo huấn luyện. Với 20 lượt, cận dưới của 1-1 và 5-1 vẫn thấp hơn 80\% do cỡ mẫu nhỏ; trên 60 lượt phát triển, cận dưới của cả ba màn đều trên 80\%.}
+\end{frame}
+
+% 14. KẾT LUẬN ================================================== (Vân Anh)
+\begin{frame}{Kết luận}
+  \vspace{4mm}
+  \fbody\raggedright
+  \textbf{Thiết kế.} Bốn ảnh xám làm trạng thái, actor và critic dùng chung thân mạng, PPO dùng lại mỗi mẫu trong bốn epoch, GAE tách kết thúc khỏi cắt ngắn.\par
+  \vspace{5mm}
+  \textbf{Kết quả.} Vượt 1-1, 1-2 và 5-1 trong lần chấm chính thức. Cắt ngắn lượt đứng yên giúp học nhanh hơn ở giai đoạn đầu; ảnh hưởng tới kết quả cuối cần thêm seed để khẳng định.\par
+  \vspace{5mm}
+  \textbf{Giới hạn.} Nhiều khả năng bốn khung không đủ nhớ cho 7-1, và phần thưởng tiến phải làm yếu thăm dò cần cho 4-2.\par
+  \vspace{5mm}
+  \textbf{Hướng tiếp theo.} Mạng hồi quy cho 7-1, thưởng thăm dò cho 4-2, và lặp lại đối chứng trên nhiều seed hơn.\par
 \end{frame}
 
 \input{phu_luc}
-
 \end{document}

@@ -1,6 +1,7 @@
 % ==============================================================================
 % Giao diện theo template VNU-UET | Institute of Artificial Intelligence
-% (màu, font, tiêu đề, chân trang, hộp kết luận giữ như seminar_ch9.tex)
+% (màu, font, tiêu đề, chân trang giữ như seminar_ch9.tex)
+% Toàn bộ slide chỉ dùng ba cỡ chữ: tiêu đề 13pt, nội dung \fbody, bảng/hình/chú thích \fsmall.
 % ==============================================================================
 \usepackage{iftex}
 \ifPDFTeX
@@ -8,7 +9,7 @@
   \usepackage[utf8]{inputenc}
   \usepackage{lmodern}
 \else
-  \usepackage{fontspec}
+  \usepackage[no-math]{fontspec}
   \setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,
     ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]
   \setmonofont{lmmono10-regular.otf}
@@ -19,7 +20,6 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage{graphicx,booktabs,tabularx,array,amsmath,amssymb}
-\usepackage{fontawesome5}
 \graphicspath{{./}{hinh/}}
 
 \definecolor{Navy}{HTML}{00346F}
@@ -35,7 +35,9 @@
 \setbeamercolor{structure}{fg=Navy}
 \setbeamercolor{frametitle}{fg=black,bg=white}
 \setbeamercolor{footline}{fg=white,bg=Navy}
-\setbeamerfont{normal text}{size=\fontsize{9.4}{12}\selectfont}
+\newcommand{\fbody}{\fontsize{9.6}{12.8}\selectfont\abovedisplayskip=1.5mm\belowdisplayskip=1.5mm\abovedisplayshortskip=1mm\belowdisplayshortskip=1.5mm}
+\newcommand{\fsmall}{\fontsize{8.4}{10.8}\selectfont}
+\setbeamerfont{normal text}{size=\fbody}
 \setbeamerfont{footline}{size=\fontsize{6.3}{7}\selectfont,series=\bfseries}
 \setbeamersize{text margin left=7mm,text margin right=7mm}
 \setbeamertemplate{navigation symbols}{}
@@ -68,13 +70,12 @@
 \setbeamertemplate{frametitle}{%
   \vskip1mm
   \begin{tikzpicture}
-    \path[use as bounding box] (0,0) rectangle (\textwidth,12.5mm);
-    \node[anchor=west,inner sep=0pt,font=\bfseries\fontsize{11.5}{13.5}\selectfont,text=Navy] at (0,7.3mm) {\sectionindex};
-    \draw[AccentRed,line width=1.2pt] (7.8mm,6mm)--(7.8mm,11mm);
-    \draw[AccentBlue,line width=1.2pt] (7.8mm,0.6mm)--(7.8mm,6mm);
-    \node[anchor=base west,inner sep=0pt,font=\bfseries\fontsize{13}{15}\selectfont,text=DeepNavy] at (10mm,6.4mm) {\insertframetitle};
-    \node[anchor=base west,inner sep=0pt,text=Muted,font=\itshape\fontsize{8.5}{10}\selectfont] at (10mm,1.4mm) {\insertframesubtitle};
-  \end{tikzpicture}\vskip-1.2mm}
+    \path[use as bounding box] (0,0) rectangle (\textwidth,11.5mm);
+    \node[anchor=west,inner sep=0pt,font=\bfseries\fontsize{13}{15}\selectfont,text=Navy] at (0,5.8mm) {\sectionindex};
+    \draw[AccentRed,line width=1.2pt] (8.6mm,5.8mm)--(8.6mm,10.2mm);
+    \draw[AccentBlue,line width=1.2pt] (8.6mm,1.4mm)--(8.6mm,5.8mm);
+    \node[anchor=west,inner sep=0pt,font=\bfseries\fontsize{13}{15}\selectfont,text=DeepNavy] at (11mm,5.8mm) {\insertframetitle};
+  \end{tikzpicture}\vskip-0.5mm}
 
 % Số trang: slide chính đếm n / tổng, phụ lục đếm A1, A2, ...
 \newcommand{\mainframes}{14}
@@ -82,45 +83,34 @@
 \newif\ifappx \appxfalse
 \newcommand{\framelabelx}{\ifappx A\arabic{appframe}\else\insertframenumber\,/\,\mainframes\fi}
 
-% Dòng ghi chú nhỏ ngay trên chân trang
-\newcommand{\framesource}{}
-\newcommand{\source}[1]{\gdef\framesource{#1}}
 \setbeamertemplate{footline}{%
-  \hbox to\paperwidth{\hspace*{7mm}\vbox to 4.4mm{\vfil
-    \hbox{\mdseries\fontsize{6.8}{8}\selectfont\color{Muted}\framesource}\vfil}\hfil}%
-  \gdef\framesource{}\nointerlineskip
   \begin{beamercolorbox}[wd=\paperwidth,ht=2.8mm,dp=1mm,leftskip=4mm,rightskip=4mm]{footline}
     \usebeamerfont{footline}VNU University of Engineering and Technology - Institute of Artificial Intelligence\hfill\framelabelx
   \end{beamercolorbox}}
 
 % ===== MACRO NỘI DUNG =====
-\setlength{\leftmargini}{4mm}
-\newcommand{\bodysize}{\fontsize{9.4}{12.2}\selectfont}
 \AtBeginEnvironment{columns}{\par\vspace{-2.4mm}}
-\AtBeginEnvironment{center}{\setlength{\topsep}{0.8mm}\setlength{\partopsep}{0pt}}
-\newcommand{\hd}[1]{\par{\bfseries\fontsize{10}{12.4}\selectfont\color{Navy}\rule{0pt}{3.4mm}#1\par}\vspace{0.8mm}}
-\newenvironment{bul}[1][1.8mm]{\begin{itemize}\setlength{\itemsep}{#1}\bodysize}{\end{itemize}}
-\newcommand{\txt}[1]{{\bodysize\raggedright #1\par}}
-\newcommand{\smalltxt}[1]{{\fontsize{8}{10}\selectfont\color{Muted}\raggedright #1\par}}
-% Số lớn kèm chú thích
-\newcommand{\bignum}[3][Navy]{{\bfseries\fontsize{19}{21}\selectfont\color{#1}#2\par}\vspace{0.4mm}{\fontsize{8.4}{10.4}\selectfont\color{Muted}\raggedright #3\par}}
-% Hộp kết luận có vạch đỏ bên trái, ghim sát đáy slide
-\newcommand{\takeaway}[1]{\par\noindent\begin{tikzpicture}
-    \node[fill=PaleBlue,inner xsep=3mm,inner ysep=1.7mm,text width=\dimexpr\linewidth-6mm\relax,
-      align=left,text=Navy,font=\bodysize,outer sep=0pt] (t) {#1};
-    \fill[AccentRed] (t.north west) rectangle ([xshift=1mm]t.south west);
-  \end{tikzpicture}\par}
-\newcommand{\bottomtake}[1]{\par\vspace{0pt plus 1filll}\takeaway{#1}}
-\newcommand{\bt}[1]{\textbf{\color{DeepNavy}#1}}
+\AtBeginEnvironment{center}{\setlength{\topsep}{0.6mm}\setlength{\partopsep}{0pt}}
+\setlength{\tabcolsep}{1.5mm}
+\newcommand{\giua}[1]{{\centering #1\par}}
+\newcommand{\para}[1]{{\fbody\raggedright #1\par}}
+\newcommand{\ghichu}[1]{{\fsmall\raggedright\color{Muted}#1\par}}
+% Chú thích đánh số như báo cáo: hình ở dưới, bảng ở trên
+\newcounter{hinhso}\newcounter{bangso}
+\newcommand{\hinhcap}[1]{\stepcounter{hinhso}{\par\vspace{0.6mm}\fsmall\centering\textbf{Hình \arabic{hinhso}.} #1\par}}
+\newcommand{\bangcap}[1]{\stepcounter{bangso}{\fsmall\raggedright\textbf{Bảng \arabic{bangso}.} #1\par}\vspace{1mm}}
+\newenvironment{bang}[1][1.32]{\par\fsmall\renewcommand{\arraystretch}{#1}}{\par}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\sub}[1]{\text{\fontsize{6.4}{7}\selectfont #1}}
+\newcommand{\Vold}{V_{\sub{old}}}
+\newcommand{\piold}{\pi_{\sub{old}}}
 
 % ===== KIỂU SƠ ĐỒ & BIỂU ĐỒ =====
 \tikzset{
-  box/.style={draw=Navy!45,fill=PaleBlue!70,rounded corners=1.4mm,align=center,
-    font=\fontsize{8.4}{10.4}\selectfont,text=black,inner sep=1.4mm},
-  outbox/.style={box,draw=OutOrange,line width=0.8pt,fill=orange!10},
-  arr/.style={-{Stealth[length=2mm]},draw=Navy!60,line width=0.7pt},
-  lab/.style={font=\fontsize{8}{9.6}\selectfont},
-  mut/.style={lab,text=Muted}
+  box/.style={draw=Navy!60,line width=0.5pt,fill=white,align=center,font=\fsmall,inner sep=1.6mm},
+  arr/.style={-{Stealth[length=1.9mm]},draw=Navy!70,line width=0.6pt},
+  lab/.style={font=\fsmall,align=center,text=black},
 }
 \pgfplotsset{
   deck/.style={
@@ -128,10 +118,9 @@
     axis line style={draw=black!60,line width=0.4pt},
     tick style={draw=black!60,line width=0.4pt},
     ymajorgrids=true,grid style={dotted,black!25},
-    label style={font=\fontsize{8}{9.6}\selectfont,text=Muted},
-    tick label style={font=\fontsize{8}{9.6}\selectfont},
-    title style={font=\bfseries\fontsize{8.8}{10.6}\selectfont,text=Navy},
-    legend style={font=\fontsize{8}{9.6}\selectfont,draw=none,fill=none,
+    label style={font=\fsmall},
+    tick label style={font=\fsmall},
+    legend style={font=\fsmall,draw=none,fill=none,
       /tikz/every even column/.append style={column sep=2mm}},
     legend cell align=left,
     tick pos=left,
@@ -142,4 +131,4 @@
   },
   swatch/.style={legend image code/.code={\fill[##1] (0mm,-0.8mm) rectangle (2.4mm,1mm);}}
 }
-\hypersetup{colorlinks=true,urlcolor=Navy,linkcolor=Navy}
+\hypersetup{colorlinks=true,urlcolor=Navy,linkcolor=Navy,runcolor=Navy,filecolor=Navy}

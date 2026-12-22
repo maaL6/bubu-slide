@@ -1,0 +1,32 @@
+\documentclass[tikz,border=2pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[
+  lb/.style={font=\scriptsize, text=ink, align=center},
+  bx/.style={draw=muted, line width=0.5pt, fill=white, align=center, font=\footnotesize, inner sep=4pt, minimum height=1.0cm}]
+  \def\w{0.36}
+  % lưới đoạn thu: hàng = môi trường, cột = bước thời gian
+  \foreach \r/\n in {0/1,1/2,2/3,4/16} {
+    \foreach \c in {0,...,13} \draw[draw=rule, fill=cAf, line width=0.4pt] (\c*\w,-\r*\w) rectangle ++(\w,-\w);
+    \node[lb, anchor=east] at (-0.08,-\r*\w-0.5*\w) {$\n$};
+  }
+  \node[lb] at (7*\w,-3.42*\w) {$\cdots$};
+  % ô kết thúc Z và ô cắt ngắn U
+  \foreach \c/\r in {4/0,11/1,8/4} \fill[cA] (\c*\w,-\r*\w) rectangle ++(\w,-\w);
+  \foreach \c/\r in {9/2} \fill[cB] (\c*\w,-\r*\w) rectangle ++(\w,-\w);
+  % ô mẫu
+  \draw[draw=ink, line width=1pt] (13*\w,-1*\w) rectangle ++(\w,-\w);
+  \node[lb, anchor=south] at (7*\w,0.06) {bước $t = 0, \dots, 255$};
+  \node[lb, rotate=90, anchor=south] at (-0.42,-2.5*\w) {môi trường};
+  \fill[cA] (0.1,-5*\w-0.32) rectangle ++(0.2,-0.2); \node[lb, anchor=west] at (0.33,-5*\w-0.42) {kết thúc, $Z_t = 1$};
+  \fill[cB] (2.55,-5*\w-0.32) rectangle ++(0.2,-0.2); \node[lb, anchor=west] at (2.78,-5*\w-0.42) {cắt ngắn, $U_t = 1$};
+  % mẫu
+  \node[bx, anchor=west] (m) at (6.0,-2.5*\w) {một mẫu\\[1pt]$s_t,\ a_t,\ r_t,\ Z_t,\ U_t$\\$\log\pi_{\mathrm{old}}(a_t\mid s_t)$\\$V_{\mathrm{old}}(s_t)$};
+  \draw[flow] (14*\w,-1.5*\w) to[out=0,in=180] (m.west);
+  \node[bx, right=0.75cm of m] (g) {GAE\\[1pt]$A_t,\ V_t^{\mathrm{targ}}$};
+  \node[bx, right=0.75cm of g] (u) {4 epoch $\times$\\8 mini-batch\\512 mẫu};
+  \node[bx, right=0.75cm of u] (p) {$\pi_\theta,\ V_\theta$\\mới};
+  \draw[flow] (m) -- (g); \draw[flow] (g) -- (u); \draw[flow] (u) -- (p);
+  \draw[flow] (p.south) -- ++(0,-0.62) -| node[lb, pos=0.25, below] {bỏ đoạn thu cũ, thu đoạn mới bằng chính sách mới} (5.45,-5*\w-0.05) -- (14*\w+0.06,-4.6*\w);
+\end{tikzpicture}
+\end{document}

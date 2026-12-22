@@ -1,11 +1,7 @@
-% Khung cờ đích thật của NES, chồng trên ba khung xám mà tác tử nhìn thấy
+% Một khung hình NES và các ảnh xám 84x84 mà tác tử nhận được
 \begin{tikzpicture}
   \foreach \d in {3,2,1}
-    \node[inner sep=0pt,draw=white,line width=1.2pt,opacity=0.95] at (\d*4.4mm,\d*4.4mm)
+    \node[inner sep=0pt,draw=white,line width=1.2pt] at (\d*4.4mm,\d*4.4mm)
       {\includegraphics[width=36mm,height=33.75mm]{frame_gray84.png}};
   \node[inner sep=0pt,draw=white,line width=1.6pt] (f) at (0,0) {\includegraphics[width=36mm]{frame_rgb.png}};
-  \draw[Navy!35,line width=0.6pt] (f.south west) rectangle (f.north east);
-  \draw[-{Stealth[length=2.2mm]},AccentRed,line width=1.2pt,dash pattern=on 1.8mm off 1mm]
-    (-16mm,-11.4mm) .. controls (-11mm,4mm) and (-6mm,11mm) .. (-2.4mm,10.2mm);
-  \fill[AccentRed] (-16mm,-11.4mm) circle (0.9mm);
 \end{tikzpicture}

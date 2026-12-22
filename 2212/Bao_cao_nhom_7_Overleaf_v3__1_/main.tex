@@ -1,0 +1,545 @@
+% Báo cáo cuối kỳ môn Học tăng cường - Nhóm 7 (Super Mario Bros PPO)
+% Biên dịch trên Overleaf: Menu -> Compiler -> XeLaTeX -> Recompile (2 lần)
+% Các hình vẽ lại trực tiếp bằng TikZ/pgfplots (Hình 2, 3, 4) và tệp vector PDF trong hinh/.
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[left=1.85cm,right=1.85cm,top=1.65cm,bottom=1.75cm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1,T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{tgtermes}
+\else
+  \usepackage{fontspec}
+  % Gọi font theo tên tệp có sẵn trong TeX Live để số trang giống nhau trên mọi máy và trên Overleaf
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+    ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{lmmono10-regular.otf}[Scale=0.9]
+\fi
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{hinh/}}
+
+% Bảng màu và kiểu TikZ/pgfplots đồng bộ với toàn bộ hình vector
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{616E7C}
+\definecolor{rule}{HTML}{CBD2D9}
+\definecolor{paper}{HTML}{F5F7FA}
+\definecolor{cA}{HTML}{2C5F8A}   \definecolor{cAf}{HTML}{E6EEF5}
+\definecolor{cB}{HTML}{C0611F}   \definecolor{cBf}{HTML}{F8ECE3}
+\definecolor{cOk}{HTML}{2F7D5B}  \definecolor{cOkf}{HTML}{E5F2EC}
+\definecolor{cBad}{HTML}{B23A3A}
+\definecolor{cP}{HTML}{6B4FA0}   \definecolor{cPf}{HTML}{EFEAF7}
+\definecolor{cGray}{HTML}{9AA5B1}
+
+\tikzset{
+  >={Stealth[length=2.2mm,width=1.6mm]},
+  box/.style={draw=rule, line width=0.6pt, rounded corners=2.5pt, fill=white,
+              align=center, inner sep=4pt},
+  flow/.style={->, line width=0.7pt, draw=muted},
+}
+
+\pgfplotsset{
+  rpt/.style={
+    width=8.4cm, height=4.7cm, scale only axis=false,
+    axis lines*=left,
+    axis line style={draw=muted, line width=0.5pt},
+    tick style={draw=muted},
+    ticklabel style={font=\footnotesize, text=ink},
+    label style={font=\footnotesize, text=ink},
+    ymajorgrids, grid style={draw=rule, dash pattern=on 2pt off 2pt, line width=0.35pt},
+    legend style={draw=none, fill=white, fill opacity=0.88, text opacity=1, font=\footnotesize, text=ink,
+                  legend cell align=left, row sep=-1pt, inner sep=2pt},
+    every axis plot/.append style={line width=1pt},
+    /pgf/number format/use comma,
+    /pgf/number format/1000 sep={.},
+  },
+  rptsm/.style={
+    rpt,
+    width=8.2cm, height=3.55cm,
+    ticklabel style={font=\scriptsize, text=ink},
+    label style={font=\scriptsize, text=ink},
+    legend style={font=\scriptsize},
+  },
+  steps/.style={xlabel={Số bước trên màn đích (triệu)}, xmin=0},
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\arraystretch}{1.11}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\captionsetup[sub]{font=small,labelfont=bf,skip=1pt}
+\captionsetup[table]{position=top}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlist[itemize]{leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\pairfig}[4]{%
+  \begin{subfigure}[t]{0.49\linewidth}\centering
+    \includegraphics[width=\linewidth]{#1}\caption{#2}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}\centering
+    \includegraphics[width=\linewidth]{#3}\caption{#4}
+  \end{subfigure}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Huấn luyện tác tử chơi Super Mario Bros từ điểm ảnh\\bằng Proximal Policy Optimization}\\[5pt]
+  {\normalsize
+    Học phần Học tăng cường, học kỳ 1 năm học 2026-2027. Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội\\
+    \textbf{Nhóm 7:} Lê Vân Anh (24022253) $\cdot$ Phạm Thị Khánh Linh (24022385) $\cdot$ Nguyễn Thị Hiền Trang (24022470)
+  }
+\end{center}
+
+\section*{Tóm tắt}
+\vspace{-2pt}
+\begin{quote}\small
+Báo cáo mô hình hóa Super Mario Bros thành một bài toán học tăng cường quan sát một phần từ điểm ảnh, tự cài đặt Proximal Policy Optimization (PPO) kiểu actor--critic để giải, và lý giải từng lựa chọn thiết kế. Trạng thái được xấp xỉ bằng bốn ảnh xám liên tiếp; actor và critic dùng chung một mạng tích chập ba lớp; ước lượng lợi thế tổng quát (GAE) tách cờ kết thúc khỏi cờ cắt ngắn. Trên giao thức chấm seed 2026 (20 lượt mỗi màn), tác tử chạm cờ 19/20 lượt ở màn bắt buộc 1-1, 20/20 ở màn thưởng 1-2 và 19/20 ở màn ngoài danh sách 5-1, đều vượt ngưỡng 0,80. Trong đối chứng hai seed trên 1-2, cắt ngắn lượt đứng yên có tỷ lệ chạm cờ 93,3\% so với 84,2\% khi không cắt ở mốc 3 triệu bước, nhưng cỡ mẫu này mới cho thấy một xu hướng. Hai màn chưa vượt chỉ ra hai giới hạn của thiết kế: bốn khung nhiều khả năng không đủ thông tin trước quỹ đạo búa ngẫu nhiên ở 7-1, còn 4-2 đòi hỏi lùi lại, ngược với hướng đi được thưởng.
+\end{quote}
+
+% =============================================================================
+\section{Thiết lập bài toán}\label{sec:setup}
+
+\subsection{Từ trò chơi tới bài toán quyết định}
+Diễn biến của trò chơi do trạng thái nội bộ $e_t$ của trình giả lập quyết định, gồm vị trí và vận tốc của Mario, kẻ địch và đồng hồ. Tác tử không đọc $e_t$ mà chỉ nhận ảnh màn hình $o_t$ từ môi trường \texttt{mo-supermario-v0}~\cite{felten2023mogym}, nên đây là bài toán quan sát một phần. Một ảnh tĩnh không cho biết Mario đang bay lên hay rơi xuống. Nhóm dùng bốn ảnh gần nhất làm trạng thái,
+\begin{equation}
+  s_t = (o_{t-3}, o_{t-2}, o_{t-1}, o_t) \in [0,1]^{4\times84\times84},
+\end{equation}
+rồi giải bài toán như một quá trình quyết định Markov (MDP) trên $s_t$. Giả thiết này hợp lý khi bốn ảnh đủ để suy ra vận tốc; Mục~\ref{sec:failure} chỉ ra một màn mà giả thiết này có thể không còn đúng. Bảng~\ref{tab:mdp} tóm tắt các thành phần và lý do chọn.
+
+\begin{table}[!htbp]
+  \centering\footnotesize
+  \caption{Các thành phần của bài toán và lý do thiết kế.}
+  \label{tab:mdp}
+  \begin{tabularx}{\linewidth}{@{}L{2.35cm}L{6.7cm}Y@{}}
+    \toprule
+    \textbf{Thành phần} & \textbf{Định nghĩa} & \textbf{Lý do} \\
+    \midrule
+    Trạng thái $s_t$ & Bốn ảnh xám $84\times84$; mỗi ảnh là cực đại theo điểm ảnh của hai khung cuối trong bốn khung lặp. & Bổ sung vận tốc mà một ảnh không có; lấy cực đại để tránh hình nhấp nháy của NES. \\
+    Hành động $a_t$ & Bảy tổ hợp nút của tập \texttt{simple}: không bấm, $\rightarrow$, $\rightarrow$A, $\rightarrow$B, $\rightarrow$AB, A, $\leftarrow$; giữ trong 4 khung. & Tập nhỏ hơn \texttt{right\_only} không có nút lùi; tập lớn hơn làm thăm dò khó hơn. Giữ 4 khung giảm bốn lần số quyết định. \\
+    Phần thưởng $r_t$ & $r_t = \mathbf w^\top \mathbf r_t$, với $\mathbf r_t$ gồm tiến phải, thời gian, chết, xu, hạ địch và $\mathbf w = (1;\,1;\,2;\,0{,}05;\,0{,}05)$. & Tiến độ $\Delta x$ cho tín hiệu ở mọi bước, còn chạm cờ chỉ xảy ra một lần mỗi lượt. Phạt chết được nhân đôi. \\
+    Kết thúc $Z_t$ & $Z_t = 1$ khi Mario chết, chạm cờ hoặc hết giờ. & Thuộc động lực của trò chơi; sau đó không còn phần thưởng. \\
+    Cắt ngắn $U_t$ & $U_t = 1$ khi Mario không vượt mốc xa nhất trong 200 bước; chỉ dùng khi huấn luyện. & Giới hạn do nhóm đặt, không thuộc trò chơi, nên phải xử lý khác $Z_t$ (Mục~\ref{sec:gae}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Chính sách, hàm giá trị và mục tiêu}
+Chính sách là một phân phối trên bảy hành động, $\pi_\theta(a \mid s) = \mathrm{softmax}(z_\theta(s))_a$, và hành động được lấy mẫu $a_t \sim \pi_\theta(\cdot \mid s_t)$ cả khi huấn luyện lẫn khi chấm. Mục tiêu là cực đại lợi tức chiết khấu kỳ vọng
+\begin{equation}
+  J(\theta) = \mathbb{E}_{\pi_\theta}\Bigl[\textstyle\sum_{t \ge 0} \gamma^t r_t\Bigr], \qquad
+  \nabla_\theta J(\theta) \propto \mathbb{E}_{\pi_\theta}\bigl[A^{\pi_\theta}(s_t, a_t)\, \nabla_\theta \log \pi_\theta(a_t \mid s_t)\bigr], \qquad
+  A^{\pi}(s,a) = q_\pi(s,a) - v_\pi(s).
+\end{equation}
+Hàm lợi thế $A^\pi$ cho biết hành động tốt hơn mức trung bình của chính sách bao nhiêu. Actor là $\pi_\theta$; critic là $V_\theta(s) \approx v_\pi(s)$, dùng để ước lượng $A^\pi$ với phương sai thấp hơn lợi tức Monte Carlo. Điểm số của đồ án lại là tỷ lệ chạm cờ trên 20 lượt, không phải $J$. Nhóm tối ưu $J$ và chỉ dùng tỷ lệ chạm cờ để chọn checkpoint.
+
+\subsection{Mẫu dữ liệu và đoạn thu}
+Mỗi bước tương tác tạo một mẫu
+\begin{equation}
+  \bigl(s_t,\ a_t,\ r_t,\ Z_t,\ U_t,\ \log\pi_{\mathrm{old}}(a_t \mid s_t),\ V_{\mathrm{old}}(s_t)\bigr),
+\end{equation}
+kèm trạng thái cuối $s_t^{\mathrm{final}}$ nếu $U_t = 1$. Hai phần tử cuối được ghi ngay lúc thu: $\log\pi_{\mathrm{old}}$ là mẫu số của tỷ số xác suất trong mục tiêu PPO, còn $V_{\mathrm{old}}$ dùng để tính lợi thế. Khi mạng đã cập nhật thì không tính lại được hai giá trị này. PPO là thuật toán theo chính sách (on-policy): $N = 16$ môi trường chạy song song, mỗi môi trường đi $T = 256$ bước, tạo một đoạn thu (rollout) 4.096 mẫu (Hình~\ref{fig:rollout}). Từ đoạn thu, nhóm tính lợi thế $A_t$ và mục tiêu $V_t^{\mathrm{targ}}$, cập nhật mạng qua 4 epoch $\times$ 8 mini-batch 512 mẫu, rồi bỏ dữ liệu và thu lại. Một triệu bước tương ứng 245 đoạn thu. Các môi trường song song làm mẫu trong một mini-batch ít tương quan hơn, vai trò mà bộ nhớ phát lại đảm nhận ở DQN.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.97\linewidth]{fig09_doan_thu.pdf}
+  \caption{Đoạn thu 16 môi trường $\times$ 256 bước, nội dung một mẫu và một vòng lặp PPO. Sau ô kết thúc hoặc cắt ngắn, môi trường được đặt lại và lượt mới bắt đầu ở ô kế tiếp.}
+  \label{fig:rollout}
+\end{figure}
+
+% =============================================================================
+\section{Phương pháp và lý do thiết kế}\label{sec:method}
+
+\subsection{Vì sao actor--critic với PPO}
+Đề bài yêu cầu PPO kiểu actor--critic. Phần này đối chiếu PPO với các phương pháp khác theo ba đặc điểm của bài toán. Thứ nhất, mẫu đắt: trình giả lập chạy trên CPU chiếm phần lớn thời gian, nên mỗi mẫu cần được dùng nhiều lần. Thứ hai, giao thức chấm lấy mẫu từ chính sách ngẫu nhiên. Thứ ba, actor và critic cùng cần đặc trưng ảnh, nên có lợi khi dùng chung mạng.
+
+\begin{table}[!htbp]
+  \centering\footnotesize
+  \caption{Đối chiếu PPO với bốn phương pháp khác trên bài toán này.}
+  \label{tab:algo}
+  \begin{tabularx}{\linewidth}{@{}L{2.55cm}L{5.6cm}Y@{}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Cách học} & \textbf{Khi áp dụng vào bài toán} \\
+    \midrule
+    DQN~\cite{mnih2015dqn} & Khác chính sách; học $Q_\theta$, hành động tham lam theo $Q_\theta$. & Dùng lại mẫu nhiều nhất, nhưng bộ nhớ phát lại $10^6$ ảnh xám cần khoảng 7 GB, và chính sách học được là tham lam, không phải phân phối để lấy mẫu. \\
+    REINFORCE~\cite{williams1992} & Theo chính sách; dùng lợi tức Monte Carlo. & Không cần critic, nhưng phương sai lớn và phải chờ hết lượt, có lượt dài tới 2.000 bước. \\
+    A2C~\cite{mnih2016a3c} & Actor--critic; một bước gradient cho mỗi đoạn thu. & Critic giảm phương sai, nhưng mỗi mẫu đắt chỉ được dùng một lần. \\
+    TRPO~\cite{schulman2015trpo} & Actor--critic; ràng buộc KL, tối ưu bậc hai. & Kiểm soát độ lớn bước cập nhật, nhưng phức tạp và không tương thích với mạng dùng chung tham số~\cite{schulman2017ppo}. \\
+    PPO-Clip~\cite{schulman2017ppo} & Actor--critic; cắt tỷ số xác suất, tối ưu bậc một. & Dùng mỗi mẫu bốn lần, chỉ cần Adam, hợp với mạng dùng chung. Phép cắt không bảo đảm chặn được KL, nên phải theo dõi approxKL. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Kiến trúc mạng}
+Mạng gồm ba lớp tích chập kiểu Nature DQN~\cite{mnih2015dqn} và một lớp kết nối đầy đủ 512 nút, sau đó tách thành hai đầu tuyến tính (Hình~\ref{fig:arch}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.83\linewidth]{fig01_kien_truc.pdf}
+  \caption{Mạng actor--critic. Actor xuất bảy logit của $\pi_\theta$, critic xuất một số thực $V_\theta(s_t)$.}
+  \label{fig:arch}
+\end{figure}
+
+\emph{Dùng chung thân mạng.} Cả hai đầu cần cùng thông tin về ống, hố và kẻ địch. Thân mạng chiếm 99,8\% tham số, nên tách thành hai mạng riêng sẽ gần như nhân đôi chi phí. Đổi lại, gradient của critic cũng làm thay đổi actor; hệ số $c_v = 0{,}25$ và việc cắt chuẩn gradient ở 0,5 hạn chế ảnh hưởng này. \emph{Chồng khung thay vì mạng hồi quy.} Bốn khung đủ cho vận tốc và giữ các mẫu rời nhau, nên có thể xáo mini-batch tự do. Mạng hồi quy nhớ được lâu hơn nhưng phải học theo chuỗi và lưu trạng thái ẩn. \emph{Mạng nhỏ thay vì IMPALA-CNN~\cite{espeholt2018impala}.} Mạng 1,69 triệu tham số đã vượt ngưỡng trên bốn màn, nên nhóm chưa cần mạng sâu hơn. \emph{Khởi tạo.} Trọng số khởi tạo trực giao, riêng đầu actor nhân 0,01~\cite{huang2022ppo37}: bảy hành động ban đầu gần đồng xác suất (entropy xấp xỉ $\ln 7 \approx 1{,}95$ nat), nên tác tử không thiên về thao tác nào khi chưa có dữ liệu.
+
+\subsection{Ước lượng lợi thế và ranh giới lượt}\label{sec:gae}
+Lợi thế được ước lượng bằng GAE~\cite{schulman2016gae}, tính lùi từ cuối đoạn thu:
+\begin{equation}
+  \delta_t = r_t + \gamma V_t^{\mathrm{next}} - V_{\mathrm{old}}(s_t), \qquad
+  A_t = \delta_t + \gamma\lambda\,(1 - d_t)\,A_{t+1}, \qquad
+  V_t^{\mathrm{targ}} = A_t + V_{\mathrm{old}}(s_t),
+\end{equation}
+với $d_t = \mathbf{1}(Z_t = 1 \lor U_t = 1)$ để lợi thế không lan qua hai lượt khác nhau. Tham số $\lambda$ cân bằng độ chệch và phương sai: $\lambda = 0$ cho sai số TD một bước, chệch nhiều khi critic còn sai; $\lambda = 1$ cho lợi tức Monte Carlo, phương sai lớn. Nhóm dùng $\lambda = 0{,}95$. Cùng với $\gamma = 0{,}9$, trọng số $(\gamma\lambda)^l$ giảm một nửa sau khoảng 4,4 bước, ngắn hơn nhiều so với $T = 256$, nên việc dừng ở biên đoạn thu ít ảnh hưởng. Giá trị kế tiếp phụ thuộc lý do dừng:
+\begin{equation}
+  V_t^{\mathrm{next}} =
+  \begin{cases}
+    0, & Z_t = 1 \text{ (kết thúc)}, \\
+    V_{\mathrm{old}}\!\left(s_t^{\mathrm{final}}\right), & U_t = 1,\ Z_t = 0 \text{ (cắt ngắn)}, \\
+    V_{\mathrm{old}}(s_{t+1}), & \text{còn lại}.
+  \end{cases}
+\end{equation}
+
+\emph{Vì sao cắt ngắn, và vì sao vẫn giữ bootstrap.} Ở mốc 1 triệu bước trên 1-2, Mario có thể đứng yên 1.604--1.753 bước tới khi hết giờ. Một lượt như vậy chiếm hơn sáu đoạn thu liên tiếp của một môi trường bằng các mẫu gần giống nhau. Nhóm cân nhắc ba cách xử lý. Phạt đứng yên làm đổi hàm thưởng, tức là đổi bài toán. Dừng lượt và coi là kết thúc ($Z_t = 1$) khiến giá trị của $s_t$ phụ thuộc bộ đếm 200 bước, thứ không có trong ảnh, và dạy critic rằng đứng yên cũng tệ như chết. Cắt ngắn và giữ bootstrap ($U_t = 1$) chỉ thay đổi phân bố dữ liệu thu được, còn mục tiêu của critic vẫn nhất quán~\cite{pardo2018time}. Nhóm chọn cách thứ ba.
+
+\subsection{Hàm mục tiêu}
+Gọi $\rho_t(\theta) = \pi_\theta(a_t \mid s_t) / \pi_{\mathrm{old}}(a_t \mid s_t)$ và $\hat A_t$ là lợi thế đã chuẩn hóa trong mini-batch $B$ gồm $M$ mẫu. Nhóm cực tiểu hóa
+\begin{equation}
+  L(\theta) =
+  \underbrace{-\frac{1}{M}\sum_{t \in B} \min\!\Bigl(\rho_t\hat{A}_t,\ \operatorname{clip}(\rho_t, 1-\epsilon, 1+\epsilon)\,\hat{A}_t\Bigr)}_{\text{mục tiêu cắt của actor}}
+  + \underbrace{\frac{c_v}{M}\sum_{t \in B}\bigl(V_\theta(s_t) - V_t^{\mathrm{targ}}\bigr)^2}_{\text{mất mát của critic}}
+  - \underbrace{\frac{c_e}{M}\sum_{t \in B} H\bigl(\pi_\theta(\cdot \mid s_t)\bigr)}_{\text{thưởng entropy}} .
+\end{equation}
+Dùng lại dữ liệu trong 4 epoch khiến $\pi_\theta$ rời dần $\pi_{\mathrm{old}}$, trong khi $\hat A_t$ chỉ đáng tin ở gần $\pi_{\mathrm{old}}$. Khi $\rho_t$ vượt khoảng $[1-\epsilon, 1+\epsilon]$ theo hướng có lợi, số hạng thứ nhất trở nên phẳng và mẫu đó thôi đẩy chính sách đi xa hơn. Số hạng thứ hai giữ critic bám theo dữ liệu mới. Số hạng thứ ba khuyến khích chính sách tiếp tục thăm dò. Các hệ số là $\epsilon = 0{,}2$, $c_v = 0{,}25$, $c_e = 0{,}01$; bộ tối ưu Adam có tốc độ học $2{,}5\times10^{-4}$, giảm tuyến tính theo lịch 5 triệu bước. Để chẩn đoán, nhóm ghi $\mathrm{approxKL} = \frac{1}{M}\sum_t \bigl((\rho_t - 1) - \log \rho_t\bigr)$ và tỷ lệ cắt $\frac{1}{M}\sum_t \mathbf{1}(|\rho_t - 1| > \epsilon)$.
+
+% =============================================================================
+\section{Cài đặt và kiểm thử}
+
+\textbf{Thành phần đã viết.} Nhóm cài đặt ba wrapper (\texttt{FrameSkip}, \texttt{GrayResize}, \texttt{ScalarizeReward}), mạng \texttt{ActorCritic}, hàm \texttt{compute\_gae}, các hàm mất mát, chỉ số chẩn đoán và vòng cập nhật PPO, cùng các wrapper chỉ dùng khi huấn luyện: cắt lượt đứng yên, thưởng mốc xa nhất và thưởng cờ. Các wrapper này nằm trong khối \texttt{if not eval\_mode}, nên không tác động tới lúc chấm. Chuẩn hóa phần thưởng cũng chỉ bật khi huấn luyện.
+
+\textbf{Chi phí.} Mạng và hai mô-men của Adam chiếm $3 \times 4 \times 1.688.232 \approx 20{,}26$ MB. Bộ đệm ảnh chiếm $256 \times 16 \times 4 \times 84 \times 84 \approx 115{,}6$ MB nhờ lưu ở dạng \texttt{uint8}, nhỏ hơn bốn lần so với \texttt{float32}. Mỗi vòng cập nhật tốn $O(TN\,(k\,c_{\mathrm{emu}} + c_{\mathrm{fwd}}))$ để thu mẫu với $k = 4$ khung giả lập mỗi bước, $O(TN)$ cho GAE và $O(E\,TN\,c_{\mathrm{fwd+bwd}})$ cho $E = 4$ epoch. Chuyển từ CPU 4 lõi sang GPU T4 chỉ tăng tốc khoảng 1,5 lần (từ khoảng 83 lên 122--135 bước/giây), vì phần giả lập vẫn chạy trên CPU.
+
+\textbf{Ba lỗi đã gặp.} (i) Trình giả lập dùng lại vùng nhớ ảnh, nên \texttt{FrameSkip} phải sao chép khung trước khi lấy cực đại; nếu không, hai khung luôn giống nhau. (ii) \texttt{reset()} không trả tọa độ $x$, nên mốc xa nhất phải lấy từ bước đầu tiên thay vì gán bằng 0. (iii) Khi \texttt{resume}, cửa sổ trung bình 100 lượt bị tạo mới; nhóm bỏ 9 lần cập nhật đầu khi vẽ để không đọc nhầm thành tụt hiệu năng. Toàn bộ 261/261 bài kiểm thử đạt (Bảng~\ref{tab:pytest}).
+
+\begin{table}[!htbp]
+  \centering\scriptsize
+  \caption{Kết quả chạy \texttt{pytest} trên Linux, Python 3.12.3, PyTorch 2.11.0+cpu trước khi chấm chính thức.}
+  \label{tab:pytest}
+  \begin{tabularx}{\linewidth}{@{}L{3.4cm}Ycr@{}}
+    \toprule
+    \textbf{Nhóm kiểm thử} & \textbf{Nội dung kiểm chứng chính} & \textbf{Đạt} & \textbf{Thời gian (s)} \\
+    \midrule
+    Wrappers cốt lõi (4 tệp) & \texttt{FrameSkip}, \texttt{GrayResize}, \texttt{ScalarizeReward} và ca biên & 42/42 & 0,38 \\
+    Mạng \texttt{ActorCritic} (1 tệp) & Kích thước đầu ra, khởi tạo trực giao, giao diện \texttt{forward}/\texttt{act} & 5/5 & 0,56 \\
+    GAE và PPO (4 tệp) & Công thức GAE, tách cờ $Z$/$U$ (\texttt{terminated}/\texttt{truncated}), mất mát và cập nhật PPO & 92/92 & 5,81 \\
+    Pipeline và mẹo (3 tệp) & Huấn luyện tới checkpoint, \texttt{resume}, \texttt{init\_from}, \texttt{evaluate.py}, sạch \texttt{eval\_mode} & 59/59 & 18,96 \\
+    Đo đạc và tổng hợp (4 tệp) & Đối chiếu JSON/CSV, kiểm toàn vẹn bàn giao và tính liên tục dữ liệu & 63/63 & 3,82 \\
+    \midrule
+    \textbf{Tổng cộng (16 tệp)} & \textbf{Toàn bộ mã nguồn (0 lỗi, 0 bỏ qua)} & \textbf{261/261} & \textbf{32,56} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Thiết lập huấn luyện và kết quả chính thức}
+
+Để không chọn mô hình theo tập chấm, nhóm tách đánh giá phát triển khỏi lần chấm chính thức. Mỗi checkpoint được đánh giá phát triển trên 60 lượt, gồm 3 seed (3101, 3201, 3301) với 20 lượt mỗi seed. Sau khi chọn, nhóm khóa một checkpoint cho mỗi màn rồi chạy \texttt{evaluate.py} đúng một lần với seed 2026. Trong bốn màn mở rộng, nhóm nộp 5-1 vì có tỷ lệ chạm cờ phát triển cao nhất. Bảng~\ref{tab:setup} ghi cấu hình cuối của ba màn nộp; các siêu tham số khác giữ như Mục~\ref{sec:method}.
+
+\begin{table}[!htbp]
+  \centering\footnotesize
+  \caption{Thiết lập huấn luyện và chi phí của ba màn nộp. Số trong ngoặc là bước và thời gian huấn luyện trước trên màn nguồn.}
+  \label{tab:setup}
+  \begin{tabularx}{\linewidth}{@{}cL{1.75cm}YL{2.0cm}rrL{1.6cm}@{}}
+    \toprule
+    \textbf{Màn} & \textbf{Vai trò} & \textbf{Khởi tạo và mẹo huấn luyện} & \textbf{Phần cứng} & \textbf{Bước màn đích} & \textbf{Thời gian} & \textbf{Bước/giây} \\
+    \midrule
+    1-1 & Bắt buộc & Học từ đầu, $\gamma=0{,}9$, không cắt đứng yên & CPU 4 lõi Xeon 2,2 GHz & 1.003.520 \emph{(0)} & 3,34 giờ & 83,7 \\
+    1-2 & Thưởng trong DS & Chuyển từ 1-1 GPU 1M; 0--1M không cắt, \texttt{resume} 1--3M cắt 200 & GPU T4, 4 vCPU & 3.002.368 \emph{(1.003.520)} & 6,62 giờ \emph{(+2,25)} & 126,0 \\
+    5-1 & Thưởng ngoài DS & Chuyển từ 1-1 CPU 1M, cắt 200 suốt 0--5M (0--2M CPU, 2--5M T4) & CPU 4 lõi, sau đó T4 & 5.001.216 \emph{(1.003.520)} & 12,87 giờ \emph{(+3,34)} & 82,9 rồi 135,2 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering\footnotesize
+  \caption{Đánh giá phát triển (60 lượt) và chấm chính thức seed 2026 (20 lượt), ngưỡng vượt màn $0{,}80$ (16/20). Hai cột cuối tính trên seed 2026.}
+  \label{tab:official}
+  \begin{tabular}{@{}cccccrr@{}}
+    \toprule
+    \textbf{Màn} & \textbf{Phát triển} & \textbf{Wilson 95\%} & \textbf{seed 2026} & \textbf{Wilson 95\%} & \textbf{$x$ cuối TB / đích} & \textbf{Bước/lượt TB (max)} \\
+    \midrule
+    1-1 & 55/60 (91,7\%) & [81,9; 96,4] & \textbf{19/20} & [76,4; 99,1] & 3.100,7 / 3.161 & 282,0 (337) \\
+    1-2 & 57/60 (95,0\%) & [86,3; 98,3] & \textbf{20/20} & [83,9; 100] & 3.161,0 / 3.161 & 266,3 (281) \\
+    5-1 & 59/60 (98,3\%) & [91,1; 99,7] & \textbf{19/20} & [76,4; 99,1] & 3.065,0 / 3.177 & 271,7 (308) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cả ba màn vượt ngưỡng trong 1 đến 5 triệu bước, dưới giới hạn 10 triệu (Bảng~\ref{tab:official}). Hai khoảng tin cậy được tính riêng vì 60 lượt phát triển đã dùng để chọn checkpoint. Trên tập phát triển, cận dưới của cả ba màn đều trên 80\%. Trên 20 lượt seed 2026, cận dưới của 1-1 và 5-1 chỉ là 76,4\% do cỡ mẫu nhỏ.
+
+% =============================================================================
+\section{Đường cong học}
+
+\subsection{Màn 1-1}
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.33\linewidth}\centering
+    \begin{tikzpicture}[baseline=(current axis.south)]
+    \begin{axis}[rptsm, width=5.75cm, height=3.75cm, xmin=0, xmax=1.0, ymin=0, ylabel={Tỷ lệ chạm cờ}, xtick={0,0.5,1.0}, scaled y ticks=false,
+        yticklabel style={/pgf/number format/fixed}, xticklabel style={/pgf/number format/fixed}, ymax=1.05, ytick={0,0.4,0.8}]
+      \addplot[cA] table {hinh/src/data/c11_flag_0.dat};
+      \addplot[cB, dashed] table {hinh/src/data/c11_flag_1.dat};
+      \addplot[cOk, dash dot] table {hinh/src/data/c11_flag_2.dat};
+      \draw[muted, densely dotted, line width=0.6pt] (axis cs:0,0.8) -- (axis cs:1,0.8);
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Tỷ lệ chạm cờ}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.33\linewidth}\centering
+    \begin{tikzpicture}[baseline=(current axis.south)]
+    \begin{axis}[rptsm, width=5.75cm, height=3.75cm, xmin=0, xmax=1.0, ymin=0, ylabel={Lợi tức}, xtick={0,0.5,1.0}, scaled y ticks=false,
+        yticklabel style={/pgf/number format/fixed}, xticklabel style={/pgf/number format/fixed}, ymax=105, ytick={0,50,100}]
+      \addplot[cA] table {hinh/src/data/c11_ret_0.dat};
+      \addplot[cB, dashed] table {hinh/src/data/c11_ret_1.dat};
+      \addplot[cOk, dash dot] table {hinh/src/data/c11_ret_2.dat};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Lợi tức thô mỗi lượt}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.33\linewidth}\centering
+    \begin{tikzpicture}[baseline=(current axis.south)]
+    \begin{axis}[rptsm, width=5.75cm, height=3.75cm, xmin=0, xmax=1.0, ymin=0, ylabel={Vị trí $x$ (px)}, xtick={0,0.5,1.0}, scaled y ticks=false,
+        yticklabel style={/pgf/number format/fixed}, xticklabel style={/pgf/number format/fixed}, ymax=3450, ytick={0,1500,3000}]
+      \addplot[cA] table {hinh/src/data/c11_x_0.dat};
+      \addplot[cB, dashed] table {hinh/src/data/c11_x_1.dat};
+      \addplot[cOk, dash dot] table {hinh/src/data/c11_x_2.dat};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Vị trí $x$ cuối lượt}
+  \end{subfigure}\\[2pt]
+  \begin{subfigure}[t]{0.33\linewidth}\centering
+    \begin{tikzpicture}[baseline=(current axis.south)]
+    \begin{axis}[rptsm, width=5.75cm, height=3.75cm, xmin=0, xmax=1.0, ymin=0, ylabel={Entropy (nat)}, xtick={0,0.5,1.0}, scaled y ticks=false,
+        yticklabel style={/pgf/number format/fixed}, xticklabel style={/pgf/number format/fixed}, ymax=2.05, ytick={0,1,2}]
+      \addplot[cA] table {hinh/src/data/c11_ent_0.dat};
+      \addplot[cB, dashed] table {hinh/src/data/c11_ent_1.dat};
+      \addplot[cOk, dash dot] table {hinh/src/data/c11_ent_2.dat};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Entropy của chính sách}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.33\linewidth}\centering
+    \begin{tikzpicture}[baseline=(current axis.south)]
+    \begin{axis}[rptsm, width=5.75cm, height=3.75cm, xmin=0, xmax=1.0, ymin=0, ylabel={approxKL (nat)}, xtick={0,0.5,1.0}, scaled y ticks=false,
+        yticklabel style={/pgf/number format/fixed}, xticklabel style={/pgf/number format/fixed}, ymax=0.0155, ytick={0,0.005,0.01,0.015}, yticklabel style={/pgf/number format/precision=3}]
+      \addplot[cA] table {hinh/src/data/c11_kl_0.dat};
+      \addplot[cB, dashed] table {hinh/src/data/c11_kl_1.dat};
+      \addplot[cOk, dash dot] table {hinh/src/data/c11_kl_2.dat};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{approxKL}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.33\linewidth}\centering
+    \begin{tikzpicture}[baseline=(current axis.south)]
+    \begin{axis}[rptsm, width=5.75cm, height=3.75cm, xmin=0, xmax=1.0, ymin=0, ylabel={Tỷ lệ cắt}, xtick={0,0.5,1.0}, scaled y ticks=false,
+        yticklabel style={/pgf/number format/fixed}, xticklabel style={/pgf/number format/fixed}, ymax=0.155, ytick={0,0.05,0.1,0.15}]
+      \addplot[cA] table {hinh/src/data/c11_clip_0.dat};
+      \addplot[cB, dashed] table {hinh/src/data/c11_clip_1.dat};
+      \addplot[cOk, dash dot] table {hinh/src/data/c11_clip_2.dat};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Tỷ lệ cắt}
+  \end{subfigure}
+  \caption{Sáu chỉ số trên 1-1 trong 1 triệu bước đầu (CPU), trục hoành là số bước (triệu). Nét liền xanh: C1 ($\gamma=0{,}9$). Nét đứt cam: C2 ($\gamma=0{,}99$). Gạch chấm lục: C3 ($\gamma=0{,}99$, thưởng mốc xa nhất và thưởng cờ $+10$). Tỷ lệ chạm cờ, lợi tức và vị trí $x$ lấy trung bình 100 lượt; approxKL và tỷ lệ cắt lấy trung bình trượt 10 lần cập nhật.}
+  \label{fig:curve11}
+\end{figure}
+
+Ba cấu hình tách nhau từ khoảng 250.000 bước (Hình~\ref{fig:curve11}). C1 hạ entropy về 0,60--0,75 nat, vượt tỷ lệ chạm cờ 0,80 ở khoảng 0,69 triệu bước và đạt lợi tức gần 98. C2 và C3 tăng chậm hơn ở cả lợi tức, vị trí $x$ và tỷ lệ chạm cờ. Trong khi đó, từ 50.000 bước trở đi, approxKL nằm trong 0,004--0,012 nat và tỷ lệ cắt trong 0,04--0,13 ở cả ba cấu hình. Độ lớn bước cập nhật vì vậy tương đương nhau, và khác biệt nhiều khả năng đến từ tín hiệu học: $\gamma = 0{,}99$ kéo dài tầm nhìn $1/(1-\gamma)$ từ 10 lên 100 bước, làm phương sai của ước lượng lợi thế tăng.
+
+\subsection{Màn 1-2 và 5-1}
+\begin{figure}[!htbp]
+  \centering
+  \pairfig{fig04a_12_cham_co.pdf}{Tỷ lệ chạm cờ khi huấn luyện}{fig04b_12_entropy.pdf}{Entropy của chính sách}
+  \caption{Màn 1-2, 0--3M bước. Đường đen là đoạn 0--1M chuyển giao từ 1-1 GPU, dùng chung cho mọi nhánh. Từ 1M: màu cam là nhánh không cắt, màu xanh là nhánh cắt đứng yên 200 bước; nét liền là seed 1, nét đứt là seed 2.}
+  \label{fig:curve12}
+\end{figure}
+
+Trên 1-2, entropy tăng từ 0,6 lên 1,45 nat trong triệu bước đầu, khi tác tử chuyển từ ngoài trời sang hầm ngầm, và tỷ lệ chạm cờ vẫn dưới 0,15 (Hình~\ref{fig:curve12}). Từ mốc 1 triệu bước, entropy của nhánh có cắt giảm nhanh về 0,45--0,50 nat, sớm hơn nhánh không cắt. Từ 1,8 triệu bước, approxKL giảm về khoảng 0,007 nat và tỷ lệ cắt về khoảng 0,07 theo lịch tốc độ học.
+
+\begin{figure}[!htbp]
+  \centering
+  \pairfig{fig05a_51_cham_co.pdf}{5-1, 0--5M bước, chuyển giao từ 1-1 CPU}{fig05b_12_chuyen_giao.pdf}{1-2, 0--1M bước, cùng GPU T4}
+  \caption{(a) Tỷ lệ chạm cờ khi huấn luyện trên 5-1; chấm đỏ là các mốc đánh giá phát triển. (b) Vị trí $x$ cuối lượt (trung bình 100 lượt) của nhánh chuyển giao và nhánh học từ đầu trên 1-2.}
+  \label{fig:curve51}
+\end{figure}
+
+Trên 5-1, tỷ lệ chạm cờ phát triển ở mốc 1 triệu bước chỉ là 1/60, nhưng $x$ đã tới khoảng 1.900 px và vẫn tăng, nên nhóm tiếp tục huấn luyện (Hình~\ref{fig:curve51}a). Kết quả tăng dần: 35,0\% ở 1,5M, 65,0\% ở 2M, 81,7\% ở 3M, 90,0\% ở 4M và 98,3\% ở 5M. Trên 1-2, nhánh học từ đầu chững lại quanh $x = 978$, còn nhánh học chuyển giao vượt qua điểm này (Hình~\ref{fig:curve51}b).
+
+% =============================================================================
+\section{Thí nghiệm so sánh}
+
+Mọi số liệu trong mục này là đánh giá phát triển với \texttt{eval\_mode = True}, tách khỏi seed 2026.
+
+\subsection{Cắt ngắn lượt đứng yên trên 1-2}\label{sec:ablation}
+\textbf{Giả thuyết.} H1: nhánh có cắt đạt tỷ lệ chạm cờ huấn luyện 0,80 sớm hơn. H2: ở cùng số bước, nhánh có cắt có tỷ lệ chạm cờ phát triển cao hơn. \textbf{Thiết kế.} Bốn lần chạy từ 1 lên 3 triệu bước xuất phát từ cùng một checkpoint, cùng GPU T4, cùng siêu tham số và lịch tốc độ học. Chỉ việc cắt lượt sau 200 bước là thay đổi (tắt hoặc bật), trên hai seed huấn luyện. Mỗi nhánh có 120 lượt đánh giá ở mỗi mốc.
+
+\begin{table}[!htbp]
+  \centering\footnotesize
+  \caption{Đối chứng một biến trên hai seed giữa nhánh không cắt và nhánh cắt đứng yên 200 bước trên 1-2. S1/S2 là số lượt chạm cờ trên 60 của từng seed.}
+  \label{tab:ablation}
+  \begin{tabularx}{\linewidth}{@{}Ycccccrc@{}}
+    \toprule
+    \textbf{Nhánh} & \textbf{2M (S1/S2)} & \textbf{2M (/120)} & \textbf{3M (S1/S2)} & \textbf{3M (/120)} & \textbf{Lần đầu $\ge 0{,}8$} & \textbf{$x$ TB 3M} & \textbf{Bước/lượt 1--1,25M} \\
+    \midrule
+    Không cắt & 53 / 53 & 106 (88,3\%) & 52 / 49 & 101 (84,2\%) & 1,52M / 1,37M & 2.852,9 & 632 / 468 \\
+    Cắt đứng yên 200 & 54 / 52 & 106 (88,3\%) & 57 / 55 & 112 (93,3\%) & 1,23M / 1,27M & 3.047,2 & 257 / 257 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Kết quả.} H1 được ủng hộ một phần. Nhánh có cắt rút độ dài lượt xuống 257 bước và đạt 0,80 lần đầu sớm hơn ở cả hai seed (Bảng~\ref{tab:ablation}). Tuy nhiên, mốc mà từ đó tỷ lệ không còn tụt dưới 0,80 thì không thống nhất: ở seed 1 nhánh không cắt đạt trước (1,87M so với 1,94M), ở seed 2 nhánh có cắt đạt trước (2,45M so với 2,93M). Với H2, hai nhánh hòa ở 2M. Ở 3M, nhánh có cắt cao hơn 9,2 điểm phần trăm (Fisher hai phía $p = 0{,}0395$); gộp cả hai mốc thì $p = 0{,}1514$. \textbf{Kết luận.} Đây là một xu hướng nhất quán giữa hai seed, chưa phải bằng chứng chắc chắn: kiểm định Fisher coi 120 lượt là độc lập, trong khi mỗi nhánh chỉ có hai lần huấn luyện.
+
+\begin{figure}[!htbp]
+  \centering
+  \pairfig{fig06a_doi_chung.pdf}{Đối chứng trên 1-2, 120 lượt mỗi nhánh}{fig06b_pho_chuyen_giao.pdf}{Năm màn đích sau chuyển giao}
+  \caption{Tỷ lệ chạm cờ phát triển kèm khoảng tin cậy Wilson 95\%; đường chấm là ngưỡng 80\%. Ở (b), 5-1, 3-2 và 7-1 chuyển từ 1-1 CPU, 1-2 từ 1-1 GPU, 4-2 từ 1-2 mốc 3M.}
+  \label{fig:ablation}
+\end{figure}
+
+\subsection{Các lựa chọn khác}
+Bảng~\ref{tab:choices} gom ba lựa chọn còn lại, mỗi cặp cùng số bước huấn luyện. Nhóm giữ $\gamma = 0{,}9$ vì cấu hình này dẫn trước trên cả hai phần cứng, dù khoảng cách trên GPU nhỏ. C2 đạt 30/60 trên CPU nhưng 46/60 trên GPU, nên kết quả của một lần chạy đơn lẻ dao động lớn. Hàm thưởng thay thế không cho khác biệt rõ, nên nhóm giữ hàm thưởng gốc. Khi học chuyển giao, trọng số được nạp từ màn nguồn, còn trạng thái Adam và bộ đếm bước đặt lại về 0.
+
+\begin{table}[!htbp]
+  \centering\footnotesize
+  \caption{Ba lựa chọn khác, số lượt chạm cờ trên 60 lượt phát triển ở mốc 1 triệu bước.}
+  \label{tab:choices}
+  \begin{tabular}{@{}lllcc@{}}
+    \toprule
+    \textbf{Yếu tố} & \textbf{Được chọn} & \textbf{Thay thế} & \textbf{Được chọn} & \textbf{Thay thế} \\
+    \midrule
+    Hệ số chiết khấu (1-1, CPU) & $\gamma = 0{,}9$ & $\gamma = 0{,}99$ & 55 & 30 \\
+    Hệ số chiết khấu (1-1, GPU) & $\gamma = 0{,}9$ & $\gamma = 0{,}99$ & 50 & 46 \\
+    Hàm thưởng (1-1, $\gamma = 0{,}99$) & $\Delta x$ mỗi bước & mốc $x$ xa nhất, thưởng cờ $+10$ & 30 & 33 \\
+    Khởi tạo (1-2) & trọng số từ 1-1 & ngẫu nhiên & 7 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Mở rộng sang các màn khác}\label{sec:spectrum}
+Khi chơi thẳng mà không huấn luyện thêm, mô hình 1-1 đạt 0/20 lượt trên cả năm màn đã thử (3-2, 5-1, 6-2, 7-1, 8-1). Chính sách học từ điểm ảnh gắn chặt với bố cục đã thấy, nên cần huấn luyện tiếp trên màn đích. Sau khi học chuyển giao và cắt ngắn lượt đứng yên, kết quả chia thành ba nhóm (Hình~\ref{fig:ablation}b). Ba màn có lối đi chủ yếu sang phải vượt ngưỡng: 5-1 (98,3\%), 1-2 và 3-2 (95,0\%). Màn 7-1 dừng ở 73,3\% sau 6 triệu bước. Màn 4-2 không có lượt nào chạm cờ sau 1 triệu bước nên nhóm dừng sớm. Hai màn sau được phân tích ở Mục~\ref{sec:failure}.
+
+% =============================================================================
+\section{Phân tích thất bại}\label{sec:failure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{fig07_vi_tri_x_12.pdf}
+  \caption{Vị trí $x$ cuối lượt của 60 lượt đánh giá phát triển trên 1-2, mốc 1M. 15 lượt hết giờ đều dừng ở nóc ống thoát.}
+  \label{fig:histx}
+\end{figure}
+
+Trên 1-1 và 5-1, các lượt thua ít và không lặp lại ở một điểm; lượt thua duy nhất của 1-1 khi chấm chính thức là do Mario đáp xuống trúng cặp Goomba tại $x = 1.955$ (Hình~\ref{fig:frames}a). Hai màn hầm ngầm thì có điểm kẹt lặp lại ở một tọa độ.
+
+\subsection{Màn 1-2: hành động cần thiết không còn được thăm dò}
+Ở mốc 1 triệu bước, 15 trong 53 lượt thua dừng tại $x = 2.674$ tới khi hết giờ (Hình~\ref{fig:histx}). Mario đứng trên nóc ống thoát hình chữ L có miệng quay sang trái (Hình~\ref{fig:frames}b); muốn thoát phải lùi trái xuống đất rồi mới vào miệng ống.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.62\linewidth}\centering
+    \includegraphics[width=\linewidth]{fig08a_hanh_dong.pdf}\caption{Xác suất 7 hành động quanh ống thoát}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.36\linewidth}\centering
+    \includegraphics[width=\linewidth]{fig08b_cat_luot.pdf}\caption{Mô phỏng cắt 200 bước, 60 lượt mô hình 1M}
+  \end{subfigure}
+  \caption{Cơ chế kẹt ở 1-2. (a) Mô hình 1M khi đứng trên nóc ống so với mô hình 3M ở đoạn tiếp cận ống $x \in [2.450, 2.673]$. (b) Tổng số bước trên cùng 60 lượt nếu cắt lượt sau 200 bước không tiến.}
+  \label{fig:x2674}
+\end{figure}
+
+Trên 25.117 bước kẹt, xác suất lùi trái chỉ là 0,12\%, trong khi bốn hành động đi phải chiếm 74,8\% (Hình~\ref{fig:x2674}a). Với xác suất này, tác tử chỉ lùi khoảng hai lần trong cả lượt kẹt, không đủ để rời nóc ống. Entropy tại đây vẫn là 1,67 nat, gần mức tối đa $\ln 6 = 1{,}79$ của sáu hành động còn lại. Entropy trung bình vì vậy che mất việc một hành động đã ngừng được thăm dò, và chỉ phân phối từng hành động mới cho thấy điều đó. Một nguyên nhân có thể là thưởng $\Delta x$ âm khi lùi: lợi ích của việc lùi chỉ đến sau nhiều bước, trong khi $\gamma = 0{,}9$ có tầm nhìn khoảng 10 bước. Nhóm chưa kiểm chứng riêng giả thuyết này.
+
+Khi mô phỏng ngưỡng cắt 200 bước trên chính 60 lượt này, tổng số bước giảm 57,5\% mà vẫn giữ đủ 7 lượt chạm cờ (Hình~\ref{fig:x2674}b). Ở mốc 3 triệu bước, số lượt kẹt tại đây là 0/120 ở \emph{cả hai} nhánh. Trên đoạn tiếp cận ống, xác suất lùi vẫn gần 0 nhưng $V(s)$ tăng từ 0,92 lên 2,85 và xác suất $\rightarrow$ tăng từ 11,5\% lên 22,7\%. Tác tử có vẻ đã học đi thẳng vào miệng ống thay vì học cách lùi. Vì vậy, cắt ngắn lượt không phải điều kiện bắt buộc để hết kẹt; tác dụng đo được của nó là ở giai đoạn đầu, khi lượt ngắn hơn và ngưỡng 0,80 đạt sớm hơn.
+
+\subsection{Màn 7-1 và 4-2: hai giới hạn của thiết kế}
+\textbf{Quan sát không đủ (7-1).} Hammer Bros ném búa theo quỹ đạo ngẫu nhiên và kéo dài. Bốn khung chỉ bao phủ khoảng 0,27 giây, nên $s_t$ nhiều khả năng không còn tính Markov trên màn này. Hai cấu hình đã thử cùng đạt 29/60 ở 3 triệu bước, rồi 44/60 ($c_e = 0{,}01$, seed 1) và 36/60 ($c_e = 0{,}02$, thưởng cờ, seed 2) ở 6 triệu bước. Hai cấu hình khác nhau ở cả ba yếu tố nên chưa tách được nguyên nhân.
+
+\textbf{Thăm dò không đủ (4-2).} Sau khi học chuyển giao từ 1-2, cả 60/60 lượt ở mốc 1 triệu bước dừng tại $x = 1.234$ (49 lượt chết, 11 lượt hết giờ). Trước ống cao có một khối trần thấp (Hình~\ref{fig:frames}c). Chạy thẳng sang phải sẽ chui vào dưới khối này và không đủ độ cao để qua ống; muốn qua phải lùi lại để leo lên phía trên. Hai màn nguồn đều thưởng cho việc đi phải, nên trọng số chuyển sang nhiều khả năng mang theo thiên kiến ngược với yêu cầu của màn đích (chuyển giao âm). Nhóm chưa có nhánh học từ đầu trên 4-2 để khẳng định.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=3.4cm,keepaspectratio]{anh_loi_1-1.png}\caption{1-1, $x = 1.955$: va cặp Goomba}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=3.4cm,keepaspectratio]{anh_loi_1-2.png}\caption{1-2, $x = 2.674$: kẹt trên nóc ống}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=3.4cm,keepaspectratio]{anh_loi_4-2.png}\caption{4-2, $x = 1.234$: trần thấp trước ống}
+  \end{subfigure}
+  \caption{Khung hình NES thực tế tại ba vị trí thất bại tiêu biểu.}
+  \label{fig:frames}
+\end{figure}
+
+% =============================================================================
+\section{Phân công và kết luận}
+
+\begin{table}[!htbp]
+  \centering\scriptsize
+  \caption{Phân công đóng góp của ba thành viên.}
+  \label{tab:team}
+  \begin{tabularx}{\linewidth}{@{}L{2.9cm}Y@{}}
+    \toprule
+    \textbf{Thành viên} & \textbf{Đóng góp chính} \\
+    \midrule
+    Lê Vân Anh (24022253) & Khởi tạo khung PPO từ ảnh, lập kế hoạch thực nghiệm và giao thức khóa checkpoint; cài đặt hàm mất mát, vòng cập nhật PPO, thưởng C3 và kiểm tra bootstrap; huấn luyện đối chứng 1-1/1-2, mở rộng 5-1/3-2/7-1; chẩn đoán chính sách tại $x = 2.674$, mô phỏng cắt lượt, sàng lọc zero-shot; kiểm thử, chấm seed 2026 ba màn nộp, dựng hình và biên soạn báo cáo. \\
+    Phạm Thị Khánh Linh (24022385) & Cài đặt và kiểm thử biên \texttt{FrameSkip}, \texttt{ScalarizeReward}, \texttt{compute\_gae}, hợp đồng \texttt{terminated}/\texttt{truncated}, \texttt{FarthestProgress}, \texttt{FlagBonus}, \texttt{NoProgressTruncation}, \texttt{init\_from} và các script phân tích lỗi; huấn luyện C3 CPU, chuyển giao 1-2, nhánh cắt 200 bước trên 2 seed và pilot 4-2; phân tích lỗi $x = 2.674$ và $x = 1.234$, soạn bản thảo, rà soát chéo số liệu. \\
+    Nguyễn Thị Hiền Trang (24022470) & Cài đặt và kiểm thử \texttt{GrayResize} và mạng \texttt{ActorCritic}; xây bộ đo tốc độ SPS, chạy baseline 1-1 CPU, cặp đối chứng $\gamma$ trên GPU, nhánh học từ đầu và nhánh không cắt trên 1-2 ở 2 seed; kiểm toàn vẹn gói bàn giao, vẽ đường cong học, kiểm thử hồi quy và phối hợp tài liệu trình bày. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Mã nguồn và số liệu của mỗi thành viên đều được ít nhất một thành viên khác chạy lại và đối chiếu trước khi nhập nhánh chính (Bảng~\ref{tab:team}).
+
+\textbf{Kết luận.} Nhóm đã đưa Super Mario Bros về một MDP xấp xỉ trên bốn ảnh xám, tự cài đặt PPO kiểu actor--critic và vượt ngưỡng 0,80 ở cả ba màn nộp. Thiết kế này phù hợp khi lối đi chủ yếu sang phải và khi bốn khung đủ thông tin. Nó gặp khó khi cần nhớ lâu hơn (7-1) hoặc cần hành động ngược với hướng được thưởng (4-2). Ba hạn chế về thực nghiệm là đối chứng mới có hai seed, các so sánh ở Bảng~\ref{tab:choices} chỉ chạy một lần mỗi cấu hình, và 3-2, 5-1, 7-1, 4-2 chưa có nhánh học từ đầu để đối chiếu. Bước tiếp theo là thêm mạng hồi quy cho 7-1, thêm phần thưởng thăm dò cho 4-2 và lặp lại đối chứng trên nhiều seed hơn.
+
+\renewcommand{\refname}{Tài liệu tham khảo}
+\begin{thebibliography}{10}\footnotesize\setlength{\itemsep}{1pt}
+  \bibitem{felten2023mogym} F.~Felten, L.~N.~Alegre, A.~Nowé, A.~L.~C.~Bazzan, E.~G.~Talbi, G.~Danoy, and B.~C.~da~Silva, ``A Toolkit for Reliable Benchmarking and Research in Multi-Objective Reinforcement Learning (MO-Gymnasium),'' in \emph{NeurIPS Datasets and Benchmarks}, 2023.
+  \bibitem{mnih2015dqn} V.~Mnih et al., ``Human-level control through deep reinforcement learning,'' \emph{Nature}, vol.~518, no.~7540, pp.~529--533, 2015.
+  \bibitem{williams1992} R.~J.~Williams, ``Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning,'' \emph{Machine Learning}, vol.~8, pp.~229--256, 1992.
+  \bibitem{mnih2016a3c} V.~Mnih et al., ``Asynchronous Methods for Deep Reinforcement Learning,'' in \emph{Proc. ICML}, 2016.
+  \bibitem{schulman2015trpo} J.~Schulman, S.~Levine, P.~Moritz, M.~Jordan, and P.~Abbeel, ``Trust Region Policy Optimization,'' in \emph{Proc. ICML}, 2015.
+  \bibitem{schulman2017ppo} J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov, ``Proximal Policy Optimization Algorithms,'' \emph{arXiv:1707.06347}, 2017.
+  \bibitem{espeholt2018impala} L.~Espeholt et al., ``IMPALA: Scalable Distributed Deep-RL with Importance Weighted Actor-Learner Architectures,'' in \emph{Proc. ICML}, 2018.
+  \bibitem{huang2022ppo37} S.~Huang, R.~F.~J.~Dossa, A.~Raffin, A.~Kanervisto, and W.~Wang, ``The 37 Implementation Details of Proximal Policy Optimization,'' \emph{ICLR Blog Track}, 2022.
+  \bibitem{schulman2016gae} J.~Schulman, P.~Moritz, S.~Levine, M.~Jordan, and P.~Abbeel, ``High-Dimensional Continuous Control Using Generalized Advantage Estimation,'' in \emph{Proc. ICLR}, 2016.
+  \bibitem{pardo2018time} F.~Pardo, A.~Tavakoli, V.~Levdik, and P.~Kormushev, ``Time Limits in Reinforcement Learning,'' in \emph{Proc. ICML}, 2018.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,17 @@
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[rpt, steps, xmax=1.0, ymin=0, ymax=2200,
+    ylabel={Vị trí $x$ cuối lượt (px)},
+    xtick={0,0.2,...,1.0}, ytick={0,500,...,2000},
+    xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1},
+    legend style={at={(1,0.72)}, anchor=north east}]
+  \addplot[cA] table {data/c12tr_x_0.dat};
+  \addplot[cB, dashed] table {data/c12tr_x_1.dat};
+  \legend{Chuyển giao từ 1-1, Học từ đầu}
+  \draw[cBad, densely dotted, line width=0.6pt] (axis cs:0,978) -- (axis cs:1,978);
+  \node[anchor=north east, yshift=-2pt, text=cBad, font=\scriptsize] at (axis cs:1,970) {kẹt tại $x = 978$};
+\end{axis}
+\end{tikzpicture}
+\end{document}
