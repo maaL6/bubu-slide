@@ -9,6 +9,7 @@
 \author{Nguyễn Thị Hiền Trang, Phạm Thị Khánh Linh, Lê Vân Anh}
 \date{Tháng 12 năm 2026}
 
+\input{hinh/hai_do_thi}
 \begin{document}
 
 % 1. TRANG BÌA ================================================== (Hiền Trang)
@@ -38,190 +39,147 @@
 \end{frame}
 \coverpagefalse
 
-% 2. MÔ HÌNH HÓA BÀI TOÁN ======================================= (Hiền Trang)
+% 2. THIẾT LẬP BÀI TOÁN ========================================= (Hiền Trang)
 \renewcommand{\sectionindex}{01}
-\begin{frame}{Mô hình hóa bài toán}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.27\textwidth}
-      \vspace{1mm}\centering\input{hinh/vong_lap}
-      \hinhcap{Vòng tương tác.}
-    \end{column}
-    \begin{column}{0.71\textwidth}
-      \bangcap{Các thành phần của bài toán và lý do thiết kế.}
-      \begin{bang}[1.3]
-      \begin{tabularx}{\linewidth}{@{}L{21mm}L{39mm}Y@{}}
-        \toprule
-        \textbf{Thành phần} & \textbf{Thiết kế} & \textbf{Lý do} \\ \midrule
-        Trạng thái $s_t$ & 4 ảnh xám $84\times84$ liên tiếp & Một ảnh không có vận tốc \\
-        Hành động $a_t$ & 7 tổ hợp nút, giữ 4 khung & Tập nhỏ nhất có nút lùi \\
-        Phần thưởng $r_t$ & Tiến phải, thời gian, chết, xu, hạ địch (tổng có trọng số) & Có tín hiệu ở mọi bước, còn cờ chỉ có một lần mỗi lượt \\
-        Kết thúc $Z_t$ & Chết, chạm cờ, hết giờ & Luật của trò chơi \\
-        Cắt ngắn $U_t$ & 200 bước không tiến thêm, chỉ khi huấn luyện & Giới hạn do nhóm đặt ra \\
-        \bottomrule
-      \end{tabularx}
-      \end{bang}
-      \vspace{3.5mm}
-      \para{\textbf{Mục tiêu:} cực đại $J(\theta)=\mathbb E_{\pi_\theta}\bigl[\sum_{t\ge0}\gamma^t r_t\bigr]$.\\Một màn được vượt khi chạm cờ ít nhất 16/20 lượt chấm.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% 3. ACTOR-CRITIC =============================================== (Hiền Trang)
-\begin{frame}{Chính sách, hàm giá trị và khung actor--critic}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.52\textwidth}
-      \vspace{1mm}\centering\input{hinh/actor_critic}
-      \hinhcap{Luồng dữ liệu giữa actor và critic.}
-    \end{column}
-    \begin{column}{0.45\textwidth}
-      \fbody\raggedright
-      Chính sách (actor)
-      \[ \pi_\theta(a\mid s)=\text{softmax}\bigl(z_\theta(s)\bigr)_a,\quad a_t\sim\pi_\theta(\cdot\mid s_t) \]
-      Hàm giá trị (critic)
-      \[ V_\theta(s)\approx\mathbb E_{\pi_\theta}\bigl[\textstyle\sum_{l\ge0}\gamma^l r_{t+l}\mid s_t=s\bigr] \]
-      Gradient chính sách
-      \[ \nabla_\theta J\propto\mathbb E_{\pi_\theta}\bigl[A_t\,\nabla_\theta\log\pi_\theta(a_t\mid s_t)\bigr] \]
-    \end{column}
-  \end{columns}
-  \vspace{3mm}
-  \bangcap{Vì sao cần cả hai thành phần.}
-  \begin{bang}
-  \begin{tabularx}{\textwidth}{@{}L{24mm}Y@{}}
+\begin{frame}{Thiết lập bài toán}
+  \vspace{1.5mm}
+  \bangcap{Đặc tả bài toán và hệ thống học.}
+  \begin{bang}[1.62]
+  \begin{tabularx}{\textwidth}{@{}L{25mm}Y@{}}
     \toprule
-    Chỉ có actor & Lợi tức Monte Carlo có phương sai lớn và phải chờ hết lượt, có lượt dài tới 2.000 bước \\
-    Chỉ có critic & Chính sách tham lam là tất định, trong khi giao thức chấm lấy mẫu từ một phân phối \\
+    Trạng thái & $s_t=(o_{t-3},\dots,o_t)$, bốn ảnh xám $84\times84$ cách nhau 4 khung, bao phủ khoảng 0,27 giây \\
+    Hành động & $a_t\sim\pi_\theta(\cdot\mid s_t)$ trên 7 tổ hợp nút, giữ trong 4 khung; trong đó chỉ một tổ hợp đi lùi \\
+    Phần thưởng & $r_t=\mathbf w^\top\mathbf r_t$ với $\mathbf r_t=(\Delta x,\ \text{thời gian},\ \text{chết},\ \text{xu},\ \text{hạ địch})$ và $\mathbf w=(1;\,1;\,2;\,0{,}05;\,0{,}05)$ \\
+    Kết thúc, cắt ngắn & $Z_t=1$ khi chết, chạm cờ, hết giờ; $U_t=1$ khi không vượt mốc xa nhất trong 200 bước (chỉ khi huấn luyện) \\
+    Một mẫu & $\bigl(s_t,\ a_t,\ r_t,\ Z_t,\ U_t,\ \log\piold(a_t\mid s_t),\ \Vold(s_t)\bigr)$ \\
+    Mục tiêu tối ưu & $J(\theta)=\mathbb E_{\pi_\theta}\bigl[\sum_t\gamma^t r_t\bigr]$, $\gamma=0{,}9$ \\
+    Tiêu chí chấm & Tỷ lệ chạm cờ trên 20 lượt đạt từ 0,80, hành động lấy mẫu từ $\pi_\theta$ \\
     \bottomrule
   \end{tabularx}
   \end{bang}
+\end{frame}
+
+% 3. ĐẶC ĐIỂM VÀ QUYẾT ĐỊNH THIẾT KẾ ============================ (Hiền Trang)
+\begin{frame}{Đặc điểm bài toán và quyết định thiết kế}
+  \vspace{1.5mm}
+  \bangcap{Bốn đặc điểm chi phối thiết kế; hai số liệu ở giữa đo trên màn 1-2, 60 lượt đánh giá, mốc 1 triệu bước.}
+  \begin{bang}[1.3]
+  \begin{tabularx}{\textwidth}{@{}L{38mm}L{49mm}Y@{}}
+    \toprule
+    \textbf{Đặc điểm} & \textbf{Số liệu} & \textbf{Quyết định} \\ \midrule
+    Trình giả lập là nút thắt & Chuyển từ CPU sang GPU T4 chỉ nhanh hơn khoảng 1,5 lần & Dùng lại mỗi mẫu nhiều lần, kèm cơ chế hạn chế chính sách thay đổi quá xa \\[1.6mm]
+    Lượt kẹt lấn át dữ liệu & 25\% số lượt nhưng 69\% số bước & Cắt ngắn khi huấn luyện, nhưng không ghi là kết thúc \\[1.6mm]
+    Thưởng $\Delta x$ phạt hành động lùi & Xác suất lùi còn 0,12\% ngay tại điểm cần lùi & Theo dõi xác suất từng hành động, không chỉ entropy \\[1.6mm]
+    Tiêu chí chấm khác mục tiêu tối ưu & 20 lượt, khoảng tin cậy rộng & Chọn checkpoint trên 60 lượt phát triển, tách khỏi seed chấm \\
+    \bottomrule
+  \end{tabularx}
+  \end{bang}
+  \vspace{4mm}
+  \para{Ba đặc điểm đầu quyết định lần lượt thuật toán, cách thu dữ liệu và cách chẩn đoán.}
 \end{frame}
 
 % 4. LỰA CHỌN THUẬT TOÁN ======================================== (Hiền Trang)
 \renewcommand{\sectionindex}{02}
 \begin{frame}{Lựa chọn thuật toán}
-  \para{Bài toán đặt ra ba yêu cầu: (i) dùng lại được mẫu, vì trình giả lập trên CPU chiếm phần lớn thời gian; (ii) học một chính sách ngẫu nhiên; (iii) cho phép actor và critic dùng chung mạng xử lý ảnh.}
-  \vspace{3mm}
-  \bangcap{Đối chiếu năm phương pháp theo ba yêu cầu.}
-  \begin{bang}[1.5]
-  \begin{tabularx}{\textwidth}{@{}L{24mm}L{24mm}L{22mm}L{26mm}Y@{}}
+  \vspace{1.5mm}
+  \bangcap{So sánh theo chi phí mẫu; ba phương pháp theo chính sách lấy cùng cỡ đoạn thu $16\times256$.}
+  \begin{bang}[1.36]
+  \begin{tabularx}{\textwidth}{@{}L{22mm}L{16mm}L{19mm}L{33mm}Y@{}}
     \toprule
-    \textbf{Phương pháp} & \textbf{(i) Dùng lại mẫu} & \textbf{(ii) Chính sách} & \textbf{(iii) Dùng chung} & \textbf{Hạn chế} \\ \midrule
-    DQN [2] & Nhiều lần & Tham lam & Không có actor & Cần khoảng 7 GB bộ nhớ \\
-    REINFORCE [3] & Một lần & Ngẫu nhiên & Không có critic & Phương sai lớn \\
-    A2C [4] & Một lần & Ngẫu nhiên & Có & Tốn mẫu \\
-    TRPO [5] & Một lần & Ngẫu nhiên & Không tương thích & Tối ưu bậc hai, phức tạp \\
-    \textbf{PPO-Clip} [6] & \textbf{4 epoch} & \textbf{Ngẫu nhiên} & \textbf{Có} & KL chỉ bị hạn chế gián tiếp \\
+    \textbf{Phương pháp} & \textbf{Lần dùng\newline mỗi mẫu} & \textbf{Bộ nhớ ảnh} & \textbf{Giới hạn thay đổi\newline chính sách} & \textbf{Nhận xét} \\ \midrule
+    DQN [2] & khoảng 8 & khoảng 7 GB & Không cần & Chính sách rút từ $\max Q$, khác giao thức chấm \\[1.2mm]
+    A2C [4] & 1 & 116 MB & Một bước gradient & Mỗi mẫu tốn 4 khung giả lập, dùng một lần \\[1.2mm]
+    TRPO [5] & 1 & 116 MB & Ràng buộc KL, bậc hai & Không tương thích với thân dùng chung [6] \\[1.2mm]
+    \textbf{PPO-Clip} [6] & \textbf{4} & \textbf{116 MB} & \textbf{Cắt tỷ số, bậc một} & Hợp với thân dùng chung; không chặn được KL \\
     \bottomrule
   \end{tabularx}
   \end{bang}
   \vspace{2mm}
-  \ghichu{Đề bài quy định dùng PPO; bảng cho thấy vì sao thuật toán này phù hợp với bài toán.}
+  \ghichu{DQN: 32 mẫu cho mỗi 4 bước và bộ nhớ $10^6$ ảnh, theo cấu hình gốc. PPO là yêu cầu của đề bài; nhóm không chạy ba phương pháp còn lại.}
 \end{frame}
 
 % 5. KIẾN TRÚC MẠNG ============================================= (Hiền Trang)
-\begin{frame}{Kiến trúc mạng}
+\begin{frame}{Kiến trúc mạng và các đánh đổi}
   \giua{\input{hinh/kien_truc}}
-  \hinhcap{Mạng actor--critic dùng chung thân tích chập, 1.688.232 tham số.}
-  \vspace{1.5mm}
-  \bangcap{Các lựa chọn kiến trúc.}
+  \hinhcap{Phân bố 1,69 triệu tham số và 9,35 triệu phép nhân--cộng theo lớp.}
+  \vspace{2mm}
+  \bangcap{Lựa chọn, lý do và cái giá phải trả.}
   \begin{bang}[1.3]
-  \begin{tabularx}{\textwidth}{@{}L{37mm}L{33mm}Y@{}}
+  \begin{tabularx}{\textwidth}{@{}L{44mm}L{49mm}Y@{}}
     \toprule
-    \textbf{Lựa chọn} & \textbf{Phương án khác} & \textbf{Lý do} \\ \midrule
-    Chung thân mạng & Hai mạng riêng & Cần cùng đặc trưng ảnh; thân chiếm 99,8\% tham số \\
-    Chồng 4 khung & Mạng hồi quy & Đủ suy ra vận tốc; các mẫu rời nhau, xáo được \\
-    Ba lớp tích chập & IMPALA-CNN [7] & Đã vượt ngưỡng ở bốn màn \\
-    Đầu actor nhân 0,01 [8] & Khởi tạo thông thường & Chính sách ban đầu gần đều, entropy xấp xỉ $\ln 7$ \\
+    \textbf{Lựa chọn (thay cho)} & \textbf{Lý do} & \textbf{Đánh đổi} \\ \midrule
+    Chung thân (hai mạng riêng) & Tránh gần gấp đôi chi phí mạng & Critic tác động tới actor \\
+    Chồng khung (mạng hồi quy) & Tránh trạng thái ẩn bị cũ & Chỉ nhớ 0,27 giây (màn 7-1) \\
+    CNN 3 lớp (IMPALA-CNN [7]) & Đã vượt ngưỡng ở bốn màn & Chưa thử mạng sâu hơn \\
     \bottomrule
   \end{tabularx}
   \end{bang}
 \end{frame}
 
-% 6. MẪU VÀ ĐOẠN THU ============================================ (Khánh Linh)
-\begin{frame}{Mẫu dữ liệu và đoạn thu}
+% 6. ĐOẠN THU =================================================== (Khánh Linh)
+\begin{frame}{Đoạn thu: kích thước và hệ quả}
   \giua{\input{hinh/doan_thu}}
-  \hinhcap{Một đoạn thu gồm 16 môi trường $\times$ 256 bước, tức 4.096 mẫu, và một vòng lặp PPO.}
+  \hinhcap{Một đoạn thu 16 môi trường $\times$ 256 bước và một vòng lặp PPO.}
   \vspace{2mm}
-  \bangcap{Vai trò của từng phần tử trong mẫu.}
-  \begin{bang}[1.38]
-  \begin{tabularx}{\textwidth}{@{}L{44mm}Y@{}}
+  \bangcap{Hệ quả của kích thước đoạn thu.}
+  \begin{bang}[1.36]
+  \begin{tabularx}{\textwidth}{@{}L{31mm}Y@{}}
     \toprule
-    $s_t,\ a_t$ & Tính lại $\pi_\theta(a_t\mid s_t)$ và $V_\theta(s_t)$ ở mỗi lần cập nhật \\
-    $r_t,\ Z_t,\ U_t,\ \Vold(s_t)$ & Tính lợi thế và mục tiêu của critic, tách ranh giới giữa hai lượt \\
-    $\log\piold(a_t\mid s_t)$ & Mẫu số của tỷ số xác suất $\rho_t$; ghi lúc thu vì mạng sẽ thay đổi \\
+    Biên đoạn thu & Trọng số GAE $(\gamma\lambda)^l=0{,}855^l$ xuống dưới 10\% sau 15 bước, nên bootstrap ở biên chỉ ảnh hưởng phần cuối của 256 bước \\
+    Tương quan mẫu & Một lượt kẹt khoảng 1.700 bước chiếm trọn một môi trường, tức 1/16 dữ liệu, trong hơn sáu đoạn thu liên tiếp \\
     \bottomrule
   \end{tabularx}
   \end{bang}
   \vspace{2.5mm}
-  \para{Mười sáu môi trường song song làm giảm tương quan giữa các mẫu mà không cần bộ nhớ phát lại.}
+  \para{Dữ liệu được tính theo bước, nên lượt càng dài càng chiếm nhiều trọng số trong gradient.}
 \end{frame}
 
-% 7. GAE VÀ RANH GIỚI LƯỢT ====================================== (Khánh Linh)
-\begin{frame}{Ước lượng lợi thế và ranh giới lượt}
+% 7. KẾT THÚC VÀ CẮT NGẮN ======================================= (Khánh Linh)
+\begin{frame}{Xử lý lượt đứng yên: kết thúc hay cắt ngắn}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.50\textwidth}
+    \begin{column}{0.53\textwidth}
       \fbody\raggedright
-      Ước lượng lợi thế tổng quát (GAE) [9]
-      \[ \delta_t=r_t+\gamma V_t^{\sub{next}}-\Vold(s_t) \]
-      \[ A_t=\delta_t+\gamma\lambda\,(1-d_t)\,A_{t+1},\quad d_t=Z_t\lor U_t \]
-      $\lambda=0{,}95$ cân bằng giữa TD một bước (chệch) và Monte Carlo (phương sai lớn).
+      Khi cắt ngắn tại bước $T$, giá trị kế tiếp là $\Vold(s_T^{\sub{final}})$. Nếu ghi nhầm thành kết thúc, GAE [9] ở $k$ bước trước đó bị lệch
+      \[ \Delta A_{T-k}=-\gamma\,(\gamma\lambda)^k\,\Vold(s_T^{\sub{final}}). \]
     \end{column}
-    \begin{column}{0.46\textwidth}
-      \bangcap{Giá trị kế tiếp theo lý do dừng.}
-      \begin{bang}[1.38]
-      \begin{tabularx}{\linewidth}{@{}Yl@{}}
-        \toprule
-        \textbf{Trường hợp} & $V_t^{\sub{next}}$ \\ \midrule
-        Kết thúc, $Z_t=1$ & $0$ \\
-        Cắt ngắn, $U_t=1$ & $\Vold(s_t^{\sub{final}})$ \\
-        Còn lại & $\Vold(s_{t+1})$ \\
-        \bottomrule
-      \end{tabularx}
-      \end{bang}
+    \begin{column}{0.44\textwidth}
+      \fbody\raggedright
+      Độ lệch tỷ lệ với giá trị tại điểm cắt. Ở điểm kẹt lúc 1 triệu bước, $V\approx-0{,}01$ nên lệch không đáng kể; ở những chỗ critic đã học được giá trị cao, lệch sẽ lớn.
     \end{column}
   \end{columns}
-  \vspace{4mm}
-  \bangcap{Ba cách xử lý lượt đứng yên (khoảng 1.700 bước, hơn sáu đoạn thu của một môi trường).}
-  \begin{bang}[1.42]
-  \begin{tabularx}{\textwidth}{@{}L{57mm}Y@{}}
+  \vspace{5mm}
+  \bangcap{Ba phương án xét theo ba thành phần mà chúng tác động.}
+  \begin{bang}[1.6]
+  \begin{tabularx}{\textwidth}{@{}L{53mm}L{22mm}YL{34mm}@{}}
     \toprule
-    \textbf{Phương án} & \textbf{Hệ quả} \\ \midrule
-    Phạt khi đứng yên & Đổi hàm thưởng, tức là đổi bài toán \\
-    Dừng và coi là kết thúc, $Z_t=1$ & Critic coi đứng yên tệ như chết, theo bộ đếm không có trong ảnh \\
-    \textbf{Cắt ngắn và giữ bootstrap}, $U_t=1$ [10] & Chỉ đổi phân bố dữ liệu; mục tiêu của critic vẫn nhất quán \\
+    \textbf{Phương án} & \textbf{Hàm thưởng} & \textbf{Mục tiêu của critic} & \textbf{Phân bố dữ liệu} \\ \midrule
+    Phạt khi đứng yên & Đổi & Đổi theo & Vẫn chứa lượt kẹt dài \\
+    Dừng và ghi kết thúc, $Z_t=1$ & Giữ nguyên & Lệch & Bớt mẫu kẹt \\
+    \textbf{Cắt ngắn, giữ bootstrap}, $U_t=1$ [10] & \textbf{Giữ nguyên} & \textbf{Nhất quán} & \textbf{Bớt mẫu kẹt} \\
     \bottomrule
   \end{tabularx}
   \end{bang}
 \end{frame}
 
-% 8. HÀM MỤC TIÊU PPO =========================================== (Khánh Linh)
-\begin{frame}{Hàm mục tiêu PPO}
+% 8. HÀM MỤC TIÊU VÀ KIỂM CHỨNG ================================= (Khánh Linh)
+\begin{frame}{Mục tiêu PPO và kiểm chứng việc dùng lại mẫu}
   \fbody\vspace{-5mm}
-  \[ L(\theta)=\underbrace{-\widehat{\mathbb E}\bigl[\min\bigl(\rho_t\hat A_t,\ \text{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\bigr)\bigr]}_{\text{\fsmall actor}}
-     +\underbrace{c_v\,\widehat{\mathbb E}\bigl[(V_\theta(s_t)-V_t^{\sub{targ}})^2\bigr]}_{\text{\fsmall critic}}
-     -\underbrace{c_e\,\widehat{\mathbb E}\bigl[H(\pi_\theta)\bigr]}_{\text{\fsmall entropy}} \]
-  \para{với $\rho_t=\pi_\theta(a_t\mid s_t)/\piold(a_t\mid s_t)$ và $\hat A_t$ là lợi thế đã chuẩn hóa.}
-  \vspace{4mm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \centering\input{hinh/muc_tieu_cat}
-      \hinhcap{Mục tiêu của một mẫu; nét đứt: không cắt.}
+  \[ L(\theta)=-\widehat{\mathbb E}\bigl[\min\bigl(\rho_t\hat A_t,\ \text{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\bigr)\bigr]
+     +c_v\,\widehat{\mathbb E}\bigl[(V_\theta(s_t)-V_t^{\sub{targ}})^2\bigr]
+     -c_e\,\widehat{\mathbb E}\bigl[H(\pi_\theta)\bigr] \]
+  \para{Phép cắt chỉ làm mất gradient của mẫu đã vượt $1\pm\epsilon$ theo hướng có lợi. Các mẫu khác trong mini-batch vẫn thay đổi tham số chung, nên KL không được bảo đảm và phải đo.}
+  \vspace{2mm}
+  \begin{columns}[b,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \pltba[27mm]{c11_kl}{0.015}{ytick={0,0.005,0.010,0.015},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3}}{approxKL (nat)}
     \end{column}
-    \begin{column}{0.50\textwidth}
-      \bangcap{Vai trò của từng số hạng.}
-      \begin{bang}[1.42]
-      \begin{tabularx}{\linewidth}{@{}L{21mm}Y@{}}
-        \toprule
-        Phép cắt\newline $\epsilon=0{,}2$ & Giữ $\pi_\theta$ gần $\piold$, nơi $\hat A_t$ còn đáng tin, để dùng lại mẫu trong 4 epoch \\
-        Critic\newline $c_v=0{,}25$ & Hạn chế ảnh hưởng của critic lên thân mạng dùng chung \\
-        Entropy\newline $c_e=0{,}01$ & Giữ chính sách đủ ngẫu nhiên để thăm dò \\
-        \bottomrule
-      \end{tabularx}
-      \end{bang}
+    \begin{column}{0.49\textwidth}
+      \pltba[27mm]{c11_clip}{0.16}{ytick={0,0.05,0.10,0.15},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}}{Tỷ lệ cắt}
     \end{column}
   \end{columns}
-  \vfill
-  \para{Trên màn 1-1, approxKL nằm trong 0,004--0,012 nat và tỷ lệ cắt trong 0,04--0,13.}
-  \vspace{3mm}
+  \hinhcap{Màn 1-1, trung bình trượt 10 lần cập nhật. \vach{Navy} $\gamma=0{,}9$\hspace{3mm}\vach{OutOrange} $\gamma=0{,}99$\hspace{3mm}\vach{Navy!40} $\gamma=0{,}99$, đổi hàm thưởng.}
+  \vspace{1.5mm}
+  \para{Với 4 epoch, approxKL cao nhất khoảng 0,012 nat và tỷ lệ cắt cao nhất khoảng 13\%.}
 \end{frame}
 
 % 9. CÁC LỰA CHỌN THEO THỰC NGHIỆM ============================== (Khánh Linh)
@@ -257,7 +215,7 @@
       \hinhcap{Điểm kẹt trên nóc ống thoát.}
     \end{column}
   \end{columns}
-  \vspace{2mm}
+  \vspace{1mm}
   \para{Sau 1 triệu bước, 15/60 lượt dừng tại đây tới khi hết giờ. Muốn thoát phải lùi trái, nhưng xác suất lùi chỉ còn 0,12\%.}
   \vspace{1.5mm}
   \para{Entropy vẫn là 1,67 nat, gần mức tối đa $\ln6=1{,}79$ của sáu hành động còn lại, nên không phát hiện được một hành động đã ngừng được thăm dò.}
@@ -333,13 +291,13 @@
 \begin{frame}{Kết luận}
   \vspace{4mm}
   \fbody\raggedright
-  \textbf{Thiết kế.} Bốn ảnh xám làm trạng thái, actor và critic dùng chung thân mạng, PPO dùng lại mỗi mẫu trong bốn epoch, GAE tách kết thúc khỏi cắt ngắn.\par
+  \textbf{Thuật toán.} Khi trình giả lập là nút thắt, tiêu chí chọn là số lần dùng lại mẫu. PPO dùng mỗi mẫu bốn lần với approxKL cao nhất khoảng 0,012 nat trên 1-1.\par
   \vspace{5mm}
-  \textbf{Kết quả.} Vượt 1-1, 1-2 và 5-1 trong lần chấm chính thức. Cắt ngắn lượt đứng yên giúp học nhanh hơn ở giai đoạn đầu; ảnh hưởng tới kết quả cuối cần thêm seed để khẳng định.\par
+  \textbf{Dữ liệu.} Trong học theo chính sách, lượt dài chiếm nhiều dữ liệu hơn lượt ngắn. Cắt ngắn và giữ bootstrap sửa phân bố dữ liệu mà không đổi hàm thưởng.\par
   \vspace{5mm}
-  \textbf{Giới hạn.} Nhiều khả năng bốn khung không đủ nhớ cho 7-1, và phần thưởng tiến phải làm yếu thăm dò cần cho 4-2.\par
+  \textbf{Chẩn đoán.} Entropy trung bình có thể vẫn cao khi một hành động cần thiết đã ngừng được thăm dò.\par
   \vspace{5mm}
-  \textbf{Hướng tiếp theo.} Mạng hồi quy cho 7-1, thưởng thăm dò cho 4-2, và lặp lại đối chứng trên nhiều seed hơn.\par
+  \textbf{Giới hạn.} Đối chứng mới có hai seed. Màn 7-1 cần thử mạng hồi quy, màn 4-2 cần thử thưởng thăm dò.\par
 \end{frame}
 
 \input{phu_luc}

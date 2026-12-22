@@ -8,21 +8,21 @@ Slide: `main.pdf`, gồm 14 slide chính và 12 slide phụ lục (A1 đến A12
 | Slide | Người nói | Nội dung | Thời lượng | Mốc kết thúc |
 | :---: | --- | --- | :---: | :---: |
 | 1 | Hiền Trang | Trang bìa | 0:14 | 0:14 |
-| 2 | Hiền Trang | Mô hình hóa bài toán | 0:49 | 1:04 |
-| 3 | Hiền Trang | Chính sách, hàm giá trị và khung actor-critic | 0:37 | 1:40 |
-| 4 | Hiền Trang | Lựa chọn thuật toán | 0:42 | 2:22 |
-| 5 | Hiền Trang | Kiến trúc mạng | 0:40 | 3:02 |
-| 6 | Khánh Linh | Mẫu dữ liệu và đoạn thu | 0:43 | 3:45 |
-| 7 | Khánh Linh | Ước lượng lợi thế và ranh giới lượt | 0:55 | 4:40 |
-| 8 | Khánh Linh | Hàm mục tiêu PPO | 0:46 | 5:26 |
-| 9 | Khánh Linh | Các lựa chọn theo kết quả thực nghiệm | 0:23 | 5:49 |
-| 10 | Vân Anh | Chẩn đoán thất bại trên màn 1-2 | 0:44 | 6:33 |
-| 11 | Vân Anh | Đối chứng: cắt ngắn lượt đứng yên | 0:34 | 7:06 |
-| 12 | Vân Anh | Phạm vi và giới hạn của thiết kế | 0:28 | 7:34 |
-| 13 | Vân Anh | Kết quả chính thức | 0:54 | 8:28 |
-| 14 | Vân Anh | Kết luận | 0:28 | 8:56 |
+| 2 | Hiền Trang | Thiết lập bài toán | 0:24 | 0:38 |
+| 3 | Hiền Trang | Đặc điểm bài toán và quyết định thiết kế | 0:40 | 1:18 |
+| 4 | Hiền Trang | Lựa chọn thuật toán | 0:40 | 1:58 |
+| 5 | Hiền Trang | Kiến trúc mạng và các đánh đổi | 0:41 | 2:39 |
+| 6 | Khánh Linh | Đoạn thu: kích thước và hệ quả | 0:35 | 3:14 |
+| 7 | Khánh Linh | Xử lý lượt đứng yên: kết thúc hay cắt ngắn | 0:43 | 3:57 |
+| 8 | Khánh Linh | Mục tiêu PPO và kiểm chứng việc dùng lại mẫu | 0:34 | 4:31 |
+| 9 | Khánh Linh | Các lựa chọn theo kết quả thực nghiệm | 0:23 | 4:54 |
+| 10 | Vân Anh | Chẩn đoán thất bại trên màn 1-2 | 0:44 | 5:38 |
+| 11 | Vân Anh | Đối chứng: cắt ngắn lượt đứng yên | 0:50 | 6:28 |
+| 12 | Vân Anh | Phạm vi và giới hạn của thiết kế | 0:33 | 7:02 |
+| 13 | Vân Anh | Kết quả chính thức | 0:54 | 7:56 |
+| 14 | Vân Anh | Kết luận | 0:37 | 8:33 |
 
-Tổng khoảng **8:56** ở nhịp 160 âm tiết mỗi phút, đã tính 1 giây chuyển mỗi slide, 4 giây mỗi lần đổi người và 42 giây chiếu hai video. Phần nói: Hiền Trang 3:02, Khánh Linh 2:47, Vân Anh 3:08.
+Tổng khoảng **8:33** ở nhịp 160 âm tiết mỗi phút, đã tính 1 giây chuyển mỗi slide, 4 giây mỗi lần đổi người và 42 giây chiếu hai video. Phần nói: Hiền Trang 2:39, Khánh Linh 2:15, Vân Anh 3:39.
 
 Nếu hết slide 12 mà đồng hồ đã quá 8:45, chỉ mở video 1-2 ở slide 13 để lấy lại khoảng 22 giây.
 
@@ -32,55 +32,53 @@ Bảng trên slide đã đủ để người nghe tự đọc. Người nói ch�
 
 ## Lời nói từng slide
 
-### Hiền Trang: thiết lập bài toán và lựa chọn thiết kế
+### Hiền Trang: bài toán và lựa chọn thiết kế
 
 #### Slide 1. Trang bìa
 
 > Em chào thầy cô và các bạn. Nhóm em trình bày cách thiết kế và huấn luyện một tác tử chơi Super Mario Bros trực tiếp từ điểm ảnh bằng PPO.
 
-#### Slide 2. Mô hình hóa bài toán
+#### Slide 2. Thiết lập bài toán
 
-> Trước hết, nhóm đưa trò chơi về một bài toán quyết định. Tác tử chỉ thấy màn hình, nên đây là bài toán quan sát một phần. Một ảnh tĩnh không cho biết Mario đang bay lên hay rơi xuống, vì vậy nhóm ghép bốn ảnh liên tiếp làm trạng thái.
+> Đây là đặc tả bài toán của nhóm. Em xin lưu ý ba điểm. Trong bảy tổ hợp nút, chỉ có một tổ hợp đi lùi. Cắt ngắn là giới hạn do nhóm thêm vào khi huấn luyện, không thuộc trò chơi. Và tiêu chí chấm là tỷ lệ chạm cờ, khác với lợi tức mà thuật toán tối ưu.
+
+#### Slide 3. Đặc điểm bài toán và quyết định thiết kế
+
+> Bốn đặc điểm sau chi phối toàn bộ thiết kế. Thứ nhất, trình giả lập là nút thắt: chuyển sang GPU chỉ nhanh hơn một phẩy năm lần, nên mỗi mẫu phải được dùng nhiều lần.
 >
-> Các thành phần còn lại nằm trong bảng. Tập hành động là tập nhỏ nhất có nút lùi. Phần thưởng chủ yếu dựa vào tiến độ, vì nếu chỉ thưởng khi chạm cờ thì tín hiệu quá thưa. Em xin lưu ý hai dòng cuối: kết thúc là luật của trò chơi, còn cắt ngắn là giới hạn do nhóm đặt ra. Hai trường hợp này sẽ được xử lý khác nhau khi tính lợi thế.
-
-#### Slide 3. Chính sách, hàm giá trị và khung actor-critic
-
-> Chính sách là một phân phối xác suất trên bảy hành động, do actor xuất ra. Critic ước lượng giá trị của trạng thái. Từ đó ta tính được lợi thế, tức là hành động vừa chọn tốt hơn mức trung bình bao nhiêu, và dùng nó làm trọng số để cập nhật actor.
->
-> Nhóm cần cả hai. Nếu chỉ có actor, tín hiệu học có phương sai lớn. Nếu chỉ có critic, chính sách sẽ tất định, trong khi giao thức chấm lại lấy mẫu từ một phân phối.
+> Thứ hai, lượt kẹt lấn át dữ liệu. Ở mốc một triệu bước trên màn 1-2, các lượt kẹt chỉ chiếm hai mươi lăm phần trăm số lượt, nhưng tới sáu mươi chín phần trăm số bước. Thứ ba, phần thưởng tiến phải khiến hành động lùi gần như biến mất, đúng ở chỗ cần lùi. Các phần sau lần lượt giải quyết những điểm này.
 
 #### Slide 4. Lựa chọn thuật toán
 
-> Vì sao là PPO? Bài toán có ba yêu cầu. Mẫu rất đắt vì phải chạy giả lập, nên cần dùng lại. Chính sách phải ngẫu nhiên. Và actor với critic nên dùng chung mạng xử lý ảnh.
+> Tiêu chí đầu tiên là số lần dùng lại mẫu. DQN dùng lại nhiều nhất, nhưng cần khoảng bảy gigabyte bộ nhớ, và chính sách rút ra từ giá trị lớn nhất, khác với cách chấm. A2C chỉ dùng mỗi mẫu một lần.
 >
-> DQN dùng lại mẫu tốt nhất nhưng học chính sách tham lam. A2C chỉ dùng mỗi mẫu một lần. TRPO kiểm soát bước cập nhật chặt hơn, nhưng không tương thích với mạng dùng chung. PPO đáp ứng cả ba, đổi lại chỉ hạn chế KL một cách gián tiếp, nên nhóm phải theo dõi chỉ số này khi huấn luyện.
+> Muốn dùng lại mẫu theo chính sách thì phải giới hạn mức thay đổi của chính sách. TRPO làm việc này bằng ràng buộc KL, nhưng không tương thích với thân mạng dùng chung. PPO dùng được bốn lần với tối ưu bậc một. Cái giá là KL không được chặn, nên nhóm phải đo.
 
-#### Slide 5. Kiến trúc mạng
+#### Slide 5. Kiến trúc mạng và các đánh đổi
 
-> Mạng gồm ba lớp tích chập và một lớp kết nối đầy đủ, rồi tách thành hai đầu. Phần dùng chung chiếm gần như toàn bộ tham số, nên tách thành hai mạng riêng sẽ gần như gấp đôi chi phí.
+> Trong mạng này, chín mươi lăm phần trăm tham số nằm ở lớp kết nối đầy đủ, còn phần lớn phép tính nằm ở các lớp tích chập. Cả hai đều thuộc thân mạng, nên tách actor và critic sẽ gần như gấp đôi chi phí. Đổi lại, gradient của critic tác động tới actor, và nhóm hạn chế bằng hệ số nhỏ.
 >
-> Nhóm chọn chồng khung thay cho mạng hồi quy, vì bốn khung đủ cho vận tốc và các mẫu vẫn xáo trộn được. Mạng sâu hơn như IMPALA chưa cần thiết, vì mạng này đã vượt ngưỡng ở bốn màn. Giới hạn của lựa chọn này sẽ xuất hiện ở màn 7-1. Mời Khánh Linh trình bày cách học từ dữ liệu.
+> Với mạng hồi quy, trạng thái ẩn lưu lúc thu sẽ cũ dần qua bốn epoch. Chồng khung tránh được điều đó, nhưng chỉ nhớ khoảng một phần tư giây. Mời Khánh Linh trình bày phần dữ liệu.
 
-### Khánh Linh: dữ liệu và thuật toán học
+### Khánh Linh: dữ liệu và mục tiêu học
 
-#### Slide 6. Mẫu dữ liệu và đoạn thu
+#### Slide 6. Đoạn thu: kích thước và hệ quả
 
-> Mỗi ô trong lưới là một mẫu. Ngoài trạng thái, hành động và phần thưởng, mẫu còn lưu hai cờ, log xác suất và giá trị tại lúc thu. Log xác suất cũ bắt buộc phải lưu, vì sau khi cập nhật thì mạng đã khác.
+> Mỗi đoạn thu gồm mười sáu môi trường, mỗi môi trường hai trăm năm mươi sáu bước. Trọng số của GAE còn dưới mười phần trăm sau mười lăm bước, nên việc dừng ở biên đoạn thu gần như không ảnh hưởng.
 >
-> Mười sáu môi trường chạy song song tạo ra hơn bốn nghìn mẫu mỗi đoạn. Chạy song song cũng làm các mẫu ít tương quan hơn, vai trò mà bộ nhớ phát lại đảm nhận ở DQN. Mỗi đoạn được học bốn lượt rồi bỏ, vì PPO học theo chính sách hiện tại.
+> Vấn đề nằm ở lượt kẹt. Một lượt kẹt chiếm trọn một môi trường trong hơn sáu đoạn thu liên tiếp. Vì dữ liệu tính theo bước, lượt càng dài thì càng chi phối gradient.
 
-#### Slide 7. Ước lượng lợi thế và ranh giới lượt
+#### Slide 7. Xử lý lượt đứng yên: kết thúc hay cắt ngắn
 
-> Lợi thế được tính bằng GAE. Tham số lambda cân bằng giữa sai số TD một bước, vốn bị chệch, và Monte Carlo, vốn có phương sai lớn. Điểm quan trọng nằm ở giá trị kế tiếp. Khi lượt kết thúc thật, tương lai bằng không. Khi lượt bị cắt ngắn, trò chơi vẫn còn tiếp, nên phải lấy ước lượng của critic.
+> Có ba cách xử lý. Phạt đứng yên thì đổi hàm thưởng, mà lượt kẹt vẫn dài. Dừng lượt và ghi là kết thúc thì critic bị lệch: sai số đúng bằng giá trị tại điểm cắt, rồi lan ngược về các bước trước theo gamma lambda. Nó còn phụ thuộc vào một bộ đếm mà tác tử không nhìn thấy.
 >
-> Điều này quyết định cách xử lý lượt đứng yên. Mario có thể đứng một chỗ khoảng một nghìn bảy trăm bước và làm đầy bộ đệm bằng các mẫu gần giống nhau. Nếu phạt thì ta đã đổi bài toán. Nếu coi là kết thúc thì critic sẽ học sai, vì bộ đếm không có trong ảnh. Nhóm chọn cắt ngắn và giữ bootstrap: dữ liệu thay đổi, còn mục tiêu học thì không.
+> Cắt ngắn và giữ bootstrap chỉ thay đổi phân bố dữ liệu. Nói cho công bằng, tại chính điểm kẹt, giá trị lúc đó gần bằng không nên hai cách gần như nhau. Khác biệt xuất hiện khi lượt bị cắt ở nơi critic đánh giá cao.
 
-#### Slide 8. Hàm mục tiêu PPO
+#### Slide 8. Mục tiêu PPO và kiểm chứng việc dùng lại mẫu
 
-> Hàm mục tiêu gồm ba số hạng cho actor, critic và entropy. Phần cốt lõi là phép cắt. Khi xác suất của một hành động đã thay đổi quá hai mươi phần trăm theo hướng có lợi, đồ thị nằm ngang và mẫu đó không đẩy chính sách đi xa hơn. Nhờ vậy nhóm dùng lại được mỗi mẫu trong bốn epoch.
+> Phép cắt chỉ làm mất gradient của những mẫu đã vượt ngưỡng theo hướng có lợi. Các mẫu còn lại vẫn thay đổi tham số chung, nên phép cắt không bảo đảm chính sách ở gần chính sách cũ.
 >
-> Hệ số của critic được đặt nhỏ vì hai đầu dùng chung thân mạng, còn thưởng entropy giữ cho chính sách tiếp tục thăm dò. Khi huấn luyện trên màn 1-1, approxKL và tỷ lệ cắt đều ở mức thấp, tức là bước cập nhật không quá lớn.
+> Vì vậy nhóm kiểm tra bằng số đo. Trên màn 1-1, với cả ba cấu hình, approxKL cao nhất khoảng 0,012 nat và khoảng mười ba phần trăm mẫu bị cắt. Như vậy, dùng lại mẫu bốn lần vẫn giữ được bước cập nhật nhỏ.
 
 #### Slide 9. Các lựa chọn theo kết quả thực nghiệm
 
@@ -96,15 +94,15 @@ Bảng trên slide đã đủ để người nghe tự đọc. Người nói ch�
 
 #### Slide 11. Đối chứng: cắt ngắn lượt đứng yên
 
-> Nhóm kiểm tra việc cắt ngắn bằng một đối chứng chỉ đổi một yếu tố, trên hai seed. Nhánh có cắt đạt ngưỡng sớm hơn ở cả hai seed. Ở mốc ba triệu bước, nhánh này cũng cao hơn khoảng chín điểm phần trăm.
+> Nhóm kiểm tra việc cắt ngắn bằng một đối chứng chỉ đổi một yếu tố, trên hai seed. Nhánh có cắt đạt ngưỡng sớm hơn ở cả hai seed, và mỗi lượt chỉ còn hai trăm năm mươi bảy bước, đúng với mục đích sửa phân bố dữ liệu. Ở mốc ba triệu bước, nhánh này cũng cao hơn khoảng chín điểm phần trăm.
 >
-> Tuy vậy, đây mới là một xu hướng. Ở mốc hai triệu bước hai nhánh bằng nhau, và cuối cùng cả hai nhánh đều hết kẹt. Vì vậy nhóm chỉ kết luận rằng cắt ngắn giúp học nhanh hơn ở giai đoạn đầu.
+> Tuy vậy, đây mới là một xu hướng. Kiểm định thống kê coi một trăm hai mươi lượt là độc lập, trong khi mỗi nhánh thực chất chỉ có hai lần huấn luyện. Ở mốc hai triệu bước hai nhánh bằng nhau, và cuối cùng cả hai nhánh đều hết kẹt. Vì vậy nhóm chỉ kết luận rằng cắt ngắn giúp học nhanh hơn ở giai đoạn đầu.
 
 #### Slide 12. Phạm vi và giới hạn của thiết kế
 
 > Áp dụng cùng thiết kế cho các màn khác, ba màn vượt ngưỡng và hai màn thì không. Hai màn này ứng với hai giả định của thiết kế.
 >
-> Ở 7-1, búa bay ngẫu nhiên và kéo dài, nên bốn khung nhiều khả năng không đủ. Ở 4-2, Mario phải lùi lại để tìm đường, ngược với hướng được thưởng, nên tác tử không tìm ra lối đi.
+> Ở 7-1, búa bay ngẫu nhiên và kéo dài, nên bốn khung nhiều khả năng không đủ. Ở 4-2, Mario phải lùi lại để tìm đường, ngược với hướng được thưởng, nên tác tử không tìm ra lối đi. Đây là cách giải thích của nhóm, chưa có thí nghiệm kiểm chứng riêng.
 
 #### Slide 13. Kết quả chính thức
 
@@ -120,18 +118,21 @@ Bảng trên slide đã đủ để người nghe tự đọc. Người nói ch�
 
 #### Slide 14. Kết luận
 
-> Tóm lại, mỗi thành phần trong thiết kế đều xuất phát từ một đặc điểm của bài toán. Thiết kế này đủ cho các màn đi thẳng sang phải, và gặp giới hạn khi cần nhớ lâu hoặc cần đi ngược hướng được thưởng. Bước tiếp theo là thêm mạng hồi quy, thưởng thăm dò và chạy nhiều seed hơn. Em xin cảm ơn thầy cô và các bạn đã lắng nghe.
+> Nhóm rút ra ba điều. Khi trình giả lập là nút thắt, số lần dùng lại mẫu là tiêu chí chọn thuật toán. Khi học theo chính sách, lượt dài chi phối dữ liệu, nên cần sửa phân bố dữ liệu mà không đổi hàm thưởng. Và entropy trung bình không đủ để phát hiện một hành động đã mất thăm dò. Bước tiếp theo là chạy thêm seed, thử mạng hồi quy cho 7-1 và thưởng thăm dò cho 4-2. Em xin cảm ơn thầy cô và các bạn đã lắng nghe.
 
 ## Câu hỏi có thể gặp
 
 | Câu hỏi | Ý trả lời | Mở slide |
 | --- | --- | :---: |
-| Sao không dùng DQN, vì DQN dùng lại mẫu nhiều hơn? | Đề bài quy định PPO. Ngoài ra, DQN cho chính sách tham lam, trong khi giao thức chấm lấy mẫu từ phân phối; bộ nhớ phát lại một triệu ảnh cần khoảng 7 GB. Nhóm chưa chạy DQN nên không khẳng định PPO cho kết quả cao hơn. | 4 |
-| Dùng chung thân mạng có làm critic lấn át actor không? | Có nguy cơ đó. Nhóm hạn chế bằng c_v = 0,25 và cắt chuẩn gradient ở 0,5. Nhóm chưa so với hai mạng riêng. | 5, 8 |
-| Vì sao phải lưu log xác suất cũ? | Đó là mẫu số của tỷ số ρ. Sau mini-batch đầu tiên mạng đã đổi nên không tính lại được. | 6 |
+| Sao không dùng DQN, vì DQN dùng lại mẫu nhiều hơn? | Đề bài quy định PPO. Ngoài ra, chính sách của DQN rút từ max Q trong khi giao thức chấm lấy mẫu từ phân phối; bộ nhớ phát lại một triệu ảnh cần khoảng 7 GB. Nhóm chưa chạy DQN nên không khẳng định PPO cho kết quả cao hơn. | 4 |
+| Số 8 lần của DQN lấy từ đâu? | Cấu hình gốc của Mnih và cộng sự (2015): mỗi 4 bước lấy một mini-batch 32 mẫu, nên trung bình mỗi mẫu được dùng 32/4 = 8 lần. | 4 |
+| Số 69% đo ở đâu? | Trên 60 lượt đánh giá của mô hình 1 triệu bước: 25.117 bước kẹt trong 36.498 bước. Nhóm không đo trực tiếp trong lúc huấn luyện. | 3, A7 |
+| Dùng chung thân mạng có làm critic lấn át actor không? | Có nguy cơ đó. Nhóm hạn chế bằng c_v = 0,25 và cắt chuẩn gradient ở 0,5. Nhóm chưa so với hai mạng riêng. | 5 |
+| Công thức lệch ở slide 7 suy ra thế nào? | Ghi Z = 1 làm sai số TD tại bước T mất số hạng γV. GAE cộng các sai số TD với trọng số (γλ)^k, nên bước cách k bước bị lệch −γ(γλ)^k V. | 7, A3 |
+| Vì sao phải lưu log xác suất cũ? | Đó là mẫu số của tỷ số ρ. Sau mini-batch đầu tiên mạng đã đổi nên không tính lại được. | 6, A3 |
 | λ = 0,95 có ý nghĩa gì khi γ chỉ là 0,9? | Trọng số giảm theo γλ = 0,855 mỗi bước, tức giảm một nửa sau khoảng 4,4 bước. Lợi thế chủ yếu dựa vào vài bước kế tiếp. | 7 |
 | Hết giờ là kết thúc hay cắt ngắn? | Là kết thúc (Z = 1), vì đồng hồ là luật của trò chơi. Chỉ giới hạn 200 bước do nhóm đặt mới là cắt ngắn. | 2, 7 |
-| Phép cắt có bảo đảm KL nhỏ không? | Không. Nó chỉ bỏ động lực đẩy ρ ra ngoài khoảng cắt. Vì vậy nhóm theo dõi approxKL, nằm trong 0,004 đến 0,012 nat trên 1-1. | 8, A3 |
+| Phép cắt có bảo đảm KL nhỏ không? | Không. Nó chỉ bỏ động lực đẩy ρ ra ngoài khoảng cắt. Vì vậy nhóm theo dõi approxKL, nằm trong 0,004 đến 0,012 nat trên 1-1. | 8 |
 | GPU chỉ chênh 50 so với 46, sao vẫn chọn γ = 0,9? | Đây là lựa chọn thực nghiệm: cấu hình này dẫn trước ở mốc 1 triệu bước trên cả hai phần cứng. C2 đạt 30/60 trên CPU và 46/60 trên GPU, nên một lần chạy đơn lẻ dao động lớn. | 9 |
 | p = 0,04 có đủ để kết luận không? | Chưa. Kiểm định Fisher coi 120 lượt là độc lập, trong khi chỉ có hai seed huấn luyện. Gộp hai mốc thì p = 0,15. | 11 |
 | Lỗi kẹt tự hết ở cả hai nhánh, vậy cắt lượt để làm gì? | Để đoạn thu bớt mẫu lặp. Lượt còn 257 bước so với 632 và 468, và đạt 0,80 lần đầu sớm hơn ở cả hai seed. | 11 |
@@ -139,5 +140,5 @@ Bảng trên slide đã đủ để người nghe tự đọc. Người nói ch�
 | Bằng chứng nào cho thấy 7-1 mất tính Markov? | Chưa có bằng chứng trực tiếp, đây là cách giải thích. Muốn kiểm chứng cần so với mạng có bộ nhớ. | 12, A8 |
 | Mô hình 1-1 chơi thẳng màn khác được không? | Không: 0/20 trên 3-2, 5-1, 6-2, 7-1 và 8-1. Tập này khác năm màn đích ở slide 12. | A6 |
 | Vì sao GPU chỉ nhanh hơn khoảng 1,5 lần? | Trình giả lập vẫn chạy trên CPU và chiếm phần lớn thời gian. | A9 |
-| Các đường cong học ở đâu? | Tỷ lệ chạm cờ và lợi tức ở A2; approxKL và tỷ lệ cắt ở A3; entropy ở A4; màn 1-2 và 5-1 ở A5; vị trí x có trong báo cáo. | A2 đến A5 |
+| Các đường cong học ở đâu? | approxKL và tỷ lệ cắt ở slide 8; tỷ lệ chạm cờ và lợi tức ở A2; entropy ở A4; màn 1-2 và 5-1 ở A5; vị trí x có trong báo cáo. | 8, A2 đến A5 |
 | Kiểm thử và phân công thế nào? | 261/261 bài kiểm thử đạt; phân công theo bảng. | A10, A11 |

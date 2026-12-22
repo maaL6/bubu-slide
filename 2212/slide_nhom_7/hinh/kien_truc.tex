@@ -1,17 +1,19 @@
 \begin{tikzpicture}
   \foreach \d in {3,2,1} \node[inner sep=0pt,draw=white,line width=0.5pt] at (\d*1.2mm,\d*1.2mm) {\includegraphics[width=13mm]{frame_gray84.png}};
   \node[inner sep=0pt,draw=white,line width=0.5pt] at (0,0) {\includegraphics[width=13mm]{frame_gray84.png}};
-  \node[lab,anchor=north] at (1.5mm,-0.95) {$s_t$: $4\times84\times84$};
-  \foreach \x/\h/\c/\t in {2.7/1.6/Navy!30/{$32\times20\times20$},4.75/1.2/Navy!50/{$64\times9\times9$},6.7/0.95/Navy!70/{$64\times7\times7$},8.45/1.45/Navy/{$512$}} {
+  \foreach \x/\h/\c/\p/\m in {2.9/1.6/Navy!30/{0,5\%}/{35\%},4.9/1.2/Navy!50/{1,9\%}/{28\%},6.85/0.95/Navy!70/{2,2\%}/{19\%},8.55/1.45/Navy/{95,1\%}/{17\%}} {
     \fill[\c] (\x-0.12,-\h/2) rectangle (\x+0.12,\h/2);
-    \node[lab,anchor=north] at (\x,-0.95) {\t};
+    \node[lab,anchor=base] at (\x,-1.25) {\p};
+    \node[lab,anchor=base] at (\x,-1.68) {\m};
   }
-  \node[lab,anchor=south] at (2.7,0.85) {conv $8\times8$};
-  \node[lab,anchor=south] at (4.75,0.85) {conv $4\times4$};
-  \node[lab,anchor=south] at (6.7,0.85) {conv $3\times3$};
-  \node[lab,anchor=south] at (8.45,0.85) {FC};
-  \draw[arr] (1.2,0) -- (2.52,0); \draw[arr] (2.88,0) -- (4.57,0); \draw[arr] (4.93,0) -- (6.52,0); \draw[arr] (6.88,0) -- (8.27,0);
-  \node[box,minimum width=36mm] (a) at (11.55,0.55) {actor: $\pi_\theta(a\mid s_t)$, 7 hành động};
-  \node[box,minimum width=36mm] (c) at (11.55,-0.55) {critic: $V_\theta(s_t)\in\mathbb R$};
-  \draw[arr] (8.63,0) -- (a.west); \draw[arr] (8.63,0) -- (c.west);
+  \node[lab,anchor=base east] at (2.35,-1.25) {tham số};
+  \node[lab,anchor=base east] at (2.35,-1.68) {phép tính};
+  \node[lab,anchor=south] at (2.9,0.82) {conv $8\times8$};
+  \node[lab,anchor=south] at (4.9,0.82) {conv $4\times4$};
+  \node[lab,anchor=south] at (6.85,0.82) {conv $3\times3$};
+  \node[lab,anchor=south] at (8.55,0.82) {FC 512};
+  \draw[arr] (1.2,0) -- (2.74,0); \draw[arr] (3.06,0) -- (4.74,0); \draw[arr] (5.06,0) -- (6.69,0); \draw[arr] (7.01,0) -- (8.39,0);
+  \node[box,minimum width=36mm] (a) at (11.55,0.55) {actor: 7 logit, 0,2\%};
+  \node[box,minimum width=36mm] (c) at (11.55,-0.55) {critic: 1 giá trị, 0,03\%};
+  \draw[arr] (8.71,0) -- (a.west); \draw[arr] (8.71,0) -- (c.west);
 \end{tikzpicture}

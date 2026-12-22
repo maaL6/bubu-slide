@@ -1,6 +1,5 @@
 % PHỤ LỤC CHO PHẦN HỎI ĐÁP (không tính vào 10 phút) ============================
 \appxtrue
-\input{hinh/hai_do_thi}
 \renewcommand{\sectionindex}{PL}
 
 \stepcounter{appframe}
@@ -53,19 +52,23 @@
 \end{frame}
 
 \stepcounter{appframe}
-\begin{frame}{Đường cong học trên 1-1: chẩn đoán}
+\begin{frame}{Khung actor--critic và phép cắt}
   \vspace{2mm}
-  \begin{columns}[b,onlytextwidth]
-    \begin{column}{0.49\textwidth}
-      \pltba{c11_kl}{0.015}{ytick={0,0.005,0.010,0.015},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3}}{approxKL (nat)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering\input{hinh/actor_critic}
+      \hinhcap{Luồng dữ liệu giữa actor và critic.}
     \end{column}
-    \begin{column}{0.49\textwidth}
-      \pltba{c11_clip}{0.16}{ytick={0,0.05,0.10,0.15},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}}{Tỷ lệ cắt}
+    \begin{column}{0.46\textwidth}
+      \centering\input{hinh/muc_tieu_cat}
+      \hinhcap{Mục tiêu một mẫu; nét đứt: không cắt.}
     \end{column}
   \end{columns}
-  \hinhcap{Trung bình trượt 10 lần cập nhật. \chugiaiba.}
-  \vspace{4mm}
-  \para{Độ lớn bước cập nhật tương đương ở cả ba cấu hình.}
+  \vspace{3mm}
+  \fbody
+  \[ \nabla_\theta J\propto\mathbb E_{\pi_\theta}\bigl[A_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\bigr],\quad
+     \delta_t=r_t+\gamma V_t^{\sub{next}}-\Vold(s_t),\quad A_t=\delta_t+\gamma\lambda(1-d_t)A_{t+1} \]
+  \[ V_t^{\sub{next}}=0\ \ (Z_t=1),\qquad \Vold(s_t^{\sub{final}})\ \ (U_t=1),\qquad \Vold(s_{t+1})\ \ (\text{còn lại}),\qquad d_t=Z_t\lor U_t \]
 \end{frame}
 
 \stepcounter{appframe}
