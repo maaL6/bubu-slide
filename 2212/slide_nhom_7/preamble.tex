@@ -78,7 +78,7 @@
   \end{tikzpicture}\vskip-0.5mm}
 
 % Số trang n / tổng
-\newcommand{\mainframes}{25}
+\newcommand{\mainframes}{15}
 \newcommand{\framelabelx}{\insertframenumber\,/\,\mainframes}
 
 \setbeamertemplate{footline}{%
@@ -92,6 +92,10 @@
 \setlength{\tabcolsep}{1.5mm}
 \newcommand{\giua}[1]{{\centering #1\par}}
 \newcommand{\para}[1]{{\fbody\raggedright #1\par}}
+% Nguồn trích dẫn ở đáy slide, đánh số theo báo cáo
+\newcommand{\nguon}[1]{\par\vspace{0pt plus 1filll}\ghichu{#1}\vspace{0.5mm}}
+% Thu khoảng cách quanh công thức khi đặt trong cột
+\newcommand{\gonct}{\setlength{\abovedisplayskip}{1.2mm}\setlength{\belowdisplayskip}{1.2mm}\setlength{\abovedisplayshortskip}{1.2mm}\setlength{\belowdisplayshortskip}{1.2mm}}
 \newcommand{\ghichu}[1]{{\fsmall\raggedright\color{Muted}#1\par}}
 % Chú thích đánh số như báo cáo: hình ở dưới, bảng ở trên
 \newcounter{hinhso}\newcounter{bangso}
