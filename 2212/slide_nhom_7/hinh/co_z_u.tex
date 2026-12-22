@@ -1,0 +1,22 @@
+% Hai cách một lượt dừng lại và giá trị kế tiếp tương ứng
+\begin{tikzpicture}[
+  st/.style={circle,draw=Navy!55,fill=PaleBlue,minimum size=6.6mm,inner sep=0pt,font=\fontsize{8.4}{10}\selectfont},
+  val/.style={box,minimum width=33mm,minimum height=9.4mm,font=\fontsize{9.4}{11.6}\selectfont}]
+  % hàng 1: kết thúc thật
+  \node[anchor=west,inner sep=0pt,font=\bfseries\fontsize{9.4}{11.4}\selectfont,text=Navy] at (0,9.4mm) {\faSkullCrossbones\; Chết hoặc chạm cờ: $Z_t=1$};
+  \node[st] (a1) at (3.5mm,0) {}; \node[st] (a2) at (17mm,0) {}; \node[st] (a3) at (30.5mm,0) {$s_t$};
+  \draw[arr] (a1) -- (a2); \draw[arr] (a2) -- (a3);
+  \draw[Navy,line width=1.6pt] (38mm,-4mm) -- (38mm,4mm);
+  \node[val] (v1) at (63.5mm,0) {$V_t^{\mathrm{next}} = 0$};
+  \draw[arr] (39.6mm,0) -- (v1.west);
+  % hàng 2: cắt ngắn
+  \begin{scope}[yshift=-25mm]
+  \node[anchor=west,inner sep=0pt,font=\bfseries\fontsize{9.4}{11.4}\selectfont,text=OutOrange] at (0,9.4mm) {\faHourglassHalf\; Đứng yên quá 200 bước: $U_t=1,\ Z_t=0$};
+  \node[st] (b1) at (3.5mm,0) {}; \node[st] (b2) at (17mm,0) {}; \node[st,draw=OutOrange,fill=orange!10] (b3) at (30.5mm,0) {$s_t$};
+  \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3);
+  \draw[OutOrange,line width=1.6pt,dash pattern=on 1.2mm off 0.8mm] (38mm,-4mm) -- (38mm,4mm);
+  \node[val,draw=OutOrange,line width=0.8pt,fill=orange!10] (v2) at (63.5mm,0) {$V_t^{\mathrm{next}} = V_\theta(s_t^{\mathrm{final}})$};
+  \draw[arr,OutOrange] (39.6mm,0) -- (v2.west);
+  \end{scope}
+  \node[anchor=west,inner sep=0pt,font=\fontsize{10}{12}\selectfont] at (0,-38.4mm) {$\delta_t = r_t + \gamma\,V_t^{\mathrm{next}} - V_\theta(s_t)$};
+\end{tikzpicture}

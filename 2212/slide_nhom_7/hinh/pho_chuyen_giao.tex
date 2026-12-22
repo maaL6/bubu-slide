@@ -1,0 +1,20 @@
+\begin{tikzpicture}
+\begin{axis}[deck,width=88mm,height=53mm,xbar,bar width=4.4mm,bar shift=0pt,
+  xmin=0,xmax=100,ymin=0.4,ymax=5.6,clip=false,ymajorgrids=false,xmajorgrids=true,
+  xlabel={Tỷ lệ chạm cờ (\%), 60 lượt mỗi màn, Wilson 95\%},
+  xtick={0,20,40,60,80,100},ytick={1,...,5},ytick style={draw=none},
+  yticklabels={{\textbf{4-2}},{\textbf{7-1}},{\textbf{3-2}},{\textbf{1-2}},{\textbf{5-1}}},
+  error bars/x dir=both,error bars/x explicit,
+  error bars/error bar style={line width=0.7pt,draw=black!75}]
+  \addplot[fill=Navy,draw=none] coordinates {(98.3,5) += (1.4,0) -= (7.2,0) (95.0,4) += (3.3,0) -= (8.7,0) (95.0,3) += (3.3,0) -= (8.7,0)};
+  \addplot[fill=OutOrange,draw=none] coordinates {(73.3,2) += (9.6,0) -= (12.3,0)};
+  \addplot[fill=AccentRed,draw=none] coordinates {(0,1) += (6.0,0) -= (0,0)};
+  \draw[Muted,densely dashed,line width=0.6pt] (axis cs:80,0.4) -- (axis cs:80,5.6);
+  \node[mut,anchor=south] at (axis cs:80,5.6) {ngưỡng 80\%};
+  \node[anchor=west,text=white,font=\fontsize{8.4}{10}\selectfont] at (axis cs:2,5) {98,3\enspace(5M bước)};
+  \node[anchor=west,text=white,font=\fontsize{8.4}{10}\selectfont] at (axis cs:2,4) {95,0\enspace(3M bước)};
+  \node[anchor=west,text=white,font=\fontsize{8.4}{10}\selectfont] at (axis cs:2,3) {95,0\enspace(2M bước)};
+  \node[anchor=west,text=white,font=\fontsize{8.4}{10}\selectfont] at (axis cs:2,2) {73,3\enspace(6M bước)};
+  \node[lab,anchor=west] at (axis cs:7.5,1) {0\enspace(1M bước, dừng sớm)};
+\end{axis}
+\end{tikzpicture}

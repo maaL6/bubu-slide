@@ -1,0 +1,34 @@
+% Vòng tương tác và vòng học của tác tử
+\begin{tikzpicture}
+  \path[use as bounding box] (-14mm,-28mm) rectangle (131.5mm,20mm);
+  % môi trường
+  \node[inner sep=0pt] (env) at (0,0) {\includegraphics[width=25mm]{frame_rgb.png}};
+  \node[lab,anchor=south,text=DeepNavy,font=\bfseries\fontsize{8.4}{10}\selectfont] at (env.north) {Môi trường NES};
+  % bốn khung xám
+  \foreach \d in {3,2,1}
+    \node[inner sep=0pt,draw=white,line width=0.8pt] at ([xshift=\d*1.7mm,yshift=\d*1.7mm]37mm,-2.2mm)
+      {\includegraphics[width=17mm]{frame_gray84.png}};
+  \node[inner sep=0pt,draw=white,line width=0.8pt] (g) at (37mm,-2.2mm) {\includegraphics[width=17mm]{frame_gray84.png}};
+  \node[mut,anchor=north] at ([xshift=1mm]g.south) {4 khung xám $84\times84$};
+  % CNN dùng chung
+  \foreach \i/\h/\c in {0/20/Navy,1/15/Navy!75,2/11/Navy!55}
+    \fill[\c] (59mm+\i*5.4mm,-\h/2*1mm) rectangle ++(3.4mm,\h*1mm);
+  \fill[Muted] (75.2mm,-8.5mm) rectangle ++(3.4mm,17mm);
+  \coordinate (cw) at (59mm,0); \coordinate (ce) at (78.6mm,0);
+  \node[mut,anchor=north] at (68.8mm,-10.6mm) {CNN 3 lớp + FC 512};
+  % hai đầu
+  \node[box,minimum width=33mm,minimum height=9.6mm] (ac) at (114mm,7mm) {\textcolor{Navy}{\faGamepad}\enspace\bt{Actor}\; $\pi_\theta(a\mid s)$\\[-0.4mm]{\color{Muted}7 tổ hợp nút}};
+  \node[box,minimum width=33mm,minimum height=9.6mm] (cr) at (114mm,-7mm) {\textcolor{Navy}{\faBalanceScale}\enspace\bt{Critic}\; $V_\theta(s)$\\[-0.4mm]{\color{Muted}giá trị trạng thái}};
+  \draw[arr] ([xshift=0.8mm]env.east) -- ([xshift=-1mm]g.west |- env.east);
+  \draw[arr] (52.4mm,0) -- ([xshift=-0.8mm]cw);
+  \draw[arr] ([xshift=0.8mm]ce) -- (ac.west);
+  \draw[arr] ([xshift=0.8mm]ce) -- (cr.west);
+  % hành động quay về
+  \draw[arr,line width=0.9pt,Navy] (ac.north) -- ++(0,5.6mm) -| node[lab,pos=0.25,above=-0.3mm,text=Navy] {hành động $a_t$, giữ trong 4 khung} ([yshift=4.6mm]env.north);
+  % vòng học
+  \node[outbox,minimum width=46mm,minimum height=7.8mm] (ppo) at (68.8mm,-23.4mm) {\textbf{\color{OutOrange}GAE + PPO-Clip}\enspace nhóm tự cài đặt};
+  \draw[arr,OutOrange] ([yshift=-0.8mm]env.south) |- (ppo.west);
+  \node[lab,anchor=south west,align=left] at (0.6mm,-23.2mm) {thưởng $r_t$: tiến phải,\\phạt chết $\times 2$};
+  \draw[arr,OutOrange] (cr.south) |- node[lab,pos=0.76,above=-0.2mm,text=black] {$V_\theta(s_t)$} (ppo.east);
+  \draw[arr,OutOrange] (ppo.north) -- node[lab,right=0.4mm,text=black] {cập nhật $\theta$} ++(0,4.4mm);
+\end{tikzpicture}

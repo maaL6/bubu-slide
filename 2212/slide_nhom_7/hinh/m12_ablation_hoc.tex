@@ -1,0 +1,18 @@
+\begin{tikzpicture}
+\begin{axis}[deck,width=92mm,height=51mm,xmin=1.0,xmax=2.0,ymin=0,ymax=1.02,clip=true,
+  xlabel={Số bước trên màn 1-2 (triệu)},ylabel={Tỷ lệ chạm cờ (TB 100 lượt)},
+  xtick={1,1.2,1.4,1.6,1.8,2.0},ytick={0,0.2,0.4,0.6,0.8,1.0},
+  legend columns=-1,legend style={at={(0,1.03)},anchor=south west}]
+  \addplot[Navy,line width=1.3pt] table {hinh/data/c12_flag_3.dat};
+  \addplot[OutOrange,line width=1.3pt] table {hinh/data/c12_flag_1.dat};
+  \addplot[Navy,line width=1pt,densely dashed,forget plot] table {hinh/data/c12_flag_4.dat};
+  \addplot[OutOrange,line width=1pt,densely dashed,forget plot] table {hinh/data/c12_flag_2.dat};
+  \draw[Muted,densely dashed,line width=0.6pt] (axis cs:1,0.8) -- (axis cs:2,0.8);
+  \filldraw[draw=white,line width=0.6pt,fill=Navy] (axis cs:1.233,0.8) circle (1.15mm);
+  \filldraw[draw=white,line width=0.6pt,fill=Navy] (axis cs:1.274,0.8) circle (1.15mm);
+  \filldraw[draw=white,line width=0.6pt,fill=OutOrange] (axis cs:1.524,0.8) circle (1.15mm);
+  \filldraw[draw=white,line width=0.6pt,fill=OutOrange] (axis cs:1.372,0.8) circle (1.15mm);
+  \legend{Cắt 200 bước,Không cắt}
+  \node[mut,anchor=south east] at (axis cs:2.0,0.02) {nét liền: seed 1, nét đứt: seed 2};
+\end{axis}
+\end{tikzpicture}

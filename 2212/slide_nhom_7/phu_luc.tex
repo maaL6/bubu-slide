@@ -1,0 +1,236 @@
+% ==============================================================================
+% PHỤ LỤC CHO PHẦN HỎI ĐÁP (không tính vào 10 phút)
+% ==============================================================================
+\appxtrue
+\input{hinh/hai_do_thi}
+\renewcommand{\sectionindex}{PL}
+
+% A1 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Mục tiêu PPO và siêu tham số}
+  \framesubtitle{Dùng chung cho mọi màn, trừ các khác biệt đã nêu trong từng thí nghiệm}
+  {\fontsize{9.4}{11.4}\selectfont
+  \[ L(\theta) = -\widehat{\mathbb E}_t\Bigl[\min\bigl(\rho_t\hat A_t,\ \operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\bigr)\Bigr]
+     + c_v\,\widehat{\mathbb E}_t\Bigl[\bigl(V_\theta(s_t)-V_t^{\mathrm{targ}}\bigr)^2\Bigr] - c_e\,\widehat{\mathbb E}_t\bigl[H(\pi_\theta(\cdot\mid s_t))\bigr] \]}
+  \vspace{0.5mm}
+  {\fontsize{9}{11.4}\selectfont\renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{@{}>{\color{Navy}\bfseries}l>{\raggedright\arraybackslash}X@{\hspace{6mm}}>{\color{Navy}\bfseries}l>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Đoạn thu & 16 môi trường $\times$ 256 bước = 4.096 mẫu & Cập nhật & 4 epoch, 8 mini-batch cỡ 512 \\
+    $\gamma,\ \lambda$ & 0,9 và 0,95 & $\epsilon,\ c_v,\ c_e$ & 0,2; 0,25; 0,01 \\
+    Tốc độ học & $2{,}5\times10^{-4}$, annealing tuyến tính theo lịch 5M & Ổn định & cắt chuẩn gradient 0,5; chuẩn hóa lợi thế theo mini-batch \\
+    Khởi tạo & trực giao, đầu Actor nhân 0,01 & Mạng & 1.688.232 tham số \\
+    Hàm thưởng & $r=\mathbf w^\top\mathbf r$, $\mathbf w=(1;1;2;0{,}05;0{,}05)$ & Thành phần & $\Delta x$, thời gian, chết, xu, hạ địch \\
+    \bottomrule
+  \end{tabularx}\par}
+\end{frame}
+
+% A2 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Màn 1-1: approxKL và tỷ lệ cắt}
+  \framesubtitle{Cả ba cấu hình cập nhật ổn định nên C2, C3 chậm không phải do PPO mất kiểm soát}
+  \begin{columns}[b,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \pltba{c11_kl}{0.015}{ytick={0,0.005,0.010,0.015},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3}}{approxKL (nat)}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \pltba{c11_clip}{0.16}{ytick={0,0.05,0.10,0.15},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}}{Tỷ lệ cắt}
+    \end{column}
+  \end{columns}
+  \vspace{1mm}\begin{center}\chugiaiba\end{center}
+  \source{Chủ yếu trong khoảng 0,006 đến 0,011 nat (approxKL) và 0,05 đến 0,13 (tỷ lệ cắt); trung bình trượt 10 lần cập nhật.}
+\end{frame}
+
+% A3 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Màn 1-1: lợi tức và vị trí cuối lượt}
+  \framesubtitle{Trung bình 100 lượt gần nhất, 1 triệu bước đầu trên CPU}
+  \begin{columns}[b,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \pltba{c11_ret}{105}{ytick={0,25,50,75,100}}{Lợi tức thô mỗi lượt}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \pltba{c11_x}{3450}{ytick={0,1000,2000,3000}}{Vị trí $x$ cuối lượt (px)}
+    \end{column}
+  \end{columns}
+  \vspace{1mm}\begin{center}\chugiaiba\end{center}
+\end{frame}
+
+% A4 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Entropy của chính sách trên 1-1 và 1-2}
+  \framesubtitle{Trên 1-2, entropy tăng lại khi đổi màn rồi giảm nhanh hơn ở nhánh có cắt}
+  \begin{columns}[b,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \hd{1-1: ba cấu hình}
+      \pltba{c11_ent}{2.0}{ytick={0,0.5,1.0,1.5,2.0}}{Entropy (nat)}
+      \par\vspace{1mm}{\fontsize{8}{10}\selectfont\textcolor{Navy}{\rule[0.6mm]{4mm}{1pt}} C1\hspace{4mm}\textcolor{OutOrange}{\rule[0.6mm]{4mm}{1pt}} C2\hspace{4mm}\textcolor{Muted!70}{\rule[0.6mm]{4mm}{1pt}} C3\par}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \hd{1-2: transfer rồi rẽ nhánh từ 1M}
+      \begin{tikzpicture}
+      \begin{axis}[deck,scale only axis,width=55mm,height=36mm,xmin=0,xmax=3.0,ymin=0,ymax=2.0,
+        xlabel={Số bước (triệu)},ylabel={Entropy (nat)},xtick={0,1,2,3},ytick={0,0.5,1.0,1.5,2.0}]
+        \addplot[Muted] table {hinh/data/c12_ent_0.dat};
+        \addplot[OutOrange] table {hinh/data/c12_ent_1.dat};
+        \addplot[OutOrange,densely dashed] table {hinh/data/c12_ent_2.dat};
+        \addplot[Navy] table {hinh/data/c12_ent_3.dat};
+        \addplot[Navy,densely dashed] table {hinh/data/c12_ent_4.dat};
+      \end{axis}
+      \end{tikzpicture}
+      \par\vspace{1mm}{\fontsize{8}{10}\selectfont\textcolor{Navy}{\rule[0.6mm]{4mm}{1pt}} cắt 200 bước\hspace{4mm}\textcolor{OutOrange}{\rule[0.6mm]{4mm}{1pt}} không cắt\hspace{4mm}nét đứt: seed 2\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% A5 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Màn 5-1: đường cong học trong 5 triệu bước}
+  \framesubtitle{Transfer từ 1-1 (CPU), cắt lượt đứng yên trong suốt quá trình}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.70\textwidth}
+      \begin{tikzpicture}
+      \begin{axis}[deck,width=100mm,height=60mm,xmin=0,xmax=5.0,ymin=0,ymax=1.05,clip=false,
+        xlabel={Số bước trên màn 5-1 (triệu)},ylabel={Tỷ lệ chạm cờ},
+        xtick={0,1,...,5},ytick={0,0.2,0.4,0.6,0.8,1.0}]
+        \draw[Muted,densely dashed,line width=0.6pt] (axis cs:0,0.8) -- (axis cs:5,0.8);
+        \addplot[AccentBlue,line width=0.7pt] table {hinh/data/c51_flag_0.dat};
+        \addplot[Navy,line width=0.7pt] table {hinh/data/c51_flag_1.dat};
+        \addplot[only marks,mark=*,mark size=1.9pt,mark options={draw=white,line width=0.5pt,fill=AccentRed}] coordinates
+          {(1.0,0.017) (1.5,0.35) (2.0,0.65) (3.0,0.817) (4.0,0.90) (4.5,0.933) (5.0,0.983)};
+      \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.28\textwidth}
+      \hd{Đọc hình}
+      \txt{\textcolor{AccentRed}{\faCircle}\enspace đánh giá 60 lượt}\vspace{1mm}
+      \txt{\textcolor{AccentBlue}{\rule[0.8mm]{4mm}{1.2pt}}\enspace 0 đến 2M, CPU}\vspace{1mm}
+      \txt{\textcolor{Navy}{\rule[0.8mm]{4mm}{1.2pt}}\enspace 2 đến 5M, GPU T4}
+      \vspace{4mm}
+      \txt{Mốc 1M mới được 1/60, nhưng $x$ vẫn tăng tới khoảng 1.900 px, nên nhóm huấn luyện tiếp.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% A6 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Các phép so sánh bổ sung}
+  \framesubtitle{Số lượt chạm cờ trên 60 lượt phát triển; mỗi cấu hình một lần chạy}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \hd{Hệ số chiết khấu và hàm thưởng trên 1-1}
+      \vspace{1mm}
+      {\fontsize{9.4}{12}\selectfont\renewcommand{\arraystretch}{1.3}
+      \begin{tabularx}{\linewidth}{@{}Xrr@{}}
+        \toprule
+        \textbf{Cấu hình} & \textbf{0,5M} & \textbf{1M} \\ \midrule
+        C1, CPU ($\gamma=0{,}9$) & 13 & \textbf{55} \\
+        C2, CPU ($\gamma=0{,}99$) & 4 & 30 \\
+        C3, CPU (đổi thưởng) & 1 & 33 \\ \midrule
+        C1, GPU ($\gamma=0{,}9$) & 12 & \textbf{50} \\
+        C2, GPU ($\gamma=0{,}99$) & 20 & 46 \\
+        \bottomrule
+      \end{tabularx}\par}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \hd{Hai cấu hình thăm dò trên 7-1}
+      \vspace{1mm}
+      {\fontsize{9.4}{12}\selectfont\renewcommand{\arraystretch}{1.3}
+      \begin{tabularx}{\linewidth}{@{}Xrr@{}}
+        \toprule
+        \textbf{Cấu hình} & \textbf{3M} & \textbf{6M} \\ \midrule
+        $c_e=0{,}01$, seed 1 & 29 & \textbf{44} \\
+        $c_e=0{,}02$, thưởng cờ 10, seed 2 & 29 & 36 \\
+        \bottomrule
+      \end{tabularx}\par}
+      \vspace{3mm}
+      \txt{Hai cấu hình khác nhau ở cả ba yếu tố nên chưa tách được nguyên nhân.}
+    \end{column}
+  \end{columns}
+  \bottomtake{C2 đạt 30/60 trên CPU nhưng 46/60 trên GPU: kết quả từng lần chạy đơn lẻ dao động lớn.}
+\end{frame}
+
+% A7 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Chi phí huấn luyện}
+  \framesubtitle{Số trong ngoặc là phần huấn luyện trước trên màn nguồn}
+  \vspace{0.6mm}
+  {\fontsize{9.4}{12}\selectfont\renewcommand{\arraystretch}{1.4}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrrr@{}}
+    \toprule
+    \textbf{Màn} & \textbf{Phần cứng} & \textbf{Bước trên màn đích} & \textbf{Thời gian} & \textbf{Bước/giây} \\ \midrule
+    \texttt{1-1} & CPU 4 lõi Xeon 2,2 GHz & 1.003.520 & 3,34 giờ & 83,7 \\
+    \texttt{1-2} & GPU T4, 4 vCPU & 3.002.368 (+1.003.520) & 6,62 giờ (+2,25) & 126,0 \\
+    \texttt{5-1} & CPU 4 lõi tới 2M, sau đó T4 & 5.001.216 (+1.003.520) & 12,87 giờ (+3,34) & 82,9 rồi 135,2 \\
+    \bottomrule
+  \end{tabularx}\par}
+  \vspace{3mm}
+  \begin{bul}
+    \item GPU chỉ nhanh hơn khoảng $1{,}5\times$: trình giả lập NES chạy trên CPU chiếm phần lớn thời gian (định luật Amdahl).
+    \item Bộ đệm rollout chiếm khoảng 115,6 MB khi lưu ảnh dạng \texttt{uint8}; checkpoint 20,27 MB.
+  \end{bul}
+  \bottomtake{Nút thắt nằm ở giả lập, nên chạy song song nhiều cấu hình có lợi hơn dùng mạng lớn hơn.}
+\end{frame}
+
+% A8 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Kiểm thử và ba lỗi cài đặt đã sửa}
+  \framesubtitle{261/261 bài kiểm thử tự động đạt trước khi chấm chính thức}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \hd{Phạm vi kiểm thử}
+      \vspace{1mm}
+      {\fontsize{9.4}{12}\selectfont\renewcommand{\arraystretch}{1.3}
+      \begin{tabularx}{\linewidth}{@{}Xr@{}}
+        \toprule
+        Wrapper cốt lõi & 42 \\
+        Mạng \texttt{ActorCritic} & 5 \\
+        GAE, cờ $Z$/$U$ và PPO & 92 \\
+        Pipeline và mẹo huấn luyện & 59 \\
+        Đo đạc và tổng hợp & 63 \\ \midrule
+        \textbf{Tổng} & \textbf{261} \\
+        \bottomrule
+      \end{tabularx}\par}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \hd{Ba lỗi tìm được khi đối chiếu log}
+      \vspace{1mm}
+      \begin{bul}[2.6mm]
+        \item Giả lập dùng lại vùng nhớ ảnh: phải sao chép khung trước khi lấy cực đại trong \texttt{FrameSkip}.
+        \item \texttt{reset()} không trả tọa độ $x$: lấy mốc $x_{\max}$ từ bước đầu tiên, không gán bằng 0.
+        \item Sau \texttt{resume}, cửa sổ 100 lượt bị làm mới: bỏ 9 lần cập nhật đầu khi vẽ đường cong.
+      \end{bul}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% A9 ---------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Phân công công việc}
+  \framesubtitle{Mã nguồn và số liệu đều được ít nhất một thành viên khác chạy lại và đối chiếu}
+  \vspace{0.6mm}
+  {\fontsize{9.2}{11.8}\selectfont\renewcommand{\arraystretch}{1.4}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries\color{Navy}\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Nguyễn Thị Hiền Trang & \texttt{GrayResize}, mạng \texttt{ActorCritic}; đo tốc độ; baseline \texttt{1-1}, cặp so sánh $\gamma$ trên GPU; nhánh học từ đầu và nhánh không cắt trên \texttt{1-2}; vẽ đường cong học, kiểm thử hồi quy. \\
+    Phạm Thị Khánh Linh & \texttt{FrameSkip}, \texttt{ScalarizeReward}, GAE và cờ $Z$/$U$, cắt lượt đứng yên, \texttt{init\_from}; C3, transfer sang \texttt{1-2}, nhánh cắt 200 bước, \texttt{4-2}; phân tích lỗi tại $x=2.674$ và $x=1.234$. \\
+    Lê Vân Anh & Khung PPO, hàm mất mát và vòng cập nhật; kế hoạch thực nghiệm; \texttt{1-1}, \texttt{1-2}, \texttt{5-1}, \texttt{3-2}, \texttt{7-1}; chẩn đoán chính sách, mô phỏng cắt lượt, zero-shot; chấm \texttt{seed 2026}, biên soạn báo cáo. \\
+    \bottomrule
+  \end{tabularx}\par}
+\end{frame}
+
+% A10 --------------------------------------------------------------------------
+\stepcounter{appframe}
+\begin{frame}{Tài liệu tham khảo}
+  \framesubtitle{Đánh số theo báo cáo}
+  \vspace{1mm}
+  {\fontsize{8.8}{11.4}\selectfont
+  \begin{enumerate}\setlength{\itemsep}{1.8mm}
+    \item[{[1]}] F. Felten et al. A Toolkit for Reliable Benchmarking and Research in Multi-Objective Reinforcement Learning. \textit{NeurIPS Datasets and Benchmarks}, 2023.
+    \item[{[2]}] V. Mnih et al. Human-level control through deep reinforcement learning. \textit{Nature}, 518, 2015.
+    \item[{[3]}] S. Huang et al. The 37 Implementation Details of Proximal Policy Optimization. \textit{ICLR Blog Track}, 2022.
+    \item[{[4]}] J. Schulman et al. High-Dimensional Continuous Control Using Generalized Advantage Estimation. \textit{ICLR}, 2016.
+    \item[{[5]}] J. Schulman et al. Proximal Policy Optimization Algorithms. \textit{arXiv:1707.06347}, 2017.
+    \item[{[6]}] L. Espeholt et al. IMPALA: Scalable Distributed Deep-RL with Importance Weighted Actor-Learner Architectures. \textit{ICML}, 2018.
+  \end{enumerate}}
+\end{frame}

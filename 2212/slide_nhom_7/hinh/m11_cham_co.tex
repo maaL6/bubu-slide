@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+\begin{axis}[deck,width=94mm,height=56mm,xmin=0,xmax=1.0,ymin=0,ymax=1.02,clip=false,
+  xlabel={Số bước huấn luyện (triệu)},ylabel={Tỷ lệ chạm cờ (TB 100 lượt)},
+  xtick={0,0.2,0.4,0.6,0.8,1.0},ytick={0,0.2,0.4,0.6,0.8,1.0}]
+  \draw[Muted,densely dashed,line width=0.6pt] (axis cs:0,0.8) -- (axis cs:1,0.8);
+  \node[mut,anchor=south west] at (axis cs:0,0.8) {ngưỡng 0,80};
+  \addplot[Muted!70] table {hinh/data/c11_flag_2.dat};
+  \addplot[OutOrange] table {hinh/data/c11_flag_1.dat};
+  \addplot[Navy,line width=1.5pt] table {hinh/data/c11_flag_0.dat};
+  \fill[AccentRed] (axis cs:0.692,0.8) circle (1mm);
+  \node[lab,anchor=south east,text=black] at (axis cs:0.685,0.80) {0,69M};
+  \node[lab,anchor=west,text=Navy,font=\bfseries\fontsize{8.4}{10}\selectfont] at (axis cs:1.01,0.92) {C1};
+  \node[lab,anchor=west,text=OutOrange,font=\bfseries\fontsize{8.4}{10}\selectfont] at (axis cs:1.01,0.59) {C2};
+  \node[lab,anchor=west,text=Muted,font=\bfseries\fontsize{8.4}{10}\selectfont] at (axis cs:1.01,0.44) {C3};
+\end{axis}
+\end{tikzpicture}

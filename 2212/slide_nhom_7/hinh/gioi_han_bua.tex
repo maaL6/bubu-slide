@@ -1,0 +1,13 @@
+% Minh họa: quỹ đạo búa dài hơn cửa sổ 4 khung (hình vẽ, không phải số liệu)
+\begin{tikzpicture}
+  \path[use as bounding box] (0,-6.5mm) rectangle (66mm,31mm);
+  \fill[PaleBlue] (0,0) rectangle (20mm,27mm);
+  \foreach \i in {0,...,3} \draw[Navy!45,line width=0.5pt] (\i*5mm,0) rectangle ++(5mm,27mm);
+  \draw[black!60,line width=0.6pt] (0,0) -- (65mm,0);
+  \draw[AccentRed,line width=1.1pt] (2.5mm,9mm) .. controls (7mm,17mm) and (12mm,21.5mm) .. (18mm,23.2mm);
+  \draw[AccentRed,line width=1pt,dash pattern=on 1.4mm off 1mm,-{Stealth[length=2mm]}] (18mm,23.2mm) .. controls (30mm,26.5mm) and (38mm,17mm) .. (42mm,1mm);
+  \draw[AccentRed,line width=1pt,dash pattern=on 1.4mm off 1mm,-{Stealth[length=2mm]}] (18mm,23.2mm) .. controls (34mm,28.5mm) and (52mm,20mm) .. (59mm,1mm);
+  \node[text=Navy,font=\fontsize{11}{11}\selectfont,fill=PaleBlue,inner sep=0.3mm] at (18mm,22.6mm) {\faHammer};
+  \draw[Navy!60,decorate,decoration={brace,mirror,amplitude=1.2mm}] (0,-0.8mm) -- node[lab,below=1.2mm,text=Navy] {4 khung $\approx$ 0,27 s} (20mm,-0.8mm);
+  \node[mut] at (44mm,-3.4mm) {búa rơi ở đâu?};
+\end{tikzpicture}

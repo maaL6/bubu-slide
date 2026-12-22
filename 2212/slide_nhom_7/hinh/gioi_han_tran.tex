@@ -1,0 +1,9 @@
+% Khung hình NES thật ở màn 4-2, x = 1.234
+\begin{tikzpicture}
+  \node[inner sep=0pt,anchor=south west] (p) at (0,0)
+    {\includegraphics[width=64mm]{khung_4-2.png}};
+  \begin{scope}[x={(p.south east)},y={(p.north west)}]
+    \draw[-{Stealth[length=2.4mm]},AccentRed,line width=1.5pt]
+      (0.435,0.30) .. controls (0.40,0.34) and (0.37,0.32) .. (0.345,0.20) .. controls (0.27,0.55) and (0.36,0.74) .. (0.43,0.58) .. controls (0.43,0.90) and (0.50,1.04) .. (0.575,0.95);
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+\begin{tikzpicture}
+\begin{axis}[deck,width=94mm,height=56mm,xmin=0,xmax=1.0,ymin=0,ymax=3300,clip=false,
+  xlabel={Số bước trên màn 1-2 (triệu)},ylabel={Vị trí $x$ cuối lượt (px)},
+  xtick={0,0.2,0.4,0.6,0.8,1.0},ytick={0,1000,2000,3000}]
+  \draw[Muted,densely dashed,line width=0.6pt] (axis cs:0,3161) -- (axis cs:1,3161);
+  \node[mut,anchor=north west] at (axis cs:0,3150) {\faFlagCheckered\; đích $x=3.161$};
+  \addplot[OutOrange] table {hinh/data/c12tr_x_1.dat};
+  \addplot[Navy,line width=1.5pt] table {hinh/data/c12tr_x_0.dat};
+  \node[lab,anchor=south east,text=Navy,font=\bfseries\fontsize{8.4}{10}\selectfont] at (axis cs:0.99,2060) {Transfer từ 1-1};
+  \node[lab,anchor=north east,text=OutOrange,font=\bfseries\fontsize{8.4}{10}\selectfont] at (axis cs:0.99,840) {Học từ đầu};
+\end{axis}
+\end{tikzpicture}
