@@ -77,11 +77,9 @@
     \node[anchor=west,inner sep=0pt,font=\bfseries\fontsize{13}{15}\selectfont,text=DeepNavy] at (11mm,5.8mm) {\insertframetitle};
   \end{tikzpicture}\vskip-0.5mm}
 
-% Số trang: slide chính đếm n / tổng, phụ lục đếm A1, A2, ...
-\newcommand{\mainframes}{14}
-\newcounter{appframe}
-\newif\ifappx \appxfalse
-\newcommand{\framelabelx}{\ifappx A\arabic{appframe}\else\insertframenumber\,/\,\mainframes\fi}
+% Số trang n / tổng
+\newcommand{\mainframes}{25}
+\newcommand{\framelabelx}{\insertframenumber\,/\,\mainframes}
 
 \setbeamertemplate{footline}{%
   \begin{beamercolorbox}[wd=\paperwidth,ht=2.8mm,dp=1mm,leftskip=4mm,rightskip=4mm]{footline}
