@@ -2,20 +2,20 @@
 \input{common}
 \begin{document}
 \begin{tikzpicture}[node distance=4mm,
-  v/.style={box, text width=44mm, align=left, minimum height=10mm, line width=0.8pt}]
+  v/.style={box, text width=50mm, align=left, minimum height=10mm, line width=0.8pt}]
 \node[box, text width=30mm, minimum height=22mm, fill=paper] (src) {%
-  {\Large\faFile*[regular]}\\[2pt]\textbf{Kho song ngữ VLSP}\\
-  2.200 đoạn Việt-Anh\\\textcolor{muted}{0 câu nhãn tay}};
+  {\Large\faFile*[regular]}\\[2pt]\textbf{Dữ liệu song ngữ}\\
+  2.200 đoạn Việt-Anh\\\textcolor{muted}{không có nhãn thủ công}};
 \node[v, draw=cA, right=11mm of src, yshift=12.5mm] (v1) {%
-  \textcolor{cA}{\faComments}\; \textbf{Góc nhìn 1}: Qwen2.5-14B chạy 3 lượt, giữ span có $\ge 2$ phiếu};
+  \textcolor{cA}{\faComments}\; \textbf{Bỏ phiếu tự nhất quán}: Qwen2.5-14B sinh 3 lượt, giữ span có $\ge 2$ phiếu};
 \node[v, draw=cOk, below=2.5mm of v1] (v2) {%
-  \textcolor{cOk}{\faGlobe}\; \textbf{Góc nhìn 2}: đối chiếu câu dịch tiếng Anh, gán trọng số 1,0 hoặc 0,5};
+  \textcolor{cOk}{\faGlobe}\; \textbf{Đối chiếu song ngữ}: so với câu dịch tiếng Anh, gán trọng số 1,0 hoặc 0,5};
 \node[v, draw=cB, below=2.5mm of v2] (v3) {%
-  \textcolor{cB}{\faRuler}\; \textbf{Góc nhìn 3}: 13 luật cắt biên, giữ lại 669 mẫu âm cứng};
+  \textcolor{cB}{\faRuler}\; \textbf{Chuẩn hóa biên}: 13 luật, thu được 669 mẫu âm khó};
 \node[box, text width=35mm, right=11mm of v2, minimum height=22mm, draw=cA, fill=cAf] (out) {%
-  {\Large\textcolor{cA}{\faDatabase}}\\[2pt]\textbf{Tập bạc}\\
-  2.000 huấn luyện + 200 phát triển\\1.339 thực thể, đúng 87,2\%};
-\node[box, below=3mm of out, text width=35mm, fill=paper] (dict) {\faBook\; 365 cặp thuật ngữ\\\textcolor{muted}{cho chặng dịch máy}};
+  {\Large\textcolor{cA}{\faDatabase}}\\[2pt]\textbf{Tập nhãn bạc}\\
+  2.000 huấn luyện + 200 phát triển\\1.339 thực thể, độ chính xác 87,2\%};
+\node[box, below=3mm of out, text width=35mm, fill=paper] (dict) {\faBook\; 365 cặp thuật ngữ\\\textcolor{muted}{cho bước dịch lại}};
 \draw[flow] (src.east) -- ++(4mm,0) |- (v1.west);
 \draw[flow] (src.east) -- (v2.west);
 \draw[flow] (src.east) -- ++(4mm,0) |- (v3.west);

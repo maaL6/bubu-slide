@@ -2,7 +2,7 @@
 \input{common}
 \begin{document}
 \begin{tikzpicture}[node distance=6mm, s/.style={box, minimum height=12mm, text width=25mm}]
-\node[box, fill=cA, text=white, font=\bfseries\small, minimum height=12mm, minimum width=9mm] (tag) {M1};
+\node[box, fill=cA, text=white, font=\bfseries\small, minimum height=12mm, text width=20mm] (tag) {LegalGLiNER};
 \node[s, right=4mm of tag] (a) {Đoạn văn\\+ 2 mô tả nhãn\\tiếng Anh};
 \node[s, right=of a, draw=cA, fill=cAf] (b) {\textcolor{cA}{\faMicrochip}\; mDeBERTa-v3\\0,29 tỉ tham số};
 \node[s, right=of b] (c) {Mọi span dài\\tối đa 12 token\\$\to \mathbf{h}_{ij}$};
