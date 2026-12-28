@@ -1,23 +1,21 @@
-# Web Demo - LegalNER-Zero
+# Web demo LegalNER-Zero
 
-Trình xem kết quả tương tác chạy hoàn toàn ngoại tuyến cho đề tài **Chưng cất song ngữ thuần zero-shot cho nhận diện thực thể pháp lý tiếng Việt (LegalNER-Zero)** của Nhóm 1, Trường Đại học Công nghệ - Đại học Quốc gia Hà Nội.
+Demo so sánh bản dịch gốc với bản dịch lại đúng tên cơ quan, trên 6 câu pháp luật và hành chính. Nhóm 1, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội.
 
-## Cách mở nhanh
+## Cách mở
 
-1. Giải nén gói `Web-Demo-LegalNER-Zero.zip`.
-2. Mở trực tiếp tệp `index.html` bằng trình duyệt (Chrome, Edge, Firefox hoặc Safari). Tệp không cần kết nối mạng hay máy chủ phụ trợ.
+Giải nén `Web-Demo-LegalNER-Zero.zip` rồi mở `index.html` bằng trình duyệt. Không cần mạng hay cài đặt gì.
 
-Nếu muốn chạy qua máy chủ cục bộ:
+## Cách dùng
 
-```bash
-python -m http.server 8000
-```
+- Chọn câu ở danh sách bên trái, hoặc bấm phím mũi tên trái và phải để chuyển câu.
+- Đổi cách dịch lại giữa Greedy, MBR và MBR theo tài liệu.
+- Bấm vào một tên cơ quan để xem tên tương ứng ở các bản dịch. Bấm lại hoặc nhấn Esc để bỏ chọn.
 
-Sau đó truy cập `http://localhost:8000`.
+Màu vàng là tên cơ quan, xanh là chỗ đã sửa đúng, đỏ là chỗ sai. Phần gạch chân là vế cần đối chiếu.
 
-## Nội dung 4 thẻ tương tác
+## Lưu ý
 
-1. **Nhận diện thực thể:** bảng điểm Exact micro-F1, khoảng tin cậy 95% (bootstrap 2.000 lần), Span-IoU F1 trên 4 tập đánh giá, bảng độ trễ/VRAM trên GPU Tesla T4 và biểu đồ biên Pareto có chú giải khi di chuột.
-2. **Phân tích ngoài miền:** chuỗi chuyển giao trên PAP_NER và IntLawNER, bảng thực thể dài hơn 12 token, phân tích post-hoc case augmentation và 10 ví dụ tiêu biểu trong 20 ca lệch biên PAP_NER.
-3. **Dịch máy & ví dụ:** bảng điểm trên HY-MT2-1.8B đóng băng (120 đoạn kiểm thử, 9 tài liệu pháp lý và 200 câu PAP_NER), bảng rà soát độ an toàn giữa Greedy và MBR, cùng trình chọn xem nguyên văn 6 ví dụ đối chiếu bản dịch.
-4. **Kiểm tra thủ công & hash SHA-256:** kết quả kiểm định 60 cặp thuật ngữ, tham chiếu sạch và danh sách 21 mã hash SHA-256 của toàn bộ tệp kết quả đã khóa.
+Bản dịch được chạy sẵn bằng HY-MT2-1.8B và lưu trong trang; demo không gọi mô hình. Phần tô màu được đánh dấu thủ công, không phải đầu ra của LegalGLiNER. Bảng điểm đầy đủ nằm trong báo cáo.
+
+Phông chữ Be Vietnam Pro được nhúng theo giấy phép SIL Open Font License 1.1.
