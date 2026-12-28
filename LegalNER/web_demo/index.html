@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LegalNER-Zero · Trình xem kết quả</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --border: #e2e8f0; --blue: #2563eb; --blue-soft: #eff6ff;
+    --teal: #0d9488; --orange: #ea580c; --red: #dc2626; --red-soft: #fef2f2;
+    --green: #16a34a; --green-soft: #f0fdf4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 26px 24px 22px; }
+  header .wrap { max-width: 1140px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 1.55rem; font-weight: 700; }
+  header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 3px 11px; font-size: 0.82rem; color: #f8fafc; }
+  .badge.ok { background: rgba(22,163,74,0.25); border-color: rgba(134,239,172,0.5); }
+  main { max-width: 1140px; margin: 20px auto 48px; padding: 0 20px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tab-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.92rem; transition: all .15s; }
+  .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi .val { font-size: 1.5rem; font-weight: 700; color: var(--ink); margin: 4px 0 2px; }
+  .kpi .sub { font-size: 0.82rem; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 10px; font-size: 1.12rem; }
+  .card p.desc { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill { border: 1px solid var(--border); background: #f1f5f9; color: var(--ink); border-radius: 999px; padding: 5px 13px; cursor: pointer; font-size: 0.84rem; font-weight: 500; }
+  .pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 0.82rem; }
+  tr.primary { background: var(--blue-soft); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-wrap { width: 120px; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .bar-fill { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+  .bar-fill.orange { background: var(--orange); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .tag.safe { background: var(--green-soft); color: var(--green); }
+  .tag.warn { background: var(--red-soft); color: var(--red); }
+  .tag.info { background: var(--blue-soft); color: var(--blue); }
+  .ex-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  .ex-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #f8fafc; }
+  .ex-box h4 { margin: 0 0 4px; font-size: 0.84rem; color: var(--muted); }
+  .ex-box p { margin: 0; font-size: 0.92rem; }
+  .ex-box.mt2 { background: var(--green-soft); border-color: #bbf7d0; }
+  .ex-box.mbr { background: #fff7ed; border-color: #fed7aa; }
+  code.hash { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; color: #334155; }
+  .table-scroll { overflow-x: auto; }
+  footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>LegalNER-Zero · Trình xem kết quả</h1>
+    <p>Nhận diện thực thể pháp lý tiếng Việt thuần zero-shot và dịch máy bảo toàn thực thể Việt-Anh</p>
+    <div class="badges" id="header-badges"></div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="ner">1. Nhận diện thực thể</button>
+    <button class="tab-btn" data-tab="diag">2. Phân tích ngoài miền</button>
+    <button class="tab-btn" data-tab="mt">3. Dịch máy &amp; ví dụ</button>
+    <button class="tab-btn" data-tab="repro">4. Kiểm tra thủ công &amp; hash SHA-256</button>
+  </div>
+
+  <section id="tab-ner" class="panel active">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">LegalGLiNER trên 120 đoạn</div><div class="val">0,773</div><div class="sub">Hơn Otter có ngữ cảnh (0,364) +0,409, p &lt; 0,001</div></div>
+      <div class="kpi"><div class="lbl">LegalGLiNER trên 160 đoạn</div><div class="val">0,795</div><div class="sub">Hơn LegalGoLLIE (0,705), p = 0,021</div></div>
+      <div class="kpi"><div class="lbl">Tốc độ suy luận (T4)</div><div class="val">28,8 ms</div><div class="sub">Nhanh hơn LegalGoLLIE 56,6× · VRAM 1,20 GB</div></div>
+      <div class="kpi"><div class="lbl">IntLawNER (Span-IoU F1)</div><div class="val">0,653</div><div class="sub">Ngang Qwen2.5-14B (0,655)</div></div>
+    </div>
+    <div class="card">
+      <h2>Bảng điểm nhận diện thực thể</h2>
+      <p class="desc">Chọn tập dữ liệu để xem Exact F1, khoảng tin cậy 95% (bootstrap 2.000 lần) và Span-IoU F1 (chồng lặp ≥ 50%).</p>
+      <div class="pills" id="ner-pills"></div>
+      <div class="table-scroll"><table id="ner-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Độ trễ thực tế và bộ nhớ GPU (3 lượt đo trên GPU T4, 120 đoạn)</h2>
+      <div class="table-scroll"><table id="lat-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Exact F1 theo độ trễ (120 đoạn)</h2>
+      <p class="desc">Đường đứt là biên Pareto. Xanh lam: LegalGLiNER; cam: mô hình sinh; xanh ngọc: post-hoc; xám: baseline. Di chuột lên điểm để xem độ trễ và VRAM đỉnh; số liệu đầy đủ ở bảng độ trễ phía trên.</p>
+      <div id="pareto-svg"></div>
+    </div>
+  </section>
+
+  <section id="tab-diag" class="panel">
+    <div class="card">
+      <h2>Ngoài miền: LegalGLiNER đơn ngữ → song ngữ → đầy đủ → case augmentation</h2>
+      <p class="desc">p là xác suất bootstrap ghép cặp 2.000 lần để bước sau không tốt hơn bước liền trước. Case augmentation là phân tích post-hoc.</p>
+      <div class="table-scroll"><table id="ood-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Thực thể dài hơn 12 token</h2>
+      <p class="desc">LegalGLiNER chỉ chấm span dài tối đa 12 token.</p>
+      <div class="table-scroll"><table id="gt12-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Case augmentation (phân tích post-hoc)</h2>
+      <p class="desc">Khi viết thường toàn bộ 160 đoạn trong miền, LegalGLiNER giảm 0,118 F1. Huấn luyện thêm 25% bản sao viết thường nâng điểm trên chữ thường và PAP_NER, độ trễ gần như không đổi.</p>
+      <div class="table-scroll"><table id="ca-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Rà 20 ca lệch biên trên PAP_NER (LegalGLiNER đúng quy ước của nhóm ở 17/20 = 85%)</h2>
+      <div class="table-scroll"><table id="audit-table"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-mt" class="panel">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Giữ số hiệu văn bản</div><div class="val">1,000</div><div class="sub">100% trên mọi tập và mọi cấu hình</div></div>
+      <div class="kpi"><div class="lbl">Bảo toàn tên trên PAP_NER</div><div class="val">0,446</div><div class="sub">Greedy tăng so với Baseline (0,408), p &lt; 0,001</div></div>
+      <div class="kpi"><div class="lbl">COMET trên 9 tài liệu</div><div class="val">0,844</div><div class="sub">Không giảm so với Baseline (0,843)</div></div>
+      <div class="kpi"><div class="lbl">Lỗi đổi nghĩa mới (Greedy)</div><div class="val">0 lỗi</div><div class="sub">MBR: 3 · MBR theo tài liệu: 2</div></div>
+    </div>
+    <div class="card">
+      <h2>Bảng điểm dịch máy (HY-MT2-1.8B đóng băng)</h2>
+      <div class="pills" id="mt-pills"></div>
+      <div class="table-scroll"><table id="mt-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Rà soát độ an toàn bản dịch (25 câu PAP_NER thay đổi + 20 đoạn pháp lý)</h2>
+      <p class="desc">AI phân loại sơ bộ và thành viên kiểm tra lại trực tiếp trên dữ liệu gốc.</p>
+      <div class="table-scroll"><table id="safety-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Ví dụ bản dịch nguyên văn</h2>
+      <p class="desc">Chọn một ví dụ để xem câu nguồn và bản dịch của từng cấu hình.</p>
+      <div class="pills" id="ex-pills"></div>
+      <div id="ex-detail"></div>
+    </div>
+  </section>
+
+  <section id="tab-repro" class="panel">
+    <div class="card">
+      <h2>Kiểm tra thủ công thuật ngữ và tham chiếu</h2>
+      <div class="kpis" id="t57-kpis"></div>
+    </div>
+    <div class="card">
+      <h2>21 tệp kết quả đã khóa (SHA-256)</h2>
+      <div class="table-scroll"><table id="sha-table"></table></div>
+    </div>
+  </section>
+
+  <footer>LegalNER-Zero · Nhóm 1, Trường Đại học Công nghệ - ĐHQGHN · Chạy hoàn toàn ngoại tuyến.</footer>
+</main>
+
+<script>
+const DATA = {"meta": {"lock_version": "g3-v1", "locked_on": "2026-12-20", "decision": "PASS_AND_FREEZE_STAGE4_OPEN", "checks_passed": 64, "checks_total": 64}, "ner_tiers": {"tier_a_test120": {"title": "Kiểm thử chính 120 đoạn", "rows": [{"system": "Otter", "exact_f1": 0.341, "exact_p": 0.301, "exact_r": 0.394, "iou_f1": 0.5, "ci_low": 0.218, "ci_high": 0.465, "is_primary": false}, {"system": "Otter có ngữ cảnh", "exact_f1": 0.364, "exact_p": 0.393, "exact_r": 0.338, "iou_f1": 0.53, "ci_low": 0.239, "ci_high": 0.492, "is_primary": false}, {"system": "GLiNER zero-shot", "exact_f1": 0.533, "exact_p": 0.506, "exact_r": 0.563, "iou_f1": 0.547, "ci_low": 0.409, "ci_high": 0.649, "is_primary": false}, {"system": "Qwen2.5-14B", "exact_f1": 0.508, "exact_p": 0.582, "exact_r": 0.451, "iou_f1": 0.54, "ci_low": 0.353, "ci_high": 0.647, "is_primary": false}, {"system": "Qwen2.5-14B + chuẩn hóa biên", "exact_f1": 0.624, "exact_p": 0.895, "exact_r": 0.479, "iou_f1": 0.642, "ci_low": 0.441, "ci_high": 0.787, "is_primary": false}, {"system": "LegalGLiNER đơn ngữ", "exact_f1": 0.803, "exact_p": 0.911, "exact_r": 0.718, "iou_f1": 0.803, "ci_low": 0.672, "ci_high": 0.892, "is_primary": false}, {"system": "LegalGLiNER song ngữ", "exact_f1": 0.781, "exact_p": 0.877, "exact_r": 0.704, "iou_f1": 0.781, "ci_low": 0.644, "ci_high": 0.885, "is_primary": false}, {"system": "LegalGLiNER", "exact_f1": 0.773, "exact_p": 0.836, "exact_r": 0.718, "iou_f1": 0.773, "ci_low": 0.631, "ci_high": 0.876, "is_primary": true}, {"system": "LegalGoLLIE", "exact_f1": 0.726, "exact_p": 0.976, "exact_r": 0.577, "iou_f1": 0.743, "ci_low": 0.595, "ci_high": 0.824, "is_primary": false}]}, "tier_a_combined_160": {"title": "Tập pháp lý 160 đoạn", "rows": [{"system": "GLiNER zero-shot", "exact_f1": 0.527, "exact_p": 0.538, "exact_r": 0.516, "iou_f1": 0.543, "ci_low": 0.427, "ci_high": 0.621, "is_primary": false}, {"system": "Qwen2.5-14B", "exact_f1": 0.519, "exact_p": 0.609, "exact_r": 0.452, "iou_f1": 0.565, "ci_low": 0.407, "ci_high": 0.619, "is_primary": false}, {"system": "Qwen2.5-14B + chuẩn hóa biên", "exact_f1": 0.667, "exact_p": 0.941, "exact_r": 0.516, "iou_f1": 0.677, "ci_low": 0.545, "ci_high": 0.777, "is_primary": false}, {"system": "LegalGLiNER đơn ngữ", "exact_f1": 0.813, "exact_p": 0.937, "exact_r": 0.718, "iou_f1": 0.813, "ci_low": 0.734, "ci_high": 0.878, "is_primary": false}, {"system": "LegalGLiNER song ngữ", "exact_f1": 0.811, "exact_p": 0.918, "exact_r": 0.726, "iou_f1": 0.811, "ci_low": 0.73, "ci_high": 0.878, "is_primary": false}, {"system": "LegalGLiNER", "exact_f1": 0.795, "exact_p": 0.89, "exact_r": 0.718, "iou_f1": 0.795, "ci_low": 0.715, "ci_high": 0.864, "is_primary": true}, {"system": "LegalGoLLIE", "exact_f1": 0.705, "exact_p": 0.986, "exact_r": 0.548, "iou_f1": 0.715, "ci_low": 0.61, "ci_high": 0.785, "is_primary": false}]}, "tier_b_pap_ner_test_2000": {"title": "PAP_NER 2.000 câu", "rows": [{"system": "GLiNER zero-shot", "exact_f1": 0.434, "exact_p": 0.448, "exact_r": 0.42, "iou_f1": 0.611, "ci_low": 0.409, "ci_high": 0.459, "is_primary": false}, {"system": "Qwen2.5-14B", "exact_f1": 0.265, "exact_p": 0.532, "exact_r": 0.177, "iou_f1": 0.346, "ci_low": 0.237, "ci_high": 0.293, "is_primary": false}, {"system": "LegalGLiNER đơn ngữ", "exact_f1": 0.299, "exact_p": 0.679, "exact_r": 0.192, "iou_f1": 0.401, "ci_low": 0.269, "ci_high": 0.332, "is_primary": false}, {"system": "LegalGLiNER song ngữ", "exact_f1": 0.31, "exact_p": 0.684, "exact_r": 0.2, "iou_f1": 0.412, "ci_low": 0.279, "ci_high": 0.342, "is_primary": false}, {"system": "LegalGLiNER", "exact_f1": 0.349, "exact_p": 0.658, "exact_r": 0.237, "iou_f1": 0.451, "ci_low": 0.319, "ci_high": 0.381, "is_primary": true}, {"system": "LegalGoLLIE", "exact_f1": 0.233, "exact_p": 0.591, "exact_r": 0.145, "iou_f1": 0.312, "ci_low": 0.202, "ci_high": 0.265, "is_primary": false}]}, "tier_c_intlawner_van_ban": {"title": "IntLawNER 605 câu (nhãn văn bản)", "rows": [{"system": "GLiNER zero-shot", "exact_f1": 0.0, "exact_p": null, "exact_r": 0.0, "iou_f1": 0.0, "ci_low": 0.0, "ci_high": 0.0, "is_primary": false}, {"system": "Qwen2.5-14B", "exact_f1": 0.277, "exact_p": 0.286, "exact_r": 0.268, "iou_f1": 0.655, "ci_low": 0.237, "ci_high": 0.316, "is_primary": false}, {"system": "LegalGLiNER đơn ngữ", "exact_f1": 0.288, "exact_p": 0.518, "exact_r": 0.199, "iou_f1": 0.51, "ci_low": 0.237, "ci_high": 0.339, "is_primary": false}, {"system": "LegalGLiNER song ngữ", "exact_f1": 0.309, "exact_p": 0.489, "exact_r": 0.226, "iou_f1": 0.575, "ci_low": 0.262, "ci_high": 0.358, "is_primary": false}, {"system": "LegalGLiNER", "exact_f1": 0.31, "exact_p": 0.415, "exact_r": 0.248, "iou_f1": 0.653, "ci_low": 0.265, "ci_high": 0.357, "is_primary": true}, {"system": "LegalGoLLIE", "exact_f1": 0.013, "exact_p": 0.128, "exact_r": 0.007, "iou_f1": 0.088, "ci_low": 0.004, "ci_high": 0.025, "is_primary": false}]}}, "latency": [{"system": "Otter có ngữ cảnh", "ms": 24.94, "std": 0.21, "vram_gb": 1.734, "f1_120": 0.364, "ratio_vs_m1": 0.9}, {"system": "GLiNER zero-shot", "ms": 28.73, "std": 0.26, "vram_gb": 1.197, "f1_120": 0.533, "ratio_vs_m1": 1.0}, {"system": "LegalGLiNER", "ms": 28.76, "std": 0.07, "vram_gb": 1.197, "f1_120": 0.773, "ratio_vs_m1": 1.0}, {"system": "LegalGLiNER + case aug (post-hoc)", "ms": 28.78, "std": 0.17, "vram_gb": 1.197, "f1_120": 0.831, "ratio_vs_m1": 1.0}, {"system": "LegalGoLLIE", "ms": 1628.18, "std": 2.28, "vram_gb": 5.033, "f1_120": 0.726, "ratio_vs_m1": 56.6}, {"system": "Qwen2.5-14B + chuẩn hóa biên", "ms": 7308.61, "std": 5.9, "vram_gb": 13.063, "f1_120": 0.624, "ratio_vs_m1": 254.1}], "pareto_svg": "<svg viewBox=\"0 0 760 360\" role=\"img\" aria-label=\"Pareto Exact F1 theo độ trễ\" style=\"width:100%;height:auto;font-family:inherit;font-size:11px\"><line x1=\"62\" x2=\"736\" y1=\"314.0\" y2=\"314.0\" stroke=\"#e3e3e3\"/><text x=\"56\" y=\"318.0\" text-anchor=\"end\" fill=\"#666\">0,2</text><line x1=\"62\" x2=\"736\" y1=\"239.5\" y2=\"239.5\" stroke=\"#e3e3e3\"/><text x=\"56\" y=\"243.5\" text-anchor=\"end\" fill=\"#666\">0,4</text><line x1=\"62\" x2=\"736\" y1=\"165.0\" y2=\"165.0\" stroke=\"#e3e3e3\"/><text x=\"56\" y=\"169.0\" text-anchor=\"end\" fill=\"#666\">0,6</text><line x1=\"62\" x2=\"736\" y1=\"90.5\" y2=\"90.5\" stroke=\"#e3e3e3\"/><text x=\"56\" y=\"94.5\" text-anchor=\"end\" fill=\"#666\">0,8</text><line x1=\"62\" x2=\"736\" y1=\"16.0\" y2=\"16.0\" stroke=\"#e3e3e3\"/><text x=\"56\" y=\"20.0\" text-anchor=\"end\" fill=\"#666\">1,0</text><line x1=\"88.1\" x2=\"88.1\" y1=\"16\" y2=\"314\" stroke=\"#e3e3e3\"/><text x=\"88.1\" y=\"330\" text-anchor=\"middle\" fill=\"#666\">20</text><line x1=\"234.4\" x2=\"234.4\" y1=\"16\" y2=\"314\" stroke=\"#e3e3e3\"/><text x=\"234.4\" y=\"330\" text-anchor=\"middle\" fill=\"#666\">100</text><line x1=\"443.6\" x2=\"443.6\" y1=\"16\" y2=\"314\" stroke=\"#e3e3e3\"/><text x=\"443.6\" y=\"330\" text-anchor=\"middle\" fill=\"#666\">1.000</text><line x1=\"652.8\" x2=\"652.8\" y1=\"16\" y2=\"314\" stroke=\"#e3e3e3\"/><text x=\"652.8\" y=\"330\" text-anchor=\"middle\" fill=\"#666\">10.000</text><text x=\"399.0\" y=\"352\" text-anchor=\"middle\" fill=\"#191919\">Độ trễ mỗi đoạn trên 1 GPU T4 (ms, thang log)</text><text x=\"14\" y=\"165.0\" transform=\"rotate(-90 14 165.0)\" text-anchor=\"middle\" fill=\"#191919\">Exact F1 (120 đoạn)</text><polyline fill=\"none\" stroke=\"#666\" stroke-dasharray=\"4 3\" points=\"108.2,252.9 121.0,190.0 121.1,100.6 121.2,79.0\"/><circle cx=\"108.2\" cy=\"252.9\" r=\"5\" fill=\"#9a9a9a\" stroke=\"#fff\" stroke-width=\"1.5\"><title>Otter có ngữ cảnh · 0,364 · 24,94 ms · 1,73 GB VRAM</title></circle><text x=\"117.2\" y=\"256.9\" text-anchor=\"start\" fill=\"#191919\">Otter có ngữ cảnh · 0,364</text><circle cx=\"121.0\" cy=\"190.0\" r=\"5\" fill=\"#9a9a9a\" stroke=\"#fff\" stroke-width=\"1.5\"><title>GLiNER zero-shot · 0,533 · 28,73 ms · 1,20 GB VRAM</title></circle><text x=\"130.0\" y=\"194.0\" text-anchor=\"start\" fill=\"#191919\">GLiNER zero-shot · 0,533</text><circle cx=\"121.1\" cy=\"100.6\" r=\"5\" fill=\"#257de0\" stroke=\"#fff\" stroke-width=\"1.5\"><title>LegalGLiNER · 0,773 · 28,76 ms · 1,20 GB VRAM</title></circle><text x=\"130.1\" y=\"112.6\" text-anchor=\"start\" fill=\"#191919\">LegalGLiNER · 0,773</text><circle cx=\"121.2\" cy=\"79.0\" r=\"5\" fill=\"#00b894\" stroke=\"#fff\" stroke-width=\"1.5\"><title>LegalGLiNER + case aug (post-hoc) · 0,831 · 28,78 ms · 1,20 GB VRAM</title></circle><text x=\"130.2\" y=\"73.0\" text-anchor=\"start\" fill=\"#191919\">+ case aug (post-hoc) · 0,831</text><circle cx=\"487.8\" cy=\"118.1\" r=\"5\" fill=\"#f47230\" stroke=\"#fff\" stroke-width=\"1.5\"><title>LegalGoLLIE · 0,726 · 1.628,18 ms · 5,03 GB VRAM</title></circle><text x=\"478.8\" y=\"136.1\" text-anchor=\"end\" fill=\"#191919\">LegalGoLLIE · 0,726</text><circle cx=\"624.3\" cy=\"156.1\" r=\"5\" fill=\"#f47230\" stroke=\"#fff\" stroke-width=\"1.5\"><title>Qwen2.5-14B + chuẩn hóa biên · 0,624 · 7.308,61 ms · 13,06 GB VRAM</title></circle><text x=\"615.3\" y=\"160.1\" text-anchor=\"end\" fill=\"#191919\">Qwen2.5-14B + chuẩn hóa biên · 0,624</text></svg>", "diagnostics": {"ood_transfer": [{"suite": "PAP_NER (2.000 câu)", "model": "LegalGLiNER đơn ngữ", "post_hoc": false, "exact_f1": 0.299, "iou_f1": 0.401, "p_exact": null, "p_iou": null}, {"suite": "PAP_NER (2.000 câu)", "model": "LegalGLiNER song ngữ", "post_hoc": false, "exact_f1": 0.31, "iou_f1": 0.412, "p_exact": 0.008, "p_iou": 0.0125}, {"suite": "PAP_NER (2.000 câu)", "model": "LegalGLiNER", "post_hoc": false, "exact_f1": 0.349, "iou_f1": 0.451, "p_exact": 0.0, "p_iou": 0.0}, {"suite": "PAP_NER (2.000 câu)", "model": "LegalGLiNER + case aug", "post_hoc": true, "exact_f1": 0.544, "iou_f1": 0.669, "p_exact": 0.0, "p_iou": 0.0}, {"suite": "IntLawNER (605 câu, VAN_BAN)", "model": "LegalGLiNER đơn ngữ", "post_hoc": false, "exact_f1": 0.288, "iou_f1": 0.51, "p_exact": null, "p_iou": null}, {"suite": "IntLawNER (605 câu, VAN_BAN)", "model": "LegalGLiNER song ngữ", "post_hoc": false, "exact_f1": 0.309, "iou_f1": 0.575, "p_exact": 0.001, "p_iou": 0.0}, {"suite": "IntLawNER (605 câu, VAN_BAN)", "model": "LegalGLiNER", "post_hoc": false, "exact_f1": 0.31, "iou_f1": 0.653, "p_exact": 0.4355, "p_iou": 0.0}, {"suite": "IntLawNER (605 câu, VAN_BAN)", "model": "LegalGLiNER + case aug", "post_hoc": true, "exact_f1": 0.323, "iou_f1": 0.66, "p_exact": 0.0755, "p_iou": 0.214}], "gt12": [{"suite": "Tập pháp lý 160 đoạn", "n_long_gold": 7, "n_gold": 124, "m1_exact": 0, "m1_iou": 0, "m2_name": "M2+View3", "m2_exact": 3, "m2_iou": 3, "m3_exact": 3, "f1_m1": 0.795, "f1_m2": 0.705, "f1_m3": 0.811}, {"suite": "PAP_NER 2.000 câu", "n_long_gold": 15, "n_gold": 1589, "m1_exact": 0, "m1_iou": 8, "m2_name": "M2-raw", "m2_exact": 0, "m2_iou": 5, "m3_exact": null, "f1_m1": 0.349, "f1_m2": 0.233, "f1_m3": 0.348}, {"suite": "IntLawNER 605 câu", "n_long_gold": 37, "n_gold": 859, "m1_exact": 0, "m1_iou": 7, "m2_name": "M2-raw", "m2_exact": 0, "m2_iou": 3, "m3_exact": null, "f1_m1": 0.31, "f1_m2": 0.013, "f1_m3": 0.31}], "case_aug": [{"suite": "Kiểm thử chính (120 đoạn)", "m1_full": 0.773, "m1_case_aug": 0.831, "delta": 0.058, "p": 0.018}, {"suite": "Tập pháp lý (160 đoạn)", "m1_full": 0.795, "m1_case_aug": 0.829, "delta": 0.034, "p": 0.043}, {"suite": "Tập pháp lý viết thường (160 đoạn)", "m1_full": 0.677, "m1_case_aug": 0.841, "delta": 0.164, "p": 0.0}, {"suite": "Thủ tục hành chính (2.000 câu)", "m1_full": 0.349, "m1_case_aug": 0.544, "delta": 0.195, "p": 0.0}, {"suite": "Hành chính dịch máy (200 câu)", "m1_full": 0.361, "m1_case_aug": 0.547, "delta": 0.185, "p": 0.0}, {"suite": "Luật tiếng Anh IntLawNER (605 câu)", "m1_full": 0.31, "m1_case_aug": 0.323, "delta": 0.013, "p": 0.075}], "lowercase_drop": 0.118, "m3_surgical_gt12": {"total_gt12": 7, "M1-full": 0, "M3-surgical+View3": 3}, "f2x2": [{"setting": "Qwen-3B gốc · Prompt Việt (GoLLIE)", "exact_f1": 0.217, "iou_f1": 0.431}, {"setting": "Qwen-3B gốc · Prompt Anh (GoLLIE)", "exact_f1": 0.202, "iou_f1": 0.433}, {"setting": "M2 QLoRA · Prompt Việt (GoLLIE)", "exact_f1": 0.013, "iou_f1": 0.088}, {"setting": "M2 QLoRA · Prompt Anh (GoLLIE)", "exact_f1": 0.049, "iou_f1": 0.183}, {"setting": "M2 QLoRA · Định dạng tự do tiếng Anh", "exact_f1": 0.292, "iou_f1": 0.646}], "pap_audit_summary": {"m1_right_v9": 17, "total": 20, "gold_right": 3}, "pap_audit_samples": [{"id": "PAP_NER/proc_0262:SEG_005245", "label": "CO_QUAN", "gold": "Sở Lao động - Thương binh và Xã hội", "pred": "Sở Lao động - Thương binh và Xã hội địa phương", "category": "LegalGLiNER nối từ chỉ cấp chung", "winner": ""}, {"id": "PAP_NER/proc_0122:SEG_002445", "label": "CO_QUAN", "gold": "chủ tịch uỷ ban nhân dân cấp tỉnh", "pred": "uỷ ban nhân dân cấp tỉnh", "category": "Nhãn PAP giữ chức danh", "winner": ""}, {"id": "PAP_NER/proc_0328:SEG_006566", "label": "CO_QUAN", "gold": "Uỷ ban nhân dân", "pred": "Uỷ ban nhân dân cấp tỉnh", "category": "Nhãn PAP bỏ cấp", "winner": ""}, {"id": "PAP_NER/proc_0225:SEG_004518", "label": "CO_QUAN", "gold": "uỷ ban nhân dân cấp tỉnh", "pred": "sở công thương uỷ ban nhân dân cấp tỉnh", "category": "LegalGLiNER gộp hai cơ quan", "winner": ""}, {"id": "PAP_NER/proc_0330:SEG_006602", "label": "CO_QUAN", "gold": "Uỷ ban nhân dân", "pred": "Uỷ ban nhân dân cấp tỉnh", "category": "Nhãn PAP bỏ cấp", "winner": ""}, {"id": "PAP_NER/proc_0340:SEG_006810", "label": "CO_QUAN", "gold": "chủ tịch uỷ ban nhân dân cấp tỉnh", "pred": "uỷ ban nhân dân cấp tỉnh", "category": "Nhãn PAP giữ chức danh", "winner": ""}, {"id": "PAP_NER/proc_0446:SEG_008930", "label": "CO_QUAN", "gold": "chủ tịch uỷ ban nhân dân cấp tỉnh", "pred": "uỷ ban nhân dân cấp tỉnh", "category": "Nhãn PAP giữ chức danh", "winner": ""}, {"id": "PAP_NER/proc_0251:SEG_005023", "label": "CO_QUAN", "gold": "chủ tịch uỷ ban nhân dân cấp xã", "pred": "uỷ ban nhân dân cấp xã", "category": "Nhãn PAP giữ chức danh", "winner": ""}, {"id": "PAP_NER/proc_0343:SEG_006863", "label": "CO_QUAN", "gold": "uỷ ban nhân dân cấp tỉnh", "pred": "sở công thương uỷ ban nhân dân cấp tỉnh", "category": "LegalGLiNER gộp hai cơ quan", "winner": ""}, {"id": "PAP_NER/proc_0478:SEG_009565", "label": "CO_QUAN", "gold": "uỷ ban nhân dân tỉnh", "pred": "uỷ ban nhân dân tỉnh Hà Giang", "category": "Nhãn PAP bỏ địa danh", "winner": ""}]}, "mt_suites": {"vlsp_test120": {"segments": 120, "reference_units": 23, "rows": [{"config": "Baseline", "epr_code": 1.0, "epr_name": 0.655, "epr_name_frac": "38/58", "decr": 0.333, "m_eta": 0.689, "comet": 0.834, "ea_mt": 0.712, "bleu": 36.76, "chrf": 66.61, "qe": null, "is_official": false}, {"config": "Greedy", "epr_code": 1.0, "epr_name": 0.655, "epr_name_frac": "38/58", "decr": 0.333, "m_eta": 0.689, "comet": 0.835, "ea_mt": 0.712, "bleu": 36.88, "chrf": 66.66, "qe": null, "is_official": true}, {"config": "MBR", "epr_code": 1.0, "epr_name": 0.655, "epr_name_frac": "38/58", "decr": 0.333, "m_eta": 0.689, "comet": 0.835, "ea_mt": 0.712, "bleu": 37.0, "chrf": 66.48, "qe": null, "is_official": false}, {"config": "MBR theo tài liệu", "epr_code": 1.0, "epr_name": 0.655, "epr_name_frac": "38/58", "decr": 0.333, "m_eta": 0.689, "comet": 0.835, "ea_mt": 0.712, "bleu": 37.0, "chrf": 66.48, "qe": null, "is_official": false}]}, "vlsp_9docs": {"segments": 1403, "reference_units": 155, "rows": [{"config": "Baseline", "epr_code": 1.0, "epr_name": 0.905, "epr_name_frac": "371/410", "decr": 0.63, "m_eta": 0.594, "comet": 0.843, "ea_mt": 0.731, "bleu": 41.75, "chrf": 66.19, "qe": null, "is_official": false}, {"config": "Greedy", "epr_code": 1.0, "epr_name": 0.907, "epr_name_frac": "372/410", "decr": 0.611, "m_eta": 0.586, "comet": 0.844, "ea_mt": 0.734, "bleu": 41.91, "chrf": 66.35, "qe": null, "is_official": true}, {"config": "MBR", "epr_code": 1.0, "epr_name": 0.91, "epr_name_frac": "373/410", "decr": 0.648, "m_eta": 0.586, "comet": 0.844, "ea_mt": 0.734, "bleu": 42.07, "chrf": 66.46, "qe": null, "is_official": false}, {"config": "MBR theo tài liệu", "epr_code": 1.0, "epr_name": 0.91, "epr_name_frac": "373/410", "decr": 0.63, "m_eta": 0.586, "comet": 0.844, "ea_mt": 0.734, "bleu": 42.08, "chrf": 66.44, "qe": null, "is_official": false}]}, "pap_ner_mt_200": {"segments": 200, "reference_units": 0, "rows": [{"config": "Baseline", "epr_code": 1.0, "epr_name": 0.408, "epr_name_frac": "109/267", "decr": 0.2, "m_eta": null, "comet": null, "ea_mt": null, "bleu": null, "chrf": null, "qe": 0.824, "is_official": false}, {"config": "Greedy", "epr_code": 1.0, "epr_name": 0.446, "epr_name_frac": "119/267", "decr": 0.15, "m_eta": null, "comet": null, "ea_mt": null, "bleu": null, "chrf": null, "qe": 0.824, "is_official": true}, {"config": "MBR", "epr_code": 1.0, "epr_name": 0.449, "epr_name_frac": "120/267", "decr": 0.15, "m_eta": null, "comet": null, "ea_mt": null, "bleu": null, "chrf": null, "qe": 0.826, "is_official": false}, {"config": "MBR theo tài liệu", "epr_code": 1.0, "epr_name": 0.449, "epr_name_frac": "120/267", "decr": 0.2, "m_eta": null, "comet": null, "ea_mt": null, "bleu": null, "chrf": null, "qe": 0.826, "is_official": false}]}}, "mt_safety": [{"config": "Greedy", "changed_pap": 19, "severe_total": 0, "severe_detail": "0 PAP_NER + 0 pháp lý", "minor_pap": 4, "fixed_wrong_name": 2, "improved_outside": 1}, {"config": "MBR", "changed_pap": 25, "severe_total": 3, "severe_detail": "2 PAP_NER + 1 pháp lý", "minor_pap": 2, "fixed_wrong_name": 1, "improved_outside": 3}, {"config": "MBR theo tài liệu", "changed_pap": 25, "severe_total": 2, "severe_detail": "1 PAP_NER + 1 pháp lý", "minor_pap": 3, "fixed_wrong_name": 1, "improved_outside": 3}], "mt_examples": [{"id": "Thu_tuc_to_tung/209:SEG_000024", "suite": "Tập pháp lý", "badge": "Lỗi nặng đổi nghĩa ở MBR", "note": "Baseline đã dịch đúng thẩm quyền ('shall have the jurisdiction to decide'); Greedy giữ an toàn bản gốc; hai bản MBR dịch lại đổi thành nghĩa vụ ('shall decide to apply').", "src": "2. Tòa án nhân dân đang giải quyết vụ án dân sự, Tòa án nhân dân cấp tỉnh nơi Hội đồng Trọng tài thụ lý vụ tranh chấp có thẩm quyền quyết định áp dụng biện pháp khẩn cấp tạm thời bắt giữ tàu biển.", "mt0": "2. The People’s Court in charge of the civil lawsuit or the provincial-level People's Court of the place where the arbitration council accepts the dispute shall have the jurisdiction to decide on the application of the provisional urgent measure of arrest of seagoing ships.", "mt2": "2. The People’s Court in charge of the civil lawsuit or the provincial-level People's Court of the place where the arbitration council accepts the dispute shall have the jurisdiction to decide on the application of the provisional urgent measure of arrest of seagoing ships.", "mt3": "2. The People's Court in charge of the civil lawsuit or the provincial People's Court where the arbitration council accepts the dispute shall decide to apply provisional urgent measures to arrest the seagoing ship.", "mt4": "2. The People's Court in charge of the civil lawsuit or the provincial People's Court where the arbitration council accepts the dispute shall decide to apply provisional urgent measures to arrest the seagoing ship."}, {"id": "PAP_NER/proc_0104:SEG_002083", "suite": "PAP_NER 200", "badge": "Sửa tên sai → đúng", "note": "Cả Greedy và MBR đều sửa đúng 'sở tư pháp'.", "src": "Thay đổi nội dung đăng ký hoạt động của Trung tâm tư vấn pháp luật , chi nhánh do cơ quan sở tư pháp thực hiện", "mt0": "Change of operation registration contents of legal consultancy centers and their branches shall be implemented by competent judicial authorities", "mt2": "Change of operation registration contents of legal consultancy centers and their branches shall be implemented by the concerned departments of justice", "mt3": "Change of operation registration contents of legal consultancy centers and their branches shall be implemented by the Department of Justice", "mt4": "Change of operation registration contents of legal consultancy centers and their branches shall be implemented by the Department of Justice"}, {"id": "PAP_NER/proc_0075:SEG_001515", "suite": "PAP_NER 200", "badge": "Chỉ Greedy tách đúng", "note": "Chỉ Greedy tách chuẩn hai cơ quan; MBR giữ lỗi quan hệ 'of'.", "src": "Công nhận và giải quyết chế độ ưu đãi người hoạt động cách mạng do cơ quan Bộ , cơ quan ngang Bộ , cơ quan thuộc Chính phủ uỷ ban nhân dân cấp xã sở lao động - thương binh và xã hội thực hiện", "mt0": "Recognition and settlement of preferential treatment regimes for revolutionary activists shall be implemented by ministries, ministerial-level agencies, government-attached agencies, commune-level People’s Committees of provincial-level Labor, War Invalids and Social Affairs Departments", "mt2": "Recognition and settlement of preferential treatment regimes for revolutionary activists shall be implemented by agencies of ministries, ministerial-level agencies, Governmental agencies, People's Committees of Commune Level, Departments of Labor, Invalids and Social Affairs", "mt3": "Recognition and settlement of preferential treatment regimes for revolutionary activists shall be implemented by agencies of ministries, ministerial-level agencies, government-attached agencies, the People's Committees of Commune Level of the Department of Labor, Invalids and Social Affairs", "mt4": "Recognition and settlement of preferential treatment regimes for revolutionary activists shall be implemented by agencies of ministries, ministerial-level agencies, government-attached agencies, the People's Committees of Commune Level of the Department of Labor, Invalids and Social Affairs"}, {"id": "PAP_NER/proc_0000:SEG_000013", "suite": "PAP_NER 200", "badge": "Lỗi nặng ở MBR", "note": "hai bản MBR đổi 'danh mục kỹ thuật' thành 'list of technical equipment'; Greedy an toàn.", "src": "Phê duyệt bổ sung danh mục kỹ thuật của các cơ sở khám bệnh , chữa bệnh thuộc thẩm quyền quản lý của sở y tế có thể nộp hồ sơ Trực tiếp , Dịch vụ bưu chính", "mt0": "Approve addition of technical lists of medical examination and treatment establishments under the management of provincial-level Health Departments may be submitted in person or by post.", "mt2": "Approve addition of technical lists of medical examination and treatment establishments under the management of the Department of Health may submit dossiers in person or by post.", "mt3": "Approve addition of medical examination and treatment establishments under the management of the Department of Health to the list of technical equipment may submit applications in person or by post.", "mt4": "Approve addition of medical examination and treatment establishments under the management of the Department of Health to the list of technical equipment may submit applications in person or by post."}, {"id": "PAP_NER/proc_0050:SEG_001000", "suite": "PAP_NER 200", "badge": "Lỗi nặng ở MBR / cụt ở MBR theo tài liệu", "note": "Greedy giữ bản gốc an toàn; MBR dịch trái nguồn, MBR theo tài liệu bị cụt cuối câu.", "src": "Công nhận hộ nghèo , hộ cận nghèo phát sinh trong năm do cơ quan - Cơ quan thực hiện uỷ ban nhân dân cấp xã , uỷ ban nhân dân cấp huyện , uỷ ban nhân dân cấp tỉnh . Cơ quan phối hợp Không có . Cơ quan có thẩm quyền uỷ ban nhân dân cấp xã . thực hiện", "mt0": "Recognition of poor households and near-poor households arising in the year shall be carried out by the commune-level People's Committee, the district-level People's Committee, or the provincial-level People's Committee. No coordinating agency is required. The competent agency of the commune-level People's Committee shall carry out the recognition.", "mt2": "Recognition of poor households and near-poor households arising in the year shall be carried out by the commune-level People's Committee, the district-level People's Committee, or the provincial-level People's Committee. No coordinating agency is required. The competent agency of the commune-level People's Committee shall carry out the recognition.", "mt3": "Recognition of poor households and near-poor households arising in the year shall be carried out by agencies of the commune-level People's Committee, district-level People's Committee or provincial People's Committee. Agencies of district-level People's Committee are not involved. Competent agencies of commune-level People's Committees shall perform the recognition.", "mt4": "Recognition of poor households and near-poor households arising in the year shall be carried out by agencies, the People's Committees of Commune Level, District People's Committees, and Provincial People's Committees. There is no agency for coordination. The competent agencies of the People's Committees of Commune Level shall carry out"}, {"id": "PAP_NER/proc_0316:SEG_006321", "suite": "PAP_NER 200", "badge": "Cải thiện ngoài thực thể", "note": "Cả Greedy và MBR khôi phục vế thời hạn/hình thức nộp mà Baseline bỏ sót.", "src": "Cấp giấy phép hoạt động đối với cơ sở khám bệnh , chữa bệnh khi thay đổi tên cơ sở khám bệnh , chữa bệnh thuộc thẩm quyền của sở y tế thực hiện Trực tiếp 45 Ngày , 60 Ngày Dịch vụ bưu chính 60 Ngày , 45 Ngày", "mt0": "Issuing operation licenses for medical examination and treatment establishments when changing their names under the jurisdiction of provincial-level Health Departments", "mt2": "Issuing operation licenses for medical examination and treatment establishments when changing their names under the jurisdiction of the Department of Health shall be carried out in person within 45 days or 60 days by post within 60 days or 45 days", "mt3": "Issuing operation licenses for medical examination and treatment establishments when changing their names under the jurisdiction of the Department of Health shall be carried out in person within 45 days or 60 days, postal services within 60 days or 45 days.", "mt4": "Issuing operation licenses for medical examination and treatment establishments when changing their names under the jurisdiction of the Department of Health shall be carried out in person within 45 days or 60 days, postal services within 60 days or 45 days."}], "t57": {"strict_correct": 57, "total": 60, "strict_pct": 95.0, "en_refs": "345/493", "clean_units": "155/255 (178 đoạn)", "comet_ctrl_ref": 0.8825, "comet_real10_mean": 0.7845, "comet_ctrl_wrong": 0.4823}, "sha256_locked": [{"path": "configs/v2/locked_eval_g2.json", "sha256": "8eae4b0e55e5403f01c469e80a10247de48fc7fcaeeb587674a01e35cedd4242"}, {"path": "outputs/v2/gate2_scoreboard/gate2_locked_scoreboard.json", "sha256": "3fa23c32304577aaab87dbd0fca5b354b7e92f3f6e2d46d2f42549cf5e3004ee"}, {"path": "outputs/v2/t54_g2_official/g2_official_scores.json", "sha256": "562a0ffe9b913b9f2431d1c2d7096054e524a800ac0ed8a226dd14c9a0d1499a"}, {"path": "outputs/v2/t54_g2_official/pap_boundary_audit_20_v9.jsonl", "sha256": "72ac1785fedd1d7651f9a60a921825dead631ed3864834acde1979b7d6ff65f5"}, {"path": "outputs/v2/t57_human_review/ket_qua_ra_tay.json", "sha256": "b3836663c23c291edd5ec5968e35d18863ede8186435cb42d418d1a805721844"}, {"path": "outputs/v2/t57_eamt_refs/vlsp_1403_eamt_refs.jsonl", "sha256": "01b4b1f01d6403afdc3495007f76b213d834e207d0b340c8f8f2a9d0027e6e01"}, {"path": "outputs/v2/t57_eamt_refs/vlsp_ref_units.jsonl", "sha256": "27092cff479bb565c16a433af919622d17a7d0903d8190ed00d697240b7a267f"}, {"path": "outputs/v2/t57_eamt_refs/vlsp_eamt_refs.stats.json", "sha256": "ace166d9d2972bdfa2a090d6f97e4492859416c96bcc38f9635bdbf2aaffa4ac"}, {"path": "outputs/v2/t57_comet_trial/comet_trial_scores.jsonl", "sha256": "dada5a7a667a8c85f7e184f4f02e2d47e4cc40bb75fd6a2219718d20db6bfc4f"}, {"path": "outputs/v2/t58_diagnostics/t58_ood_m1_ablation_bootstrap.json", "sha256": "db1623f99a0680e41fadec076f86da14198141fc4665b084d762773ecde7728f"}, {"path": "outputs/v2/t58_diagnostics/t58_lowercase_stress_test.json", "sha256": "cad6039b4981f67eecc0cf210f074d3e476bef2050d5238b4b7cad27b7755b80"}, {"path": "outputs/v2/t58_diagnostics/t58_2x2_factorial_intlawner.json", "sha256": "23abd9baa77ec613a10b7782d3061ee6bee43218536338dd7f46c140309dd06c"}, {"path": "outputs/v2/t58_diagnostics/m3_surgical/t58_m3_surgical_summary.json", "sha256": "f3e1e96703af2dec002bdd104d534b3b64ec16cf0ec313eb06dc3c14882f048a"}, {"path": "outputs/v2/t59_m1_case_aug_kaggle/t59_eval_vs_m1_full.json", "sha256": "6850c572defed0bdfae8944ca9f878c557a5a73278da2170a89d8b9c7d07adcc"}, {"path": "outputs/v2/t60_latency_kaggle/t60_latency/ner_latency_3runs.json", "sha256": "b0618da3ac73d34a4edff44f693d7a6d942e27a0e8e56c8a6e404fb63fcdc70a"}, {"path": "outputs/v2/t60_m3_e2e_kaggle/t60_latency/m3_surgical_e2e_3runs.json", "sha256": "3ffe043fd665d88454e5fa547609bd351bbfdcf5354e4884f41c39b3aad0ab7d"}, {"path": "outputs/v2/t65_gd3_official/gd3_official_scores.json", "sha256": "dc2d6c3394d3b6f7ed5559d0a5f9054448a318cae4c3681746442cdb7fbc38e3"}, {"path": "outputs/v2/t65_gd3_official/m1_case_aug_scores.json", "sha256": "9d9e5280edd6f59ad8e7c7b07958f3fda80ee208713ad50b14ea7fa6d68ff246"}, {"path": "outputs/v2/t66_gd3_review/demo20_v1_vs_v2.jsonl", "sha256": "56c2dd07ddf8e715c760e6bf5e02d91e2901fc64e943f87d3c0e437fdf081866"}, {"path": "outputs/v2/t66_gd3_review/pap20_mt0_vs_mt4.jsonl", "sha256": "d15c94922de67b1e4d5811057a044b6bdfdb894ea3f2082f7992f47f26e95e0a"}, {"path": "outputs/v2/t66_gd3_review/pap_changed_25_graded.jsonl", "sha256": "5410834b93be5a328f0ca0880d6df3e730e7b6b228bd3355431a9dffde3d693a"}]};
+const vn = (x, d = 3) => x === null || x === undefined ? "—" : Number(x).toFixed(d).replace(".", ",");
+
+// Header badges
+const hb = document.getElementById("header-badges");
+hb.innerHTML = [
+  `<span class="badge">Số liệu khóa ${DATA.meta.locked_on}</span>`,
+  `<span class="badge">NER: LegalGLiNER</span>`,
+  `<span class="badge">Dịch lại: Greedy</span>`,
+].join("");
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// NER pills & table
+const nerKeys = Object.keys(DATA.ner_tiers);
+let curNer = nerKeys[0];
+const nerPills = document.getElementById("ner-pills");
+function renderNer() {
+  nerPills.innerHTML = nerKeys.map(k => `<button class="pill ${k === curNer ? "active" : ""}" data-k="${k}">${DATA.ner_tiers[k].title}</button>`).join("");
+  nerPills.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => { curNer = p.dataset.k; renderNer(); }));
+  const rows = DATA.ner_tiers[curNer].rows;
+  document.getElementById("ner-table").innerHTML = `
+    <thead><tr><th>Hệ thống</th><th class="num">Exact F1</th><th>Trực quan Exact F1</th><th class="num">KTC 95%</th><th class="num">P / R</th><th class="num">IoU F1</th></tr></thead>
+    <tbody>${rows.map(r => `
+      <tr class="${r.is_primary ? "primary" : ""}">
+        <td>${r.system}${r.is_primary ? ' <span class="tag info">Chọn dùng</span>' : ""}</td>
+        <td class="num">${vn(r.exact_f1)}</td>
+        <td><span class="bar-wrap"><span class="bar-fill" style="width:${Math.round(r.exact_f1 * 100)}%"></span></span></td>
+        <td class="num">[${vn(r.ci_low)}; ${vn(r.ci_high)}]</td>
+        <td class="num">${vn(r.exact_p)} / ${vn(r.exact_r)}</td>
+        <td class="num">${vn(r.iou_f1)}</td>
+      </tr>`).join("")}</tbody>`;
+}
+renderNer();
+
+// Latency table
+document.getElementById("lat-table").innerHTML = `
+  <thead><tr><th>Hệ thống</th><th class="num">F1 (120 đoạn)</th><th class="num">ms / đoạn (TB ± ĐLC)</th><th class="num">So với LegalGLiNER</th><th class="num">VRAM đỉnh (GB)</th></tr></thead>
+  <tbody>${DATA.latency.map(r => `
+    <tr class="${r.system === "LegalGLiNER" ? "primary" : ""}">
+      <td>${r.system}</td><td class="num">${vn(r.f1_120)}</td>
+      <td class="num">${vn(r.ms, 2)} ± ${vn(r.std, 2)}</td>
+      <td class="num">${vn(r.ratio_vs_m1, 1)}×</td>
+      <td class="num">${vn(r.vram_gb, 3)}</td>
+    </tr>`).join("")}</tbody>`;
+
+// Pareto SVG (dựng sẵn từ dữ liệu khóa)
+document.getElementById("pareto-svg").innerHTML = DATA.pareto_svg || "";
+
+// OOD transfer table
+const pv = p => p === null || p === undefined ? "—" : (p < 0.001 ? "&lt; 0,001" : vn(p, 3));
+document.getElementById("ood-table").innerHTML = `
+  <thead><tr><th>Tập</th><th>Mô hình</th><th class="num">Exact F1</th><th class="num">p (Exact)</th><th class="num">Span-IoU F1</th><th class="num">p (IoU)</th></tr></thead>
+  <tbody>${(DATA.diagnostics.ood_transfer || []).map(r => `
+    <tr class="${r.model === "LegalGLiNER" ? "primary" : ""}"><td>${r.suite}</td><td>${r.model}${r.post_hoc ? ' <span class="tag info">post-hoc</span>' : ""}</td>
+    <td class="num">${vn(r.exact_f1)}</td><td class="num">${pv(r.p_exact)}</td><td class="num">${vn(r.iou_f1)}</td><td class="num">${pv(r.p_iou)}</td></tr>`).join("")}</tbody>`;
+
+// >12 token table
+document.getElementById("gt12-table").innerHTML = `
+  <thead><tr><th>Tập</th><th class="num">Thực thể &gt; 12 token</th><th class="num">LegalGLiNER khớp exact / IoU</th><th class="num">LegalGoLLIE khớp exact / IoU</th></tr></thead>
+  <tbody>${DATA.diagnostics.gt12.map(r => `
+    <tr><td>${r.suite}</td><td class="num">${r.n_long_gold}/${r.n_gold}</td><td class="num">${r.m1_exact} / ${r.m1_iou}</td>
+    <td class="num">${r.m2_exact} / ${r.m2_iou}</td></tr>`).join("")}</tbody>`;
+
+// Case-aug table
+document.getElementById("ca-table").innerHTML = `
+  <thead><tr><th>Tập đánh giá</th><th class="num">LegalGLiNER</th><th class="num">+ case aug</th><th class="num">Chênh lệch Δ</th><th class="num">p-value</th></tr></thead>
+  <tbody>${DATA.diagnostics.case_aug.map(r => `
+    <tr><td>${r.suite}</td><td class="num">${vn(r.m1_full)}</td><td class="num"><b>${vn(r.m1_case_aug)}</b></td>
+    <td class="num">${r.delta >= 0 ? "+" : ""}${vn(r.delta)}</td><td class="num">${pv(r.p)}</td></tr>`).join("")}</tbody>`;
+
+// Audit table
+document.getElementById("audit-table").innerHTML = `
+  <thead><tr><th>Mã câu</th><th>Nhãn</th><th>Nhãn PAP_NER</th><th>Dự đoán LegalGLiNER</th><th>Nhóm lệch biên</th></tr></thead>
+  <tbody>${DATA.diagnostics.pap_audit_samples.map(r => `
+    <tr><td><code class="hash">${r.id}</code></td><td>${r.label}</td><td>${r.gold}</td><td>${r.pred}</td><td>${r.category}</td></tr>`).join("")}</tbody>`;
+
+// MT suites
+const mtMeta = {
+  vlsp_test120: "Kiểm thử 120 đoạn",
+  vlsp_9docs: "9 tài liệu pháp lý (1.403 đoạn)",
+  pap_ner_mt_200: "PAP_NER (200 câu)",
+};
+let curMt = "pap_ner_mt_200";
+const mtPills = document.getElementById("mt-pills");
+function renderMt() {
+  mtPills.innerHTML = Object.keys(mtMeta).map(k => `<button class="pill ${k === curMt ? "active" : ""}" data-k="${k}">${mtMeta[k]}</button>`).join("");
+  mtPills.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => { curMt = p.dataset.k; renderMt(); }));
+  const rows = DATA.mt_suites[curMt].rows;
+  document.getElementById("mt-table").innerHTML = `
+    <thead><tr><th>Cấu hình</th><th class="num">Bảo toàn số hiệu</th><th class="num">Bảo toàn tên</th><th class="num">M-ETA</th><th class="num">COMET</th><th class="num">LaBSE</th></tr></thead>
+    <tbody>${rows.map(r => `
+      <tr class="${r.is_official ? "primary" : ""}">
+        <td>${r.config}${r.is_official ? ' <span class="tag safe">Chọn dùng</span>' : ""}</td>
+        <td class="num">${vn(r.epr_code)}</td>
+        <td class="num"><b>${vn(r.epr_name)}</b> (${r.epr_name_frac})</td>
+        <td class="num">${vn(r.m_eta)}</td>
+        <td class="num">${vn(r.comet)}</td>
+        <td class="num">${vn(r.qe)}</td>
+      </tr>`).join("")}</tbody>`;
+}
+renderMt();
+
+// Safety table
+document.getElementById("safety-table").innerHTML = `
+  <thead><tr><th>Cấu hình</th><th class="num">Câu PAP_NER đổi</th><th class="num">Lỗi đổi nghĩa mới</th><th>Phân tách</th><th class="num">Lỗi nhẹ (PAP_NER)</th><th class="num">Sửa tên sai (PAP_NER)</th></tr></thead>
+  <tbody>${DATA.mt_safety.map(r => `
+    <tr class="${r.severe_total === 0 ? "primary" : ""}">
+      <td>${r.config}</td><td class="num">${r.changed_pap}/200</td>
+      <td class="num"><span class="tag ${r.severe_total === 0 ? "safe" : "warn"}">${r.severe_total}</span></td>
+      <td>${r.severe_detail}</td><td class="num">${r.minor_pap}</td><td class="num">${r.fixed_wrong_name}</td>
+    </tr>`).join("")}</tbody>`;
+
+// Verbatim MT examples
+let curEx = 0;
+const exPills = document.getElementById("ex-pills");
+function renderEx() {
+  exPills.innerHTML = DATA.mt_examples.map((e, i) => `<button class="pill ${i === curEx ? "active" : ""}" data-i="${i}">${e.suite} · ${e.badge}</button>`).join("");
+  exPills.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => { curEx = Number(p.dataset.i); renderEx(); }));
+  const e = DATA.mt_examples[curEx];
+  document.getElementById("ex-detail").innerHTML = `
+    <p class="desc"><b>${e.id}</b>: ${e.note}</p>
+    <div class="ex-grid">
+      <div class="ex-box"><h4>Câu nguồn tiếng Việt</h4><p>${e.src}</p></div>
+      <div class="ex-box"><h4>Baseline (HY-MT2)</h4><p>${e.mt0}</p></div>
+      <div class="ex-box mt2"><h4>Greedy (cấu hình chọn)</h4><p>${e.mt2}</p></div>
+      <div class="ex-box mbr"><h4>MBR</h4><p>${e.mt3}</p></div>
+      <div class="ex-box mbr"><h4>MBR theo tài liệu</h4><p>${e.mt4}</p></div>
+    </div>`;
+}
+renderEx();
+
+// T57 & SHA-256
+document.getElementById("t57-kpis").innerHTML = [
+  `<div class="kpi"><div class="lbl">Kiểm tra 60 cặp thuật ngữ</div><div class="val">${DATA.t57.strict_correct}/${DATA.t57.total} (${vn(DATA.t57.strict_pct, 1)}%)</div><div class="sub">Đúng thực thể 60/60</div></div>`,
+  `<div class="kpi"><div class="lbl">Tham chiếu M-ETA sạch</div><div class="val">${DATA.t57.en_refs}</div><div class="sub">70,0% thực thể trên 1.403 đoạn VLSP</div></div>`,
+  `<div class="kpi"><div class="lbl">Đơn vị tham chiếu sạch</div><div class="val">${DATA.t57.clean_units}</div><div class="sub">23 đơn vị / 32 đoạn chạm tập 120 đoạn</div></div>`,
+].join("");
+
+document.getElementById("sha-table").innerHTML = `
+  <thead><tr><th>#</th><th>Tệp</th><th>SHA-256</th></tr></thead>
+  <tbody>${DATA.sha256_locked.map((r, i) => `
+    <tr><td>${i + 1}</td><td><code class="hash">${r.path}</code></td><td><code class="hash">${r.sha256}</code></td></tr>`).join("")}</tbody>`;
+</script>
+</body>
+</html>
