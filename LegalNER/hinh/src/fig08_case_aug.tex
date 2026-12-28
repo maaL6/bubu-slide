@@ -11,11 +11,11 @@
     ymajorgrids=false, xmajorgrids, xtick={0.3,0.4,...,0.9},
     xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
     xlabel={Exact F1},
-    ytick={1,...,6}, yticklabels={IntLawNER, PAP 200 câu (dịch máy), PAP 2.000 câu, 160 đoạn hạ chữ thường, 160 đoạn gốc, 120 đoạn kiểm thử},
+    ytick={1,...,6}, yticklabels={IntLawNER, PAP\_NER 200 câu, PAP\_NER 2.000 câu, {Pháp lý 160 đoạn, chữ thường}, Pháp lý 160 đoạn, Pháp lý 120 đoạn},
     clip=false, legend style={at={(0.0,1.02)}, anchor=south west}, legend columns=2]
-  \addlegendimage{only marks, mark=*, mark size=2.3pt, mark options={fill=muted, draw=white}} \addlegendentry{M1-full (khóa)}
-  \addlegendimage{only marks, mark=*, mark size=2.3pt, mark options={fill=cA, draw=white}} \addlegendentry{M1-case-aug}
-  \draw[cB, densely dashed, line width=0.7pt] (axis cs:0.434,1.6) -- (axis cs:0.434,3.4) node[anchor=south west, font=\scriptsize, text=cB, inner sep=1pt] {B1 trên PAP: 0,434};
+  \addlegendimage{only marks, mark=*, mark size=2.3pt, mark options={fill=muted, draw=white}} \addlegendentry{LegalGLiNER}
+  \addlegendimage{only marks, mark=*, mark size=2.3pt, mark options={fill=cA, draw=white}} \addlegendentry{Case augmentation}
+  \draw[cB, densely dashed, line width=0.7pt] (axis cs:0.434,1.6) -- (axis cs:0.434,4.2) node[anchor=south, xshift=10pt, align=center, font=\scriptsize, text=cB, inner sep=1.5pt] {GLiNER zero-shot\\0,434};
   \db{6}{0.773}{0.831}{+0,058}
   \db{5}{0.795}{0.829}{+0,034}
   \db{4}{0.677}{0.841}{+0,164}

@@ -6,13 +6,13 @@
   \node[anchor=west, font=\scriptsize] at (axis cs:#4,#1) {#6};}
 \begin{document}
 \begin{tikzpicture}
-\begin{axis}[rpt, width=6.2cm, height=6.4cm, xmin=0.18, xmax=0.95, ymin=0.4, ymax=10.6,
+\begin{axis}[rpt, width=6.2cm, height=5.8cm, xmin=0.18, xmax=0.95, ymin=0.4, ymax=9.6,
     ymajorgrids=false, xmajorgrids, xtick={0.2,0.3,...,0.9},
     xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
-    xlabel={Exact F1 trên 120 đoạn, kèm KTC 95\%},
-    ytick={1,...,10}, yticklabels={B0 Otter không ngữ cảnh, B0 Otter có ngữ cảnh, B2 Qwen-14B, B1 GLiNER, B2 + chuẩn hóa biên, M2 Qwen-3B, \textbf{M1-full (khóa)}, M1-biling, M3-cascade, M1-mono},
+    xlabel={Exact F1 trên 120 đoạn kiểm thử, kèm KTC 95\%},
+    ytick={1,...,9}, yticklabels={Otter, Otter có ngữ cảnh, Qwen2.5-14B, GLiNER zero-shot, Qwen2.5-14B + chuẩn hóa, LegalGoLLIE, \textbf{LegalGLiNER}, LegalGLiNER song ngữ, LegalGLiNER đơn ngữ},
     clip=false]
-  \draw[muted, densely dashed, line width=0.6pt] (axis cs:0.364,0.4) -- (axis cs:0.364,10.6);
+  \draw[muted, densely dashed, line width=0.6pt] (axis cs:0.364,0.4) -- (axis cs:0.364,9.6);
   \ci{1}{0.341}{0.218}{0.465}{cGray}{0,341}
   \ci{2}{0.364}{0.239}{0.492}{cGray}{0,364}
   \ci{3}{0.508}{0.353}{0.647}{cB}{0,508}
@@ -21,8 +21,7 @@
   \ci{6}{0.726}{0.595}{0.824}{cP}{0,726}
   \ci{7}{0.773}{0.631}{0.876}{cA}{0,773}
   \ci{8}{0.781}{0.644}{0.885}{cA}{0,781}
-  \ci{9}{0.797}{0.688}{0.881}{cP}{0,797}
-  \ci{10}{0.803}{0.672}{0.892}{cA}{0,803}
+  \ci{9}{0.803}{0.672}{0.892}{cA}{0,803}
 \end{axis}
 \end{tikzpicture}
 \end{document}
