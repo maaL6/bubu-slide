@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LegalNER-Zero: dịch văn bản pháp luật Việt - Anh</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>LegalNER-Zero</h1>
+  <div class="mo">
+    <select id="mau" aria-label="Văn bản mẫu"><option value="">Văn bản mẫu</option></select>
+    <button type="button" id="mo">Mở tệp</button>
+    <input type="file" id="tep" accept=".txt,.md,.docx,.pdf" hidden>
+  </div>
+</header>
+
+<main id="bang">
+  <div class="thanh">
+    <div class="ben">
+      <h2 id="ngu-goc">Tiếng Việt</h2>
+      <button type="button" id="dao" aria-label="Đổi chiều dịch" title="Đổi chiều dịch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>
+      <button type="button" id="sua" class="nhe" hidden>Sửa văn bản</button>
+    </div>
+    <div class="ben">
+      <h2 id="ngu-dich">Tiếng Anh</h2>
+      <button type="button" id="chep" class="nhe" hidden>Chép bản dịch</button>
+      <button type="button" id="dich" class="chinh">Dịch</button>
+    </div>
+  </div>
+  <div id="nhap" class="hai">
+    <textarea id="vb" spellcheck="false" aria-label="Văn bản cần dịch" placeholder="Nhập hoặc dán văn bản vào đây, hoặc thả tệp .docx, .pdf, .txt"></textarea>
+    <p class="trong">Bản dịch sẽ hiện ở đây.</p>
+  </div>
+  <div id="ket" hidden></div>
+</main>
+
+<footer>
+  <p class="chu-giai"><span class="org">Cơ quan nhà nước</span> <span class="doc">Văn bản pháp luật</span></p>
+  <p id="trang-thai" role="status"></p>
+  <p id="mo-hinh"></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

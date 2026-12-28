@@ -1,0 +1,5 @@
+torch>=2.4
+transformers>=5.6,<5.28
+gliner>=0.2.31
+protobuf
+pypdf>=5
